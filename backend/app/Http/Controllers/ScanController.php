@@ -24,21 +24,35 @@ class ScanController extends Controller
         $file = $request->file('image');
         $path = $file->store('scans', 'public');
 
-        try {
-            $response = Http::timeout(30)
-                ->attach('file', file_get_contents($file->getRealPath()), $file->getClientOriginalName())
-                ->post(config('services.ai.url') . '/predict');
-        } catch (\Throwable $e) {
-            Storage::disk('public')->delete($path);
-            return response()->json(['message' => 'Hindi maabot ang AI service.'], 502);
-        }
+        if (config('services.ai.mock')) {
+            $labels = ['aphids', 'whiteflies', 'leaf_spot', 'fruit_shoot_borer'];
+            $result = [
+                'quality_ok' => true,
+                'detections' => [[
+                    'label' => $labels[array_rand($labels)],
+                    'confidence' => 0.85,
+                    'bbox' => [100, 100, 200, 200],
+                ]],
+                'damage_percent' => 18.4,
+                'severity' => 'moderate',
+            ];
+        } else {
+            try {
+                $response = Http::timeout(30)
+                    ->attach('file', file_get_contents($file->getRealPath()), $file->getClientOriginalName())
+                    ->post(config('services.ai.url') . '/predict');
+            } catch (\Throwable $e) {
+                Storage::disk('public')->delete($path);
+                return response()->json(['message' => 'Hindi maabot ang AI service.'], 502);
+            }
 
-        if ($response->failed()) {
-            Storage::disk('public')->delete($path);
-            return response()->json(['message' => 'May error sa AI service.'], 502);
-        }
+            if ($response->failed()) {
+                Storage::disk('public')->delete($path);
+                return response()->json(['message' => 'May error sa AI service.'], 502);
+            }
 
-        $result = $response->json();
+            $result = $response->json();
+        }
 
         if (! ($result['quality_ok'] ?? false)) {
             Storage::disk('public')->delete($path);
