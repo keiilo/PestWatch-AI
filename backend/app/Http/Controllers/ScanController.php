@@ -43,12 +43,12 @@ class ScanController extends Controller
                     ->post(config('services.ai.url') . '/predict');
             } catch (\Throwable $e) {
                 Storage::disk('public')->delete($path);
-                return response()->json(['message' => 'Hindi maabot ang AI service.'], 502);
+                return $this->error('Hindi maabot ang AI service.', 502);
             }
 
             if ($response->failed()) {
                 Storage::disk('public')->delete($path);
-                return response()->json(['message' => 'May error sa AI service.'], 502);
+                return $this->error('May error sa AI service.', 502);
             }
 
             $result = $response->json();
@@ -56,9 +56,7 @@ class ScanController extends Controller
 
         if (! ($result['quality_ok'] ?? false)) {
             Storage::disk('public')->delete($path);
-            return response()->json([
-                'message' => 'Malabo o madilim ang litrato. Pakikuha ulit.',
-            ], 422);
+            return $this->error('Malabo o madilim ang litrato. Pakikuha ulit.', 422);
         }
 
         $scan = DB::transaction(function () use ($request, $data, $path, $result) {
@@ -92,7 +90,7 @@ class ScanController extends Controller
             return $scan;
         });
 
-        return response()->json($this->format($scan), 201);
+        return $this->ok($this->format($scan), 'Scan completed.', 201);
     }
 
     public function index(Request $request)
@@ -102,14 +100,17 @@ class ScanController extends Controller
             ->latest('scanned_at')
             ->paginate(20);
 
-        return response()->json($scans->through(fn ($s) => $this->format($s, false)));
+        return $this->ok(
+            $scans->through(fn ($s) => $this->format($s, false)),
+            'Scan history.'
+        );
     }
 
     public function show(Request $request, Scan $scan)
     {
         abort_unless($scan->user_id === $request->user()->id, 403);
 
-        return response()->json($this->format($scan));
+        return $this->ok($this->format($scan), 'Scan details.');
     }
 
     private function format(Scan $scan, bool $withAdvice = true): array

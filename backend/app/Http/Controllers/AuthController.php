@@ -27,10 +27,10 @@ class AuthController extends Controller
             'phone'    => $data['phone'] ?? null,
         ]);
 
-        return response()->json([
+        return $this->ok([
             'user'  => $user,
             'token' => $user->createToken('mobile')->plainTextToken,
-        ], 201);
+        ], 'Registered successfully.', 201);
     }
 
     public function login(Request $request)
@@ -48,21 +48,21 @@ class AuthController extends Controller
             ]);
         }
 
-        return response()->json([
+        return $this->ok([
             'user'  => $user,
             'token' => $user->createToken('mobile')->plainTextToken,
-        ]);
+        ], 'Login successful.');
     }
 
     public function me(Request $request)
     {
-        return response()->json($request->user());
+        return $this->ok($request->user(), 'Current user.');
     }
 
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Logged out.']);
+        return $this->ok([], 'Logged out.');
     }
 }
