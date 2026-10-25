@@ -14,8 +14,8 @@ class PestResource extends JsonResource
             'name'            => $this->name,
             'local_name'      => $this->local_name,
             'type'            => $this->type,
-            'description'     => $this->description,
-            'symptoms'        => $this->symptoms,
+            'description'     => $this->when($this->description !== null, $this->description),
+            'symptoms'        => $this->when($this->symptoms !== null, $this->symptoms),
             'recommendations' => RecommendationResource::collection($this->whenLoaded('recommendations')),
         ];
     }

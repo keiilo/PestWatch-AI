@@ -12,8 +12,8 @@ class ScanResource extends JsonResource
         return [
             'id'              => $this->id,
             'image_url'       => asset('storage/' . $this->image_path),
-            'plant_part'      => $this->plant_part,
-            'variety'         => $this->variety,
+            'plant_part'      => $this->when($this->plant_part !== null, $this->plant_part),
+            'variety'         => $this->when($this->variety !== null, $this->variety),
             'severity'        => $this->severity,
             'damage_percent'  => $this->damage_percent,
             'scanned_at'      => $this->scanned_at,
