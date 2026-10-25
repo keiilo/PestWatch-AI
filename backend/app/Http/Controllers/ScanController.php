@@ -113,6 +113,29 @@ class ScanController extends Controller
         return $this->ok($this->format($scan), 'Scan details.');
     }
 
+    public function detections(Request $request, Scan $scan)
+    {
+        abort_unless($scan->user_id === $request->user()->id, 403);
+
+        $scan->load('detections.pest');
+
+        return $this->ok(
+            $scan->detections->map(fn ($d) => $this->formatDetection($d)),
+            'Scan detections.'
+        );
+    }
+
+    private function formatDetection($d): array
+    {
+        return [
+            'pest'       => $d->pest->name,
+            'local_name' => $d->pest->local_name,
+            'type'       => $d->pest->type,
+            'confidence' => $d->confidence,
+            'bbox'       => [$d->bbox_x, $d->bbox_y, $d->bbox_w, $d->bbox_h],
+        ];
+    }
+
     private function format(Scan $scan, bool $withAdvice = true): array
     {
         $scan->load('detections.pest');
@@ -125,13 +148,7 @@ class ScanController extends Controller
             'severity'       => $scan->severity,
             'damage_percent' => $scan->damage_percent,
             'scanned_at'     => $scan->scanned_at,
-            'detections'     => $scan->detections->map(fn ($d) => [
-                'pest'       => $d->pest->name,
-                'local_name' => $d->pest->local_name,
-                'type'       => $d->pest->type,
-                'confidence' => $d->confidence,
-                'bbox'       => [$d->bbox_x, $d->bbox_y, $d->bbox_w, $d->bbox_h],
-            ]),
+            'detections'     => $scan->detections->map(fn ($d) => $this->formatDetection($d)),
         ];
 
         if ($withAdvice && $scan->severity !== 'none') {
