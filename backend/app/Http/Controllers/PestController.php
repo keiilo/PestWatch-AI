@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\PestResource;
 use App\Models\Pest;
 
 class PestController extends Controller
@@ -9,7 +10,7 @@ class PestController extends Controller
     public function index()
     {
         return $this->ok(
-            Pest::orderBy('name')->get(),
+            PestResource::collection(Pest::orderBy('name')->get())->resolve(),
             'Pest list.'
         );
     }
@@ -17,7 +18,7 @@ class PestController extends Controller
     public function show(Pest $pest)
     {
         return $this->ok(
-            $pest->load('recommendations'),
+            (new PestResource($pest->load('recommendations')))->resolve(),
             'Pest details.'
         );
     }

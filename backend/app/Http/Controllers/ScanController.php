@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\DetectionResource;
+use App\Http\Resources\ScanResource;
 use App\Models\Pest;
 use App\Models\Recommendation;
 use App\Models\Scan;
@@ -90,7 +92,11 @@ class ScanController extends Controller
             return $scan;
         });
 
-        return $this->ok($this->format($scan), 'Scan completed.', 201);
+        return $this->ok(
+            (new ScanResource($this->prepare($scan)))->resolve(),
+            'Scan completed.',
+            201
+        );
     }
 
     public function index(Request $request)
@@ -100,17 +106,25 @@ class ScanController extends Controller
             ->latest('scanned_at')
             ->paginate(20);
 
-        return $this->ok(
-            $scans->through(fn ($s) => $this->format($s, false)),
-            'Scan history.'
-        );
+        return $this->ok([
+            'items'      => ScanResource::collection($scans->items())->resolve(),
+            'pagination' => [
+                'current_page' => $scans->currentPage(),
+                'last_page'    => $scans->lastPage(),
+                'per_page'     => $scans->perPage(),
+                'total'        => $scans->total(),
+            ],
+        ], 'Scan history.');
     }
 
     public function show(Request $request, Scan $scan)
     {
         abort_unless($scan->user_id === $request->user()->id, 403);
 
-        return $this->ok($this->format($scan), 'Scan details.');
+        return $this->ok(
+            (new ScanResource($this->prepare($scan)))->resolve(),
+            'Scan details.'
+        );
     }
 
     public function detections(Request $request, Scan $scan)
@@ -120,44 +134,24 @@ class ScanController extends Controller
         $scan->load('detections.pest');
 
         return $this->ok(
-            $scan->detections->map(fn ($d) => $this->formatDetection($d)),
+            DetectionResource::collection($scan->detections)->resolve(),
             'Scan detections.'
         );
     }
 
-    private function formatDetection($d): array
-    {
-        return [
-            'pest'       => $d->pest->name,
-            'local_name' => $d->pest->local_name,
-            'type'       => $d->pest->type,
-            'confidence' => $d->confidence,
-            'bbox'       => [$d->bbox_x, $d->bbox_y, $d->bbox_w, $d->bbox_h],
-        ];
-    }
-
-    private function format(Scan $scan, bool $withAdvice = true): array
+    private function prepare(Scan $scan): Scan
     {
         $scan->load('detections.pest');
 
-        $out = [
-            'id'             => $scan->id,
-            'image_url'      => asset('storage/' . $scan->image_path),
-            'plant_part'     => $scan->plant_part,
-            'variety'        => $scan->variety,
-            'severity'       => $scan->severity,
-            'damage_percent' => $scan->damage_percent,
-            'scanned_at'     => $scan->scanned_at,
-            'detections'     => $scan->detections->map(fn ($d) => $this->formatDetection($d)),
-        ];
-
-        if ($withAdvice && $scan->severity !== 'none') {
-            $out['recommendations'] = Recommendation::with('pest')
-                ->whereIn('pest_id', $scan->detections->pluck('pest_id'))
-                ->where('severity', $scan->severity)
-                ->get();
+        if ($scan->severity !== 'none') {
+            $scan->setRelation(
+                'advice',
+                Recommendation::whereIn('pest_id', $scan->detections->pluck('pest_id'))
+                    ->where('severity', $scan->severity)
+                    ->get()
+            );
         }
 
-        return $out;
+        return $scan;
     }
 }
