@@ -11,8 +11,9 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/pests', [PestController::class, 'index']);
 Route::get('/pests/{pest}', [PestController::class, 'show']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth:api')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::post('/scans', [ScanController::class, 'store']);

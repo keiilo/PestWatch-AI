@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -27,42 +25,51 @@ class AuthController extends Controller
             'phone'    => $data['phone'] ?? null,
         ]);
 
-        return $this->ok([
-            'user'  => $user,
-            'token' => $user->createToken('mobile')->plainTextToken,
-        ], 'Registered successfully.', 201);
+        $token = auth('api')->login($user);
+
+        return $this->ok($this->tokenPayload($user, $token), 'Registered successfully.', 201);
     }
 
     public function login(Request $request)
     {
-        $data = $request->validate([
+        $credentials = $request->validate([
             'email'    => 'required|email',
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $data['email'])->first();
-
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['Mali ang email o password.'],
-            ]);
+        if (! $token = auth('api')->attempt($credentials)) {
+            return $this->error('Mali ang email o password.', 401);
         }
 
-        return $this->ok([
-            'user'  => $user,
-            'token' => $user->createToken('mobile')->plainTextToken,
-        ], 'Login successful.');
+        return $this->ok($this->tokenPayload(auth('api')->user(), $token), 'Login successful.');
     }
 
-    public function me(Request $request)
+    public function me()
     {
-        return $this->ok($request->user(), 'Current user.');
+        return $this->ok(auth('api')->user(), 'Current user.');
     }
 
-    public function logout(Request $request)
+    public function refresh()
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = auth('api')->refresh();
+
+        return $this->ok($this->tokenPayload(auth('api')->user(), $token), 'Token refreshed.');
+    }
+
+    public function logout()
+    {
+        auth('api')->logout();
 
         return $this->ok([], 'Logged out.');
+    }
+
+    private function tokenPayload(User $user, string $token): array
+    {
+        return [
+            'user'       => $user,
+            'token'      => $token,
+            'token_type' => 'bearer',
+            'expires_in' => auth('api')->factory()->getTTL() * 60,
+        ];
     }
 }
