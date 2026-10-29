@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Http\Filters\QueryFilter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Scan extends Model
@@ -23,6 +25,11 @@ class Scan extends Model
             'scanned_at' => 'datetime',
             'damage_percent' => 'float',
         ];
+    }
+
+    public function scopeFilter(Builder $builder, QueryFilter $filters): Builder
+    {
+        return $filters->apply($builder);
     }
 
     public function user()

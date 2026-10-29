@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Filters\ScanFilter;
 use App\Http\Resources\DetectionResource;
 use App\Http\Resources\ScanResource;
 use App\Models\Pest;
@@ -99,9 +100,10 @@ class ScanController extends Controller
         );
     }
 
-    public function index(Request $request)
+    public function index(Request $request, ScanFilter $filters)
     {
         $scans = Scan::where('user_id', $request->user()->id)
+            ->filter($filters)
             ->latest('scanned_at')
             ->paginate(20);
 
