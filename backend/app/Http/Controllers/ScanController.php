@@ -92,10 +92,8 @@ class ScanController extends Controller
             return $scan;
         });
 
-        $this->loadIncludes($scan, ['detections', 'recommendations']);
-
         return $this->ok(
-            (new ScanResource($scan))->resolve(),
+            (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
             'Scan completed.',
             201
         );
@@ -103,15 +101,12 @@ class ScanController extends Controller
 
     public function index(Request $request)
     {
-        $includes = $this->includes($request);
-
-        $query = Scan::where('user_id', $request->user()->id)
-            ->latest('scanned_at');
-
-        $scans = $query->paginate(20);
+        $scans = Scan::where('user_id', $request->user()->id)
+            ->latest('scanned_at')
+            ->paginate(20);
 
         foreach ($scans->items() as $scan) {
-            $this->loadIncludes($scan, $includes);
+            $this->shape($scan);
         }
 
         return $this->ok([
@@ -129,10 +124,8 @@ class ScanController extends Controller
     {
         abort_unless($scan->user_id === $request->user()->id, 403);
 
-        $this->loadIncludes($scan, $this->includes($request, 'detections,recommendations'));
-
         return $this->ok(
-            (new ScanResource($scan))->resolve(),
+            (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
             'Scan details.'
         );
     }
@@ -150,18 +143,20 @@ class ScanController extends Controller
     }
 
     /**
-     * Mag-load lang ng mga relasyon na hiningi sa ?include=...
+     * Mag-load ng mga hiningi sa ?include=detections,recommendations.
+     * Kung walang ?include, gagamitin ang $default.
      */
-    private function loadIncludes(Scan $scan, array $includes): void
+    private function shape(Scan $scan, array $default = []): Scan
     {
-        $wantsDetections     = in_array('detections', $includes);
-        $wantsRecommendations = in_array('recommendations', $includes);
+        $includes = $this->requestedIncludes($default);
+        $wantsDetections = in_array('detections', $includes, true);
+        $wantsAdvice = in_array('recommendations', $includes, true);
 
-        if ($wantsDetections || $wantsRecommendations) {
+        if ($wantsDetections || $wantsAdvice) {
             $scan->load('detections.pest');
         }
 
-        if ($wantsRecommendations && $scan->severity !== 'none') {
+        if ($wantsAdvice && $scan->severity !== 'none') {
             $scan->setRelation(
                 'advice',
                 Recommendation::whereIn('pest_id', $scan->detections->pluck('pest_id'))
@@ -170,10 +165,11 @@ class ScanController extends Controller
             );
         }
 
-        // Kung detections lang ang hiningi, itago ang mga detections
-        // kapag recommendations lang ang hiningi.
-        if (! $wantsDetections && $wantsRecommendations) {
+        // Kung recommendations lang ang hiningi, itago ang mga detections.
+        if (! $wantsDetections) {
             $scan->unsetRelation('detections');
         }
+
+        return $scan;
     }
 }

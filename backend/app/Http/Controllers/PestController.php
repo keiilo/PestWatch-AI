@@ -4,17 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\PestResource;
 use App\Models\Pest;
-use Illuminate\Http\Request;
 
 class PestController extends Controller
 {
-    public function index(Request $request)
-    {
-        $query = Pest::orderBy('name');
+    private const INCLUDES = ['recommendations' => 'recommendations'];
 
-        if (in_array('recommendations', $this->includes($request))) {
-            $query->with('recommendations');
-        }
+    public function index()
+    {
+        $query = $this->loadRelationships(Pest::query(), self::INCLUDES)
+            ->orderBy('name');
 
         return $this->ok(
             PestResource::collection($query->get())->resolve(),
@@ -22,11 +20,9 @@ class PestController extends Controller
         );
     }
 
-    public function show(Request $request, Pest $pest)
+    public function show(Pest $pest)
     {
-        if (in_array('recommendations', $this->includes($request))) {
-            $pest->load('recommendations');
-        }
+        $this->loadRelationships($pest, self::INCLUDES);
 
         return $this->ok(
             (new PestResource($pest))->resolve(),
