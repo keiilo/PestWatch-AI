@@ -1,163 +1,226 @@
-import { useLocalSearchParams } from 'expo-router';
-import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-type Recommendation = {
-  id: number;
-  severity: string;
-  cultural_control?: string | null;
-  biological_control?: string | null;
-  chemical_option?: string | null;
-  safety_notes?: string | null;
-};
-
-type Detection = {
-  id: number;
-  confidence: number;
-  pest?: {
-    name: string;
-    local_name?: string | null;
-    type: string;
-  };
-};
-
-type Scan = {
-  id: number;
-  image_url: string;
-  plant_part?: string;
-  variety?: string;
-  severity: string;
-  damage_percent: number;
-  detections?: Detection[];
-  recommendations?: Recommendation[];
-};
-
-const SEVERITY: Record<string, { label: string; color: string }> = {
-  none: { label: 'Walang pinsala', color: '#2e7d32' },
-  low: { label: 'Mababa', color: '#f9a825' },
-  moderate: { label: 'Katamtaman', color: '#ef6c00' },
-  high: { label: 'Malubha', color: '#c62828' },
-};
-
-const TYPE_LABEL: Record<string, string> = {
-  pest: 'Peste',
-  disease: 'Sakit',
-  defect: 'Depekto',
-  healthy: 'Malusog',
-};
-
-const PART_LABEL: Record<string, string> = {
-  leaf: 'Dahon',
-  stem: 'Tangkay',
-  fruit: 'Bunga',
-  whole: 'Buong halaman',
-};
+import { api } from '@/api';
+import { AppButton } from '@/components/AppButton';
+import { Callout } from '@/components/Callout';
+import { PhotoCard } from '@/components/PhotoCard';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SeverityBadge } from '@/components/SeverityBadge';
+import { CONFIDENCE_THRESHOLD } from '@/constants';
+import { errorMessage } from '@/context/AuthContext';
+import { partLabel, pestLabel } from '@/labels';
+import { colors, radius } from '@/theme';
+import { Scan } from '@/types';
 
 export default function ResultScreen() {
-  const { data } = useLocalSearchParams<{ data: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const [scan, setScan] = useState<Scan | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [assessed, setAssessed] = useState(false);
 
-  let scan: Scan | null = null;
-  try {
-    scan = data ? (JSON.parse(data) as Scan) : null;
-  } catch {
-    scan = null;
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.get(`/scans/${id}`);
+      setScan(res.data.data as Scan);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const top = useMemo(() => {
+    const list = scan?.detections ?? [];
+    if (list.length === 0) {
+      return null;
+    }
+    return [...list].sort((a, b) => b.confidence - a.confidence)[0];
+  }, [scan]);
+
+  function goBack() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
   }
 
-  if (!scan) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.muted}>Walang resulta na maipapakita.</Text>
-      </View>
+  function askOffice() {
+    Alert.alert(
+      'Municipal Agriculture Office',
+      'Visit or contact the Municipal Agriculture Office of Roxas, Oriental Mindoro, and show them your photo for confirmation.'
     );
   }
 
-  const sev = SEVERITY[scan.severity] ?? SEVERITY.none;
+  function notCorrect() {
+    Alert.alert(
+      'Not the correct pest?',
+      'Retake the photo in good light, focusing on the affected part, or ask the Municipal Agriculture Office to confirm.'
+    );
+  }
 
-  return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
-      <Image source={{ uri: scan.image_url }} style={styles.image} resizeMode="cover" />
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScreenHeader title="Scan Result" onBack={goBack} />
+        <ActivityIndicator color={colors.primary} style={styles.loader} />
+      </SafeAreaView>
+    );
+  }
 
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>Lala ng pinsala</Text>
-        <Text style={[styles.severity, { color: sev.color }]}>{sev.label}</Text>
-        <Text style={styles.muted}>Tinatayang pinsala: {scan.damage_percent}%</Text>
-        {scan.plant_part ? (
-          <Text style={styles.muted}>Bahagi: {PART_LABEL[scan.plant_part] ?? scan.plant_part}</Text>
-        ) : null}
-        {scan.variety ? <Text style={styles.muted}>Variety: {scan.variety}</Text> : null}
-      </View>
+  if (error || !scan) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScreenHeader title="Scan Result" onBack={goBack} />
+        <View style={styles.pad}>
+          <Callout tone="warning" icon="warning-outline" text={error ?? 'No result to show.'} />
+          <AppButton title="Try again" onPress={load} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
-      <Text style={styles.section}>Natuklasan</Text>
-      {scan.detections && scan.detections.length > 0 ? (
-        scan.detections.map((d) => (
-          <View key={d.id} style={styles.card}>
-            <Text style={styles.pestName}>{d.pest?.local_name ?? d.pest?.name}</Text>
-            <Text style={styles.muted}>
-              {TYPE_LABEL[d.pest?.type ?? ''] ?? d.pest?.type} | Tiyak: {Math.round(d.confidence * 100)}%
+  const recognized = top !== null && top.confidence >= CONFIDENCE_THRESHOLD;
+  const pct = Math.round((top?.confidence ?? 0) * 100);
+  const part = partLabel(scan.plant_part);
+
+  // Hindi nakilala (mababa ang confidence o walang nakita)
+  if (!recognized) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScreenHeader title="Scan Result" onBack={goBack} />
+        <ScrollView contentContainerStyle={styles.container}>
+          <PhotoCard uri={scan.image_url} label={part} mock height={200} />
+
+          <View style={styles.unknown}>
+            <Text style={styles.unknownBadge}>
+              {top ? `${pct}% confidence · Below ${Math.round(CONFIDENCE_THRESHOLD * 100)}%` : 'No pest found'}
+            </Text>
+            <Text style={styles.unknownTitle}>Pest Not Recognized</Text>
+            <Text style={styles.body}>
+              This result is too uncertain to identify a pest. No pest has been confirmed.
             </Text>
           </View>
-        ))
-      ) : (
-        <View style={styles.card}>
-          <Text style={styles.muted}>Walang nakitang peste o depekto.</Text>
-        </View>
-      )}
 
-      {scan.recommendations && scan.recommendations.length > 0 ? (
-        <>
-          <Text style={styles.section}>Payo at gamot</Text>
-          {scan.recommendations.map((r) => (
-            <View key={r.id} style={styles.card}>
-              {r.cultural_control ? (
-                <>
-                  <Text style={styles.advTitle}>Mga dapat gawin</Text>
-                  <Text style={styles.advText}>{r.cultural_control}</Text>
-                </>
-              ) : null}
-              {r.biological_control ? (
-                <>
-                  <Text style={styles.advTitle}>Natural na paraan</Text>
-                  <Text style={styles.advText}>{r.biological_control}</Text>
-                </>
-              ) : null}
-              {r.chemical_option ? (
-                <>
-                  <Text style={styles.advTitle}>Kemikal</Text>
-                  <Text style={styles.advText}>{r.chemical_option}</Text>
-                </>
-              ) : null}
-              {r.safety_notes ? (
-                <>
-                  <Text style={styles.advTitle}>Paalala sa kaligtasan</Text>
-                  <Text style={styles.advText}>{r.safety_notes}</Text>
-                </>
-              ) : null}
-            </View>
-          ))}
-        </>
-      ) : null}
-    </ScrollView>
+          <Callout
+            tone="success"
+            icon="sunny-outline"
+            title="Try a clearer photo"
+            text="Use good light. Focus closely on the affected eggplant fruit, leaf, or shoot."
+          />
+
+          <AppButton title="Retake Photo" onPress={() => router.replace('/scan')} />
+          <AppButton title="Ask the Municipal Agriculture Office" variant="outline" onPress={askOffice} />
+
+          <Text style={styles.disclaimer}>
+            AI results are preliminary and may require confirmation by an agricultural technician.
+          </Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  const pest = top?.pest;
+  const healthy = pest?.type === 'healthy';
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenHeader title="Scan Result" onBack={goBack} />
+      <ScrollView contentContainerStyle={styles.container}>
+        <PhotoCard uri={scan.image_url} label={part} mock height={220} />
+
+        <Text style={styles.pestName}>{pestLabel(pest?.name)}</Text>
+        <View style={styles.confPill}>
+          <Text style={styles.confText}>{pct}% confidence</Text>
+        </View>
+
+        {pest?.description ? <Text style={styles.body}>{pest.description}</Text> : null}
+        {pest?.symptoms ? (
+          <Text style={styles.body}>
+            <Text style={styles.bold}>Possible damage: </Text>
+            {pest.symptoms}
+          </Text>
+        ) : null}
+
+        {healthy ? (
+          <Callout tone="success" icon="checkmark-circle-outline" text="No pest or disease was detected." />
+        ) : (
+          <View style={styles.assessCard}>
+            <Text style={styles.assessTitle}>Damage Assessment</Text>
+
+            {assessed ? (
+              <>
+                <SeverityBadge severity={scan.severity} />
+                <Text style={styles.body}>Estimated damage: {scan.damage_percent}%</Text>
+                <AppButton
+                  title="View IPM Recommendations"
+                  onPress={() => router.push({ pathname: '/recommendations', params: { id: String(scan.id) } })}
+                />
+              </>
+            ) : (
+              <>
+                <Text style={styles.body}>Severity: — Not assessed</Text>
+                <AppButton title="Assess Damage" onPress={() => setAssessed(true)} />
+              </>
+            )}
+          </View>
+        )}
+
+        <Pressable onPress={notCorrect} style={styles.linkWrap}>
+          <Text style={styles.link}>Not the correct pest?</Text>
+        </Pressable>
+
+        <Text style={styles.disclaimer}>
+          AI results are preliminary and may require confirmation by an agricultural technician.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: '#f5f7f2' },
-  container: { padding: 20, paddingBottom: 40 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f5f7f2' },
-  image: { width: '100%', height: 240, borderRadius: 12, marginBottom: 16, backgroundColor: '#e3e8de' },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#e1e6dc',
+  safe: { flex: 1, backgroundColor: colors.background },
+  pad: { padding: 20, gap: 14 },
+  container: { padding: 20, paddingBottom: 40, gap: 12 },
+  loader: { marginTop: 40 },
+  pestName: { fontSize: 24, fontWeight: '700', color: colors.text, marginTop: 4 },
+  confPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.successBg,
+    borderRadius: radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  cardLabel: { fontSize: 13, color: '#777', marginBottom: 2 },
-  severity: { fontSize: 24, fontWeight: '700', marginBottom: 4 },
-  muted: { fontSize: 14, color: '#666', marginTop: 2 },
-  section: { fontSize: 18, fontWeight: '700', color: '#2e7d32', marginTop: 8, marginBottom: 10 },
-  pestName: { fontSize: 18, fontWeight: '600', color: '#222' },
-  advTitle: { fontSize: 14, fontWeight: '700', color: '#2e7d32', marginTop: 10, marginBottom: 2 },
-  advText: { fontSize: 14, color: '#333', lineHeight: 21 },
+  confText: { fontSize: 12, fontWeight: '600', color: colors.successText },
+  body: { fontSize: 14, color: colors.text, lineHeight: 21 },
+  bold: { fontWeight: '700' },
+  assessCard: {
+    backgroundColor: colors.primaryTint,
+    borderRadius: radius.lg,
+    padding: 16,
+    gap: 10,
+  },
+  assessTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  linkWrap: { alignSelf: 'center', paddingVertical: 6 },
+  link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  disclaimer: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
+  unknown: {
+    backgroundColor: colors.accentTint,
+    borderRadius: radius.lg,
+    padding: 16,
+    gap: 6,
+  },
+  unknownBadge: { fontSize: 12, fontWeight: '600', color: colors.accent },
+  unknownTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
 });
