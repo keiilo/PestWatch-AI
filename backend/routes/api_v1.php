@@ -20,4 +20,5 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/scans', [ScanController::class, 'index']);
     Route::get('/scans/{scan}', [ScanController::class, 'show']);
     Route::get('/scans/{scan}/detections', [ScanController::class, 'detections']);
+    Route::post('/scans/{scan}/save-recommendations', [ScanController::class, 'saveRecommendations']);
 });

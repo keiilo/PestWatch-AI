@@ -17,12 +17,14 @@ class Scan extends Model
         'damage_percent',
         'location',
         'scanned_at',
+        'recommendations_saved_at',
     ];
 
     protected function casts(): array
     {
         return [
             'scanned_at' => 'datetime',
+            'recommendations_saved_at' => 'datetime',
             'damage_percent' => 'float',
         ];
     }

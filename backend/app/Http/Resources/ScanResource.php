@@ -10,15 +10,16 @@ class ScanResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'              => $this->id,
-            'image_url'       => asset('storage/' . $this->image_path),
-            'plant_part'      => $this->when($this->plant_part !== null, $this->plant_part),
-            'variety'         => $this->when($this->variety !== null, $this->variety),
-            'severity'        => $this->severity,
-            'damage_percent'  => $this->damage_percent,
-            'scanned_at'      => $this->scanned_at,
-            'detections'      => DetectionResource::collection($this->whenLoaded('detections')),
-            'recommendations' => RecommendationResource::collection($this->whenLoaded('advice')),
+            'id'                    => $this->id,
+            'image_url'             => asset('storage/' . $this->image_path),
+            'plant_part'            => $this->when($this->plant_part !== null, $this->plant_part),
+            'variety'               => $this->when($this->variety !== null, $this->variety),
+            'severity'              => $this->severity,
+            'damage_percent'        => $this->damage_percent,
+            'scanned_at'            => $this->scanned_at,
+            'recommendations_saved' => $this->recommendations_saved_at !== null,
+            'detections'            => DetectionResource::collection($this->whenLoaded('detections')),
+            'recommendations'       => RecommendationResource::collection($this->whenLoaded('advice')),
         ];
     }
 }

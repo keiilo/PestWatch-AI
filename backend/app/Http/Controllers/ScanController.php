@@ -28,16 +28,22 @@ class ScanController extends Controller
         $path = $file->store('scans', 'public');
 
         if (config('services.ai.mock')) {
-            $labels = ['aphids', 'whiteflies', 'leaf_spot', 'fruit_shoot_borer'];
+            $labels = ['fruit_shoot_borer', 'aphids', 'whiteflies', 'leafhopper', 'flea_beetle', 'leaf_spot', 'other_defect'];
+            $severities = ['low', 'moderate', 'high'];
+
+            // Para ma-test ang "photo too dark or blurry": maliit na larawan = bagsak sa quality check.
+            $size = @getimagesize($file->getRealPath());
+            $smallest = $size ? min($size[0], $size[1]) : 0;
+
             $result = [
-                'quality_ok' => true,
+                'quality_ok' => $smallest >= 200,
                 'detections' => [[
                     'label' => $labels[array_rand($labels)],
-                    'confidence' => 0.85,
+                    'confidence' => mt_rand(45, 95) / 100,
                     'bbox' => [100, 100, 200, 200],
                 ]],
-                'damage_percent' => 18.4,
-                'severity' => 'moderate',
+                'damage_percent' => mt_rand(50, 450) / 10,
+                'severity' => $severities[array_rand($severities)],
             ];
         } else {
             try {
@@ -59,7 +65,11 @@ class ScanController extends Controller
 
         if (! ($result['quality_ok'] ?? false)) {
             Storage::disk('public')->delete($path);
-            return $this->error('Malabo o madilim ang litrato. Pakikuha ulit.', 422);
+            return $this->error(
+                'Your photo may be too dark or blurry. Please take another photo.',
+                422,
+                ['quality' => ['poor']]
+            );
         }
 
         $scan = DB::transaction(function () use ($request, $data, $path, $result) {
@@ -141,6 +151,18 @@ class ScanController extends Controller
         return $this->ok(
             DetectionResource::collection($scan->detections)->resolve(),
             'Scan detections.'
+        );
+    }
+
+    public function saveRecommendations(Request $request, Scan $scan)
+    {
+        abort_unless($scan->user_id === $request->user()->id, 403);
+
+        $scan->update(['recommendations_saved_at' => now()]);
+
+        return $this->ok(
+            (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
+            'Recommendations saved.'
         );
     }
 
