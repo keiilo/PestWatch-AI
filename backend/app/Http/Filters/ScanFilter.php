@@ -10,6 +10,7 @@ class ScanFilter extends QueryFilter
         'variety',
         'pest',
         'type',
+        'search',
         'min_damage',
         'date_from',
         'date_to',
@@ -46,6 +47,17 @@ class ScanFilter extends QueryFilter
     {
         $this->builder->whereHas('detections.pest', function ($q) use ($value) {
             $q->whereIn('type', $this->values($value));
+        });
+    }
+
+    // ?filter[search]=aphid (bahagi lang ng pangalan ng peste)
+    protected function search(string $value): void
+    {
+        $this->builder->whereHas('detections.pest', function ($q) use ($value) {
+            $q->where(function ($q) use ($value) {
+                $q->where('name', 'like', '%' . $value . '%')
+                    ->orWhere('local_name', 'like', '%' . $value . '%');
+            });
         });
     }
 
