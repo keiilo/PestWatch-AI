@@ -11,6 +11,7 @@ class RecommendationResource extends JsonResource
     {
         return [
             'id'                 => $this->id,
+            'pest_id'            => $this->pest_id,
             'severity'           => $this->severity,
             'cultural_control'   => $this->cultural_control,
             'biological_control' => $this->biological_control,
