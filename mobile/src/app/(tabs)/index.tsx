@@ -38,8 +38,8 @@ function StatCard({ label, value, sub, icon }: { label: string; value: number; s
 }
 
 function ScanRow({ scan, onPress }: { scan: Scan; onPress: () => void }) {
-  const first = scan.detections?.[0];
-  const title = first ? pestLabel(first.pest?.name) : 'No pest detected';
+  const top = [...(scan.detections ?? [])].sort((a, b) => b.confidence - a.confidence)[0];
+  const title = top ? pestLabel(top.pest?.name) : 'No pest detected';
 
   return (
     <Pressable style={styles.row} onPress={onPress}>
@@ -141,7 +141,7 @@ export default function HomeScreen() {
             <ScanRow
               key={scan.id}
               scan={scan}
-              onPress={() => router.push({ pathname: '/result', params: { data: JSON.stringify(scan) } })}
+              onPress={() => router.push({ pathname: '/result', params: { id: String(scan.id) } })}
             />
           ))
         )}

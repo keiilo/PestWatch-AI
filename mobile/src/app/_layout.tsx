@@ -15,7 +15,8 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!token}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="result" options={{ headerShown: true, title: 'Scan Result' }} />
+        <Stack.Screen name="result" />
+        <Stack.Screen name="recommendations" />
       </Stack.Protected>
 
       <Stack.Protected guard={!token}>
