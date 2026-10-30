@@ -1,41 +1,34 @@
 import { Link } from 'expo-router';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppButton } from '@/components/AppButton';
+import { Logo } from '@/components/Logo';
+import { TextField } from '@/components/TextField';
+import { Tip } from '@/components/Tip';
 import { errorMessage, useAuth } from '@/context/AuthContext';
+import { colors } from '@/theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [barangay, setBarangay] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function onSubmit() {
     if (!name.trim() || !email.trim() || !password) {
-      Alert.alert('Kulang ang detalye', 'Ilagay ang pangalan, email, at password.');
+      Alert.alert('Missing details', 'Please enter your name, email, and password.');
       return;
     }
     if (password.length < 6) {
-      Alert.alert('Maikli ang password', 'Dapat hindi bababa sa 6 na character.');
+      Alert.alert('Password too short', 'Use at least 6 characters.');
       return;
     }
     if (password !== confirm) {
-      Alert.alert('Hindi magkatugma', 'Hindi pareho ang password at ang kumpirmasyon.');
+      Alert.alert('Passwords do not match', 'Please re-enter your password.');
       return;
     }
     setBusy(true);
@@ -43,12 +36,12 @@ export default function RegisterScreen() {
       await register({
         name: name.trim(),
         email: email.trim(),
-        barangay: barangay.trim(),
+        barangay: '',
         password,
         password_confirmation: confirm,
       });
     } catch (e) {
-      Alert.alert('Hindi nakapag-register', errorMessage(e));
+      Alert.alert('Registration failed', errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -56,59 +49,66 @@ export default function RegisterScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>Gumawa ng account</Text>
-          <Text style={styles.subtitle}>Para sa mga magsasaka ng talong.</Text>
+          <Logo />
 
-          <Text style={styles.label}>Pangalan</Text>
-          <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Juan Dela Cruz" />
+          <View style={styles.hero}>
+            <View style={styles.heroCircle}>
+              <Text style={styles.heroEmoji}>🍆</Text>
+            </View>
+          </View>
 
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={styles.input}
+          <Text style={styles.title}>Create Your Account</Text>
+          <Text style={styles.subtitle}>Join us in protecting your eggplant crops.</Text>
+
+          <TextField
+            label="Full Name"
+            icon="person-outline"
+            value={name}
+            onChangeText={setName}
+            placeholder="Enter your full name"
+            autoCapitalize="words"
+          />
+
+          <TextField
+            label="Email Address"
+            icon="mail-outline"
             value={email}
             onChangeText={setEmail}
-            placeholder="juan@email.com"
-            autoCapitalize="none"
+            placeholder="Enter your email address"
             keyboardType="email-address"
           />
 
-          <Text style={styles.label}>Barangay (opsyonal)</Text>
-          <TextInput style={styles.input} value={barangay} onChangeText={setBarangay} placeholder="San Mariano" />
-
-          <Text style={styles.label}>Password</Text>
-          <TextInput
-            style={styles.input}
+          <TextField
+            label="Password"
+            icon="lock-closed-outline"
+            secure
             value={password}
             onChangeText={setPassword}
-            placeholder="Hindi bababa sa 6 na character"
-            secureTextEntry
-            autoCapitalize="none"
+            placeholder="Create a password"
           />
 
-          <Text style={styles.label}>Ulitin ang password</Text>
-          <TextInput
-            style={styles.input}
+          <TextField
+            label="Confirm Password"
+            icon="lock-closed-outline"
+            secure
             value={confirm}
             onChangeText={setConfirm}
-            placeholder="Ulitin ang password"
-            secureTextEntry
-            autoCapitalize="none"
+            placeholder="Confirm your password"
           />
 
-          <Pressable style={[styles.button, busy && styles.buttonDisabled]} onPress={onSubmit} disabled={busy}>
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Mag-register</Text>}
-          </Pressable>
+          <AppButton title="Register" onPress={onSubmit} loading={busy} />
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>May account na? </Text>
+            <Text style={styles.muted}>Already have an account? </Text>
             <Link href="/login" style={styles.link}>
-              Mag-login
+              Login
             </Link>
+          </View>
+
+          <View style={styles.tip}>
+            <Tip text="A little care. Healthier eggplants." />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -117,32 +117,23 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f5f7f2' },
+  safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  container: { padding: 24, flexGrow: 1, justifyContent: 'center' },
-  title: { fontSize: 26, fontWeight: '700', color: '#2e7d32', marginBottom: 4 },
-  subtitle: { fontSize: 15, color: '#555', marginBottom: 24 },
-  label: { fontSize: 14, fontWeight: '600', color: '#333', marginBottom: 6 },
-  input: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#d0d5cc',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 16,
-    marginBottom: 16,
-  },
-  button: {
-    backgroundColor: '#2e7d32',
-    borderRadius: 10,
-    paddingVertical: 14,
+  container: { padding: 24, flexGrow: 1 },
+  hero: { alignItems: 'center', marginTop: 16, marginBottom: 12 },
+  heroCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.accentTint,
     alignItems: 'center',
-    marginTop: 8,
+    justifyContent: 'center',
   },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  heroEmoji: { fontSize: 38 },
+  title: { fontSize: 24, fontWeight: '700', color: colors.primary, textAlign: 'center', marginBottom: 6 },
+  subtitle: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 20 },
+  link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  muted: { color: colors.textMuted, fontSize: 14 },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
-  footerText: { color: '#555', fontSize: 14 },
-  link: { color: '#2e7d32', fontSize: 14, fontWeight: '600' },
+  tip: { marginTop: 24 },
 });

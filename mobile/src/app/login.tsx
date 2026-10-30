@@ -1,20 +1,14 @@
 import { Link } from 'expo-router';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppButton } from '@/components/AppButton';
+import { Logo } from '@/components/Logo';
+import { TextField } from '@/components/TextField';
+import { Tip } from '@/components/Tip';
 import { errorMessage, useAuth } from '@/context/AuthContext';
+import { colors } from '@/theme';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -24,58 +18,71 @@ export default function LoginScreen() {
 
   async function onSubmit() {
     if (!email.trim() || !password) {
-      Alert.alert('Kulang ang detalye', 'Ilagay ang email at password.');
+      Alert.alert('Missing details', 'Please enter your email and password.');
       return;
     }
     setBusy(true);
     try {
       await login(email.trim(), password);
     } catch (e) {
-      Alert.alert('Hindi nakapag-login', errorMessage(e));
+      Alert.alert('Login failed', errorMessage(e));
     } finally {
       setBusy(false);
     }
   }
 
+  function onForgot() {
+    Alert.alert('Forgot password', 'Password reset is not available yet.');
+  }
+
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>PestWatch AI</Text>
-          <Text style={styles.subtitle}>Mag-login para magsimulang mag-scan ng talong.</Text>
+          <Logo />
 
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={styles.input}
+          <View style={styles.hero}>
+            <View style={styles.heroCircle}>
+              <Text style={styles.heroEmoji}>🍆</Text>
+            </View>
+          </View>
+
+          <Text style={styles.title}>Welcome Back, Farmer!</Text>
+          <Text style={styles.subtitle}>Log in to keep your eggplants healthy.</Text>
+
+          <TextField
+            label="Email address"
+            icon="mail-outline"
             value={email}
             onChangeText={setEmail}
-            placeholder="juan@email.com"
-            autoCapitalize="none"
+            placeholder="Enter your email address"
             keyboardType="email-address"
           />
 
-          <Text style={styles.label}>Password</Text>
-          <TextInput
-            style={styles.input}
+          <TextField
+            label="Password"
+            icon="lock-closed-outline"
+            secure
             value={password}
             onChangeText={setPassword}
-            placeholder="Password"
-            secureTextEntry
-            autoCapitalize="none"
+            placeholder="Enter your password"
           />
 
-          <Pressable style={[styles.button, busy && styles.buttonDisabled]} onPress={onSubmit} disabled={busy}>
-            {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Mag-login</Text>}
+          <Pressable onPress={onForgot} style={styles.forgot}>
+            <Text style={styles.link}>Forgot password?</Text>
           </Pressable>
 
+          <AppButton title="Login" onPress={onSubmit} loading={busy} />
+
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Wala pang account? </Text>
+            <Text style={styles.muted}>Don't have an account? </Text>
             <Link href="/register" style={styles.link}>
-              Mag-register
+              Register
             </Link>
+          </View>
+
+          <View style={styles.tip}>
+            <Tip text="A little care. Healthier eggplants." />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -84,32 +91,24 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f5f7f2' },
+  safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  container: { padding: 24, justifyContent: 'center', flexGrow: 1 },
-  title: { fontSize: 30, fontWeight: '700', color: '#2e7d32', marginBottom: 4 },
-  subtitle: { fontSize: 15, color: '#555', marginBottom: 28 },
-  label: { fontSize: 14, fontWeight: '600', color: '#333', marginBottom: 6 },
-  input: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#d0d5cc',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 16,
-    marginBottom: 16,
-  },
-  button: {
-    backgroundColor: '#2e7d32',
-    borderRadius: 10,
-    paddingVertical: 14,
+  container: { padding: 24, flexGrow: 1 },
+  hero: { alignItems: 'center', marginTop: 24, marginBottom: 16 },
+  heroCircle: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: colors.accentTint,
     alignItems: 'center',
-    marginTop: 8,
+    justifyContent: 'center',
   },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  heroEmoji: { fontSize: 64 },
+  title: { fontSize: 26, fontWeight: '700', color: colors.primary, textAlign: 'center', marginBottom: 6 },
+  subtitle: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 24 },
+  forgot: { alignSelf: 'flex-end', marginBottom: 16 },
+  link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  muted: { color: colors.textMuted, fontSize: 14 },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
-  footerText: { color: '#555', fontSize: 14 },
-  link: { color: '#2e7d32', fontSize: 14, fontWeight: '600' },
+  tip: { marginTop: 32 },
 });
