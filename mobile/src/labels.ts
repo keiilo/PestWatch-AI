@@ -38,6 +38,14 @@ export function formatDate(iso: string): string {
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+export function formatTime(iso: string): string {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) {
+    return '';
+  }
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
 export function firstName(full?: string | null): string {
   if (!full) {
     return 'Farmer';

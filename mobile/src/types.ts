@@ -18,6 +18,7 @@ export type Detection = {
 
 export type Recommendation = {
   id: number;
+  pest_id?: number;
   severity: string;
   cultural_control?: string | null;
   biological_control?: string | null;
@@ -33,6 +34,7 @@ export type Scan = {
   severity: Severity;
   damage_percent: number;
   scanned_at: string;
+  recommendations_saved?: boolean;
   detections?: Detection[];
   recommendations?: Recommendation[];
 };
