@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Filters\ScanFilter;
-use App\Http\Resources\DetectionResource;
 use App\Http\Resources\ScanResource;
 use App\Models\Pest;
 use App\Models\Recommendation;
@@ -139,18 +138,6 @@ class ScanController extends Controller
         return $this->ok(
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
             'Scan details.'
-        );
-    }
-
-    public function detections(Request $request, Scan $scan)
-    {
-        abort_unless($scan->user_id === $request->user()->id, 403);
-
-        $scan->load('detections.pest');
-
-        return $this->ok(
-            DetectionResource::collection($scan->detections)->resolve(),
-            'Scan detections.'
         );
     }
 
