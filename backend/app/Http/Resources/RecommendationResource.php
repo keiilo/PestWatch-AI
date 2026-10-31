@@ -19,4 +19,4 @@ class RecommendationResource extends JsonResource
             'safety_notes'       => $this->safety_notes,
         ];
     }
-}
+}   
