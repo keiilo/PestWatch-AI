@@ -6,6 +6,10 @@ class PestFilter extends QueryFilter
 {
     protected array $filters = ['type', 'name'];
 
+    protected array $sortable = ['name', 'type'];
+
+    protected array $defaultSort = ['name'];
+
     // ?filter[type]=pest,disease
     protected function type(string $value): void
     {

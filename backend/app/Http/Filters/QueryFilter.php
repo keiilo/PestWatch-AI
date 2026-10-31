@@ -16,6 +16,17 @@ abstract class QueryFilter
      */
     protected array $filters = [];
 
+    /**
+     * Mga pangalan na pwedeng i-sort. Kung may method na sortPangalan(),
+     * iyon ang gagamitin (hal. sortSeverity()). Kung wala, orderBy ang pangalan.
+     */
+    protected array $sortable = [];
+
+    /**
+     * Gagamitin kung walang ?sort (o walang valid), hal. ['-scanned_at'].
+     */
+    protected array $defaultSort = [];
+
     public function __construct(protected Request $request)
     {
     }
@@ -38,6 +49,8 @@ abstract class QueryFilter
             $this->{Str::camel($key)}($value);
         }
 
+        $this->applySort();
+
         return $this->builder;
     }
 
@@ -50,5 +63,45 @@ abstract class QueryFilter
             array_map('trim', explode(',', $value)),
             fn ($v) => $v !== ''
         ));
+    }
+
+    private function applySort(): void
+    {
+        $requested = $this->request->query('sort');
+        $applied = 0;
+
+        if (is_string($requested) && $requested !== '') {
+            foreach ($this->values($requested) as $sort) {
+                if ($this->sortBy($sort)) {
+                    $applied++;
+                }
+            }
+        }
+
+        if ($applied === 0) {
+            foreach ($this->defaultSort as $sort) {
+                $this->sortBy($sort);
+            }
+        }
+    }
+
+    private function sortBy(string $sort): bool
+    {
+        $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
+        $attribute = ltrim($sort, '-');
+
+        if (! in_array($attribute, $this->sortable, true)) {
+            return false;
+        }
+
+        $method = 'sort' . Str::studly($attribute);
+
+        if (method_exists($this, $method)) {
+            $this->$method($direction);
+        } else {
+            $this->builder->orderBy($attribute, $direction);
+        }
+
+        return true;
     }
 }

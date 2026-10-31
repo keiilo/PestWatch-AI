@@ -6,6 +6,10 @@ class DetectionFilter extends QueryFilter
 {
     protected array $filters = ['pest', 'type', 'min_confidence'];
 
+    protected array $sortable = ['confidence'];
+
+    protected array $defaultSort = ['-confidence'];
+
     // ?filter[pest]=aphids,leaf_spot
     protected function pest(string $value): void
     {

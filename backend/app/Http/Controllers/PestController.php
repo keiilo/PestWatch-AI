@@ -13,8 +13,7 @@ class PestController extends Controller
     public function index(PestFilter $filters)
     {
         $query = $this->loadRelationships(Pest::query(), self::INCLUDES)
-            ->filter($filters)
-            ->orderBy('name');
+            ->filter($filters);
 
         return $this->ok(
             PestResource::collection($query->get())->resolve(),

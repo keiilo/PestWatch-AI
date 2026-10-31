@@ -113,7 +113,6 @@ class ScanController extends Controller
     {
         $scans = Scan::where('user_id', $request->user()->id)
             ->filter($filters)
-            ->latest('scanned_at')
             ->paginate(20);
 
         foreach ($scans->items() as $scan) {

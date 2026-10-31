@@ -16,6 +16,16 @@ class ScanFilter extends QueryFilter
         'date_to',
     ];
 
+    protected array $sortable = ['scanned_at', 'damage_percent', 'severity', 'created_at'];
+
+    protected array $defaultSort = ['-scanned_at'];
+
+    // ?sort=severity (low, moderate, high ang pagkakasunod, hindi alphabetical)
+    protected function sortSeverity(string $direction): void
+    {
+        $this->builder->orderByRaw("FIELD(severity, 'none', 'low', 'moderate', 'high') " . $direction);
+    }
+
     // ?filter[severity]=moderate,high
     protected function severity(string $value): void
     {
