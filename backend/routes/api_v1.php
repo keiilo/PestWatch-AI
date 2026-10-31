@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PestController;
 use App\Http\Controllers\PestRecommendationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScanDetectionController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,7 @@ Route::get('/pests/{pest}/recommendations', [PestRecommendationController::class
 
 Route::middleware('auth:api')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
+    Route::match(['post', 'patch'], '/me', [ProfileController::class, 'update']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
