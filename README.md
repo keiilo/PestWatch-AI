@@ -135,7 +135,7 @@ npm run lint
 - Backend API integration
 - Validation and testing
 
-## Contributing
+## Contributing 
 
 Contributions and suggestions are welcome while the project is under development. Before opening a pull request:
 
