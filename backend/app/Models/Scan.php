@@ -43,4 +43,9 @@ class Scan extends Model
     {
         return $this->hasMany(Detection::class);
     }
+
+    public function feedback()
+    {
+        return $this->hasMany(ScanFeedback::class);
+    }
 }
