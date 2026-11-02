@@ -5,33 +5,33 @@ import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
 import { PhotoCard } from '@/components/PhotoCard';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Tip } from '@/components/Tip';
 import { errorMessage } from '@/context/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { centered } from '@/layout';
 import { colors, radius } from '@/theme';
 
 type Mode = 'camera' | 'selected' | 'warning' | 'analyzing';
 
-const PARTS = [
-  { value: 'leaf', label: 'Leaf' },
-  { value: 'stem', label: 'Stem' },
-  { value: 'fruit', label: 'Fruit' },
-  { value: 'whole', label: 'Whole plant' },
-];
+const PARTS = ['leaf', 'stem', 'fruit', 'whole'];
 
 export default function ScanScreen() {
   const router = useRouter();
+  const { t } = useLanguage();
   const cameraRef = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [mode, setMode] = useState<Mode>('camera');
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [part, setPart] = useState<string | null>(null);
 
-  // Pagbalik sa tab na ito, magsimula ulit sa camera.
+  // Pagbukas ng screen na ito, magsimula sa camera.
   useFocusEffect(
     useCallback(() => {
       setMode('camera');
@@ -45,6 +45,14 @@ export default function ScanScreen() {
     setMode('camera');
   }
 
+  function goBack() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
+
   async function capture() {
     try {
       const photo = await cameraRef.current?.takePictureAsync({ quality: 0.7 });
@@ -53,7 +61,7 @@ export default function ScanScreen() {
         setMode('selected');
       }
     } catch {
-      Alert.alert('Camera error', 'Could not take the photo. Please try again.');
+      Alert.alert(t('scan.cameraError'), t('scan.cameraErrorMsg'));
     }
   }
 
@@ -88,118 +96,126 @@ export default function ScanScreen() {
       const res = await api.post('/scans', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      router.push({ pathname: '/result', params: { id: String(res.data.data.id) } });
+      router.replace({ pathname: '/result', params: { id: String(res.data.data.id) } });
     } catch (e) {
       if (isAxiosError(e) && e.response?.status === 422 && e.response.data?.errors?.quality) {
         setMode('warning');
         return;
       }
       setMode('selected');
-      Alert.alert('Could not analyze', errorMessage(e));
+      Alert.alert(t('scan.couldNot'), errorMessage(e));
     }
   }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
-      <Text style={styles.subtitle}>Take a clear photo of your eggplant plant, leaf, or fruit.</Text>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenHeader title={t('scan.title')} onBack={goBack} help={t('help.scan')} />
+      <ScrollView contentContainerStyle={[styles.container, centered]}>
+        <Text style={styles.subtitle}>{t('scan.subtitle')}</Text>
 
-      {mode === 'camera' ? (
-        <>
-          {permission?.granted ? (
-            <View style={styles.cameraWrap}>
-              <CameraView ref={cameraRef} style={styles.camera} facing="back" />
-              <View style={styles.label}>
-                <Text style={styles.labelText}>Eggplant · Talong</Text>
+        {mode === 'camera' ? (
+          <>
+            {permission?.granted ? (
+              <View style={styles.cameraWrap}>
+                <CameraView ref={cameraRef} style={styles.camera} facing="back" />
+                <View style={styles.label}>
+                  <Text style={styles.labelText}>{t('photo.label')}</Text>
+                </View>
+                <View style={[styles.corner, styles.tl]} />
+                <View style={[styles.corner, styles.tr]} />
+                <View style={[styles.corner, styles.bl]} />
+                <View style={[styles.corner, styles.br]} />
+                <View style={styles.hint}>
+                  <Text style={styles.hintText}>{t('scan.hint')}</Text>
+                </View>
               </View>
-              <View style={[styles.corner, styles.tl]} />
-              <View style={[styles.corner, styles.tr]} />
-              <View style={[styles.corner, styles.bl]} />
-              <View style={[styles.corner, styles.br]} />
-              <View style={styles.hint}>
-                <Text style={styles.hintText}>Keep your eggplant inside the frame</Text>
+            ) : (
+              <View style={styles.permission}>
+                <Ionicons name="camera-outline" size={36} color={colors.primary} />
+                <Text style={styles.permissionText}>
+                  {permission ? t('scan.allowText') : t('scan.checking')}
+                </Text>
+                {permission ? <AppButton title={t('scan.allowButton')} onPress={requestPermission} /> : null}
               </View>
+            )}
+
+            {permission?.granted ? (
+              <Pressable
+                style={styles.shutterOuter}
+                onPress={capture}
+                accessibilityRole="button"
+                accessibilityLabel={t('scan.shutter')}
+                accessibilityHint={t('scan.hint')}
+              >
+                <View style={styles.shutterInner}>
+                  <Ionicons name="camera" size={26} color={colors.white} />
+                </View>
+              </Pressable>
+            ) : null}
+
+            <AppButton title={t('scan.gallery')} icon="image-outline" variant="outline" onPress={pickFromGallery} />
+            <Tip icon="sunny-outline" text={t('scan.tip')} />
+          </>
+        ) : null}
+
+        {mode === 'selected' && imageUri ? (
+          <>
+            <PhotoCard uri={imageUri} height={300} />
+            <Callout tone="success" icon="checkmark-circle-outline" text={t('scan.ready')} />
+
+            <Text style={styles.partLabel}>{t('scan.partQ')}</Text>
+            <View style={styles.chips}>
+              {PARTS.map((value) => {
+                const active = part === value;
+                return (
+                  <Pressable
+                    key={value}
+                    style={[styles.chip, active && styles.chipActive]}
+                    onPress={() => setPart(active ? null : value)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(`chip.${value}`)}
+                    accessibilityState={{ selected: active }}
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{t(`chip.${value}`)}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
-          ) : (
-            <View style={styles.permission}>
-              <Ionicons name="camera-outline" size={36} color={colors.primary} />
-              <Text style={styles.permissionText}>
-                {permission ? 'Allow camera access to take a photo of your eggplant.' : 'Checking camera access...'}
-              </Text>
-              {permission ? <AppButton title="Allow camera" onPress={requestPermission} /> : null}
+
+            <AppButton title={t('scan.analyze')} icon="scan-outline" onPress={analyze} />
+            <AppButton title={t('scan.retake')} icon="refresh-outline" variant="outline" onPress={retake} />
+            <Tip icon="sunny-outline" text={t('scan.tip')} />
+          </>
+        ) : null}
+
+        {mode === 'warning' && imageUri ? (
+          <>
+            <PhotoCard uri={imageUri} height={300} />
+            <Callout tone="warning" icon="warning-outline" text={t('scan.warning')} />
+            <AppButton title={t('scan.retake')} icon="refresh-outline" onPress={retake} />
+            <AppButton title={t('scan.gallery')} icon="image-outline" variant="outline" onPress={pickFromGallery} />
+          </>
+        ) : null}
+
+        {mode === 'analyzing' && imageUri ? (
+          <>
+            <PhotoCard uri={imageUri} height={300} />
+            <View style={styles.analyzing}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={styles.analyzingTitle}>{t('scan.analyzing')}</Text>
+              <Text style={styles.analyzingText}>{t('scan.wait')}</Text>
             </View>
-          )}
-
-          {permission?.granted ? (
-            <Pressable style={styles.shutterOuter} onPress={capture}>
-              <View style={styles.shutterInner}>
-                <Ionicons name="camera" size={26} color={colors.white} />
-              </View>
-            </Pressable>
-          ) : null}
-
-          <AppButton title="Upload from Gallery" icon="image-outline" variant="outline" onPress={pickFromGallery} />
-          <Tip icon="sunny-outline" text="Use a clear, well-lit photo for better results." />
-        </>
-      ) : null}
-
-      {mode === 'selected' && imageUri ? (
-        <>
-          <PhotoCard uri={imageUri} height={300} />
-          <Callout tone="success" icon="checkmark-circle-outline" text="Photo selected. Ready to analyze." />
-
-          <Text style={styles.partLabel}>Which part is it? (optional)</Text>
-          <View style={styles.chips}>
-            {PARTS.map((p) => {
-              const active = part === p.value;
-              return (
-                <Pressable
-                  key={p.value}
-                  style={[styles.chip, active && styles.chipActive]}
-                  onPress={() => setPart(active ? null : p.value)}
-                >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{p.label}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <AppButton title="Analyze Photo" icon="scan-outline" onPress={analyze} />
-          <AppButton title="Retake Photo" icon="refresh-outline" variant="outline" onPress={retake} />
-          <Tip icon="sunny-outline" text="Use a clear, well-lit photo for better results." />
-        </>
-      ) : null}
-
-      {mode === 'warning' && imageUri ? (
-        <>
-          <PhotoCard uri={imageUri} height={300} />
-          <Callout
-            tone="warning"
-            icon="warning-outline"
-            text="Your photo may be too dark or blurry. Please take another photo."
-          />
-          <AppButton title="Retake Photo" icon="refresh-outline" onPress={retake} />
-          <AppButton title="Upload from Gallery" icon="image-outline" variant="outline" onPress={pickFromGallery} />
-        </>
-      ) : null}
-
-      {mode === 'analyzing' && imageUri ? (
-        <>
-          <PhotoCard uri={imageUri} height={300} />
-          <View style={styles.analyzing}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.analyzingTitle}>Analyzing your eggplant photo...</Text>
-            <Text style={styles.analyzingText}>Please wait a moment while we take a closer look.</Text>
-          </View>
-        </>
-      ) : null}
-    </ScrollView>
+          </>
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const CORNER = 28;
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1, backgroundColor: colors.background },
   container: { padding: 20, paddingBottom: 40, gap: 14 },
   subtitle: { fontSize: 14, color: colors.textMuted },
   cameraWrap: { height: 340, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#000' },
@@ -227,8 +243,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: 14,
     paddingVertical: 6,
+    maxWidth: '90%',
   },
-  hintText: { color: colors.white, fontSize: 12 },
+  hintText: { color: colors.white, fontSize: 12, textAlign: 'center' },
   permission: {
     height: 240,
     borderRadius: radius.lg,
@@ -277,6 +294,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  analyzingTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  analyzingTitle: { fontSize: 16, fontWeight: '700', color: colors.text, textAlign: 'center' },
   analyzingText: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
 });

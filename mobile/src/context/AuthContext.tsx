@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 import { api, setAuthToken } from '@/api';
+import { translate } from '@/i18n/LanguageContext';
 import { clearToken, getToken, saveToken } from '@/storage';
 
 export type User = {
@@ -10,6 +11,7 @@ export type User = {
   email: string;
   barangay?: string | null;
   phone?: string | null;
+  avatar_url?: string | null;
 };
 
 export type RegisterData = {
@@ -27,6 +29,7 @@ type AuthContextValue = {
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (user: User) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -34,7 +37,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function errorMessage(e: unknown): string {
   if (isAxiosError(e)) {
     if (!e.response) {
-      return 'Hindi makakonekta sa server. Parehong Wi-Fi ba ang phone at laptop, at tumatakbo ba ang backend?';
+      return translate('error.network');
     }
     const data = e.response.data;
     const firstGroup = data?.errors ? Object.values(data.errors)[0] : null;
@@ -45,7 +48,7 @@ export function errorMessage(e: unknown): string {
       return String(data.message);
     }
   }
-  return 'May nangyaring mali. Subukan ulit.';
+  return translate('error.generic');
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -104,8 +107,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(null);
   }
 
+  function updateUser(next: User) {
+    setUser(next);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

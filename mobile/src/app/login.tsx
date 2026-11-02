@@ -8,37 +8,36 @@ import { Logo } from '@/components/Logo';
 import { TextField } from '@/components/TextField';
 import { Tip } from '@/components/Tip';
 import { errorMessage, useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { centered } from '@/layout';
 import { colors } from '@/theme';
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function onSubmit() {
     if (!email.trim() || !password) {
-      Alert.alert('Missing details', 'Please enter your email and password.');
+      Alert.alert(t('common.missing'), t('login.missingMsg'));
       return;
     }
     setBusy(true);
     try {
       await login(email.trim(), password);
     } catch (e) {
-      Alert.alert('Login failed', errorMessage(e));
+      Alert.alert(t('login.failed'), errorMessage(e));
     } finally {
       setBusy(false);
     }
   }
 
-  function onForgot() {
-    Alert.alert('Forgot password', 'Password reset is not available yet.');
-  }
-
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.container, centered]} keyboardShouldPersistTaps="handled">
           <Logo />
 
           <View style={styles.hero}>
@@ -47,42 +46,42 @@ export default function LoginScreen() {
             </View>
           </View>
 
-          <Text style={styles.title}>Welcome Back, Farmer!</Text>
-          <Text style={styles.subtitle}>Log in to keep your eggplants healthy.</Text>
+          <Text style={styles.title}>{t('login.title')}</Text>
+          <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
 
           <TextField
-            label="Email address"
+            label={t('field.email')}
             icon="mail-outline"
             value={email}
             onChangeText={setEmail}
-            placeholder="Enter your email address"
+            placeholder={t('field.emailPh')}
             keyboardType="email-address"
           />
 
           <TextField
-            label="Password"
+            label={t('field.password')}
             icon="lock-closed-outline"
             secure
             value={password}
             onChangeText={setPassword}
-            placeholder="Enter your password"
+            placeholder={t('field.passwordPh')}
           />
 
-          <Pressable onPress={onForgot} style={styles.forgot}>
-            <Text style={styles.link}>Forgot password?</Text>
+          <Pressable onPress={() => Alert.alert(t('login.forgot'), t('login.forgotMsg'))} style={styles.forgot}>
+            <Text style={styles.link}>{t('login.forgot')}</Text>
           </Pressable>
 
-          <AppButton title="Login" onPress={onSubmit} loading={busy} />
+          <AppButton title={t('login.button')} onPress={onSubmit} loading={busy} />
 
           <View style={styles.footer}>
-            <Text style={styles.muted}>Don't have an account? </Text>
+            <Text style={styles.muted}>{t('login.noAccount')} </Text>
             <Link href="/register" style={styles.link}>
-              Register
+              {t('login.register')}
             </Link>
           </View>
 
           <View style={styles.tip}>
-            <Tip text="A little care. Healthier eggplants." />
+            <Tip text={t('tip.care')} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -109,6 +108,6 @@ const styles = StyleSheet.create({
   forgot: { alignSelf: 'flex-end', marginBottom: 16 },
   link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
   muted: { color: colors.textMuted, fontSize: 14 },
-  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
+  footer: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 },
   tip: { marginTop: 32 },
 });

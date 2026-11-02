@@ -1,55 +1,51 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
+import { EggplantHero } from '@/components/EggplantHero';
+import { HelpButton } from '@/components/HelpButton';
+import { LanguageSheet } from '@/components/LanguageSheet';
 import { Logo } from '@/components/Logo';
-import { SeverityBadge } from '@/components/SeverityBadge';
+import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
-import { firstName, formatDate, partLabel, pestLabel } from '@/labels';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { firstName, formatRelative, greeting, partLabel } from '@/labels';
+import { centered } from '@/layout';
+import { scanStatus } from '@/status';
 import { colors, radius } from '@/theme';
 import { Scan } from '@/types';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
-
-function RoundIcon({ name, onPress }: { name: IconName; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={styles.roundIcon} hitSlop={6}>
-      <Ionicons name={name} size={20} color={colors.primary} />
-    </Pressable>
-  );
-}
-
-function StatCard({ label, value, sub, icon }: { label: string; value: number; sub: string; icon: IconName }) {
-  return (
-    <View style={styles.statCard}>
-      <View style={styles.statTop}>
-        <Text style={styles.statLabel}>{label}</Text>
-        <Ionicons name={icon} size={16} color={colors.primary} />
-      </View>
-      <Text style={styles.statValue}>
-        {value} <Text style={styles.statSub}>{sub}</Text>
-      </Text>
-    </View>
-  );
-}
-
 function ScanRow({ scan, onPress }: { scan: Scan; onPress: () => void }) {
-  const top = [...(scan.detections ?? [])].sort((a, b) => b.confidence - a.confidence)[0];
-  const title = top ? pestLabel(top.pest?.name) : 'No pest detected';
+  const { t } = useLanguage();
+  const status = scanStatus(scan);
 
   return (
-    <Pressable style={styles.row} onPress={onPress}>
+    <Pressable
+      style={styles.row}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${partLabel(scan.plant_part)}, ${formatRelative(scan.scanned_at)}`}
+      accessibilityHint={t('rec.viewDetails')}
+    >
       <Image source={{ uri: scan.image_url }} style={styles.thumb} />
       <View style={styles.rowBody}>
-        <Text style={styles.rowTitle}>{title}</Text>
-        <Text style={styles.rowMeta}>
-          {formatDate(scan.scanned_at)} · {partLabel(scan.plant_part)}
-        </Text>
-        <SeverityBadge severity={scan.severity} />
+        <Text style={styles.rowTitle}>{partLabel(scan.plant_part)}</Text>
+        <Text style={styles.rowMeta}>{formatRelative(scan.scanned_at)}</Text>
+        <StatusBadge label={t(status.labelKey)} tone={status.tone} />
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </Pressable>
@@ -57,30 +53,20 @@ function ScanRow({ scan, onPress }: { scan: Scan; onPress: () => void }) {
 }
 
 export default function HomeScreen() {
-  const { user } = useAuth();
   const router = useRouter();
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  const { width } = useWindowDimensions();
+  const compact = width < 360;
+
   const [loading, setLoading] = useState(true);
-  const [total, setTotal] = useState(0);
-  const [recent, setRecent] = useState(0);
   const [scans, setScans] = useState<Scan[]>([]);
+  const [langOpen, setLangOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-
-      const [list, findings] = await Promise.all([
-        api.get('/scans', { params: { include: 'detections' } }),
-        api.get('/scans', {
-          params: {
-            'filter[severity]': 'low,moderate,high',
-            'filter[date_from]': sevenDaysAgo,
-          },
-        }),
-      ]);
-
-      setScans((list.data.data.items as Scan[]).slice(0, 3));
-      setTotal(list.data.data.pagination.total);
-      setRecent(findings.data.data.pagination.total);
+      const res = await api.get('/scans', { params: { include: 'detections' } });
+      setScans((res.data.data.items as Scan[]).slice(0, 3));
     } catch {
       // Kung may error, iiwan lang ang dating laman.
     } finally {
@@ -96,36 +82,68 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container, centered]}>
         <View style={styles.topRow}>
           <Logo />
           <View style={styles.topActions}>
-            <RoundIcon name="language-outline" onPress={() => Alert.alert('Language', 'Language options are coming soon.')} />
-            <RoundIcon name="notifications-outline" onPress={() => Alert.alert('Notifications', 'No notifications yet.')} />
+            <Pressable
+              style={styles.langButton}
+              onPress={() => setLangOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('language.title')}
+              hitSlop={6}
+            >
+              <Ionicons name="language-outline" size={20} color={colors.primary} />
+            </Pressable>
+            <Pressable
+              style={styles.bellButton}
+              onPress={() => Alert.alert(t('home.notifTitle'), t('home.notifBody'))}
+              accessibilityRole="button"
+              accessibilityLabel={t('home.notifTitle')}
+              hitSlop={6}
+            >
+              <Ionicons name="notifications-outline" size={20} color={colors.text} />
+            </Pressable>
+            <HelpButton text={t('help.home')} />
           </View>
         </View>
 
-        <Text style={styles.hello}>Hello, {firstName(user?.name)}!</Text>
-        <Text style={styles.helloSub}>Protect your eggplant crops with PestWatch AI.</Text>
+        <Text style={styles.hello}>
+          {greeting()}, {user?.name ? firstName(user.name) : t('home.grower')}
+        </Text>
+        <Text style={styles.helloSub}>{t('home.subtitle')}</Text>
 
-        <View style={styles.scanCard}>
-          <Text style={styles.scanTagline}>A photo today. Healthier eggplants tomorrow.</Text>
-          <AppButton title="Scan Eggplant" icon="camera-outline" onPress={() => router.push('/scan')} />
-          <Pressable style={styles.uploadLink} onPress={() => router.push('/scan')}>
-            <Ionicons name="image-outline" size={18} color={colors.accent} />
-            <Text style={styles.link}>Upload Photo</Text>
-          </Pressable>
-        </View>
+        <View style={styles.hero}>
+          <View style={styles.heroCircle} />
+          <View style={styles.heroArt}>
+            <EggplantHero width={compact ? 128 : 164} />
+          </View>
 
-        <View style={styles.statsRow}>
-          <StatCard label="Total Scans" value={total} sub="all time" icon="scan-outline" />
-          <StatCard label="Recent Findings" value={recent} sub="past 7 days" icon="bug-outline" />
+          <View style={[styles.heroText, { maxWidth: compact ? '68%' : '62%' }]}>
+            <View style={styles.tag}>
+              <Ionicons name="flower-outline" size={13} color={colors.accent} />
+              <Text style={styles.tagText}>{t('home.tag')}</Text>
+            </View>
+            <Text style={[styles.heroTitle, compact && styles.heroTitleCompact]}>
+              {t('home.heroTitle1')}
+              {'\n'}
+              {t('home.heroTitle2')}
+            </Text>
+            <Text style={styles.heroBody}>{t('home.heroBody')}</Text>
+          </View>
+
+          <AppButton title={t('home.scanButton')} icon="scan-outline" onPress={() => router.push('/scan')} />
+          <Text style={styles.heroFoot}>{t('home.heroFoot')}</Text>
         </View>
 
         <View style={styles.sectionHead}>
-          <Text style={styles.section}>Recent Scans</Text>
-          <Pressable onPress={() => router.push('/history')}>
-            <Text style={styles.link}>View all →</Text>
+          <Text style={styles.section}>{t('home.recent')}</Text>
+          <Pressable
+            onPress={() => router.push('/history')}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.viewAll')}
+          >
+            <Text style={styles.link}>{t('home.viewAll')}</Text>
           </Pressable>
         </View>
 
@@ -133,8 +151,8 @@ export default function HomeScreen() {
           <ActivityIndicator color={colors.primary} style={styles.loader} />
         ) : scans.length === 0 ? (
           <View style={styles.empty}>
-            <Text style={styles.emptyTitle}>No scans yet</Text>
-            <Text style={styles.emptyText}>Start with a photo of your eggplant fruit or leaf.</Text>
+            <Text style={styles.emptyTitle}>{t('home.noScans')}</Text>
+            <Text style={styles.emptyText}>{t('home.noScansBody')}</Text>
           </View>
         ) : (
           scans.map((scan) => (
@@ -145,7 +163,26 @@ export default function HomeScreen() {
             />
           ))
         )}
+
+        <Pressable
+          style={styles.guideCard}
+          onPress={() => router.push('/guide')}
+          accessibilityRole="button"
+          accessibilityLabel={t('home.guideTitle')}
+          accessibilityHint={t('home.guideBody')}
+        >
+          <View style={styles.guideIcon}>
+            <Ionicons name="book-outline" size={22} color={colors.primary} />
+          </View>
+          <View style={styles.guideBody}>
+            <Text style={styles.guideTitle}>{t('home.guideTitle')}</Text>
+            <Text style={styles.guideText}>{t('home.guideBody')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </Pressable>
       </ScrollView>
+
+      <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
     </SafeAreaView>
   );
 }
@@ -154,34 +191,60 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { padding: 20, paddingBottom: 32 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  topActions: { flexDirection: 'row', gap: 10 },
-  roundIcon: {
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  langButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.primaryTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bellButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.primaryTint,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
   hello: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 20 },
   helloSub: { fontSize: 14, color: colors.textMuted, marginTop: 4, marginBottom: 16 },
-  scanCard: {
-    backgroundColor: colors.primaryTint,
-    borderRadius: radius.lg,
-    padding: 16,
-    gap: 12,
+  hero: {
+    backgroundColor: colors.accentTint,
+    borderRadius: 24,
+    padding: 20,
+    gap: 14,
+    overflow: 'hidden',
   },
-  scanTagline: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
-  uploadLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4 },
-  link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
-  statsRow: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  statCard: { flex: 1, backgroundColor: colors.primaryTint, borderRadius: radius.md, padding: 14 },
-  statTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  statLabel: { fontSize: 13, color: colors.textMuted },
-  statValue: { fontSize: 28, fontWeight: '700', color: colors.primary, marginTop: 4 },
-  statSub: { fontSize: 12, fontWeight: '400', color: colors.textMuted },
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 24, marginBottom: 10 },
+  heroCircle: {
+    position: 'absolute',
+    right: -50,
+    top: -30,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: '#E4D8EF',
+  },
+  heroArt: { position: 'absolute', right: 6, top: 8 },
+  heroText: { gap: 8 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tagText: { fontSize: 11, fontWeight: '700', color: colors.accent, letterSpacing: 0.6 },
+  heroTitle: { fontSize: 24, fontWeight: '700', color: colors.text, lineHeight: 30 },
+  heroTitleCompact: { fontSize: 20, lineHeight: 26 },
+  heroBody: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
+  heroFoot: { fontSize: 12, color: colors.accent, textAlign: 'center' },
+  sectionHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 24,
+    marginBottom: 10,
+  },
   section: { fontSize: 18, fontWeight: '700', color: colors.text },
+  link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
   loader: { marginTop: 24 },
   row: {
     flexDirection: 'row',
@@ -194,11 +257,31 @@ const styles = StyleSheet.create({
     padding: 10,
     marginBottom: 10,
   },
-  thumb: { width: 56, height: 56, borderRadius: radius.sm, backgroundColor: colors.field },
+  thumb: { width: 60, height: 60, borderRadius: radius.sm, backgroundColor: colors.field },
   rowBody: { flex: 1 },
   rowTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
   rowMeta: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   empty: { backgroundColor: colors.primaryTint, borderRadius: radius.lg, padding: 24, alignItems: 'center' },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.primary },
   emptyText: { fontSize: 13, color: colors.textMuted, textAlign: 'center', marginTop: 4 },
+  guideCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.primaryTint,
+    borderRadius: radius.lg,
+    padding: 14,
+    marginTop: 10,
+  },
+  guideIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  guideBody: { flex: 1 },
+  guideTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  guideText: { fontSize: 13, color: colors.textMuted, marginTop: 2, lineHeight: 18 },
 });

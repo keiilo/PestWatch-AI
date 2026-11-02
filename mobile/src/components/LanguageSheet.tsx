@@ -1,0 +1,72 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useLanguage } from '@/i18n/LanguageContext';
+import { LANGUAGES } from '@/i18n/translations';
+import { colors, radius } from '@/theme';
+
+export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { language, setLanguage, t } = useLanguage();
+
+  return (
+    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <Pressable style={styles.sheet} onPress={() => undefined}>
+          <Text style={styles.title}>{t('language.title')}</Text>
+          <Text style={styles.hint}>{t('language.hint')}</Text>
+
+          {LANGUAGES.map((l) => {
+            const selected = l.code === language;
+
+            return (
+              <Pressable
+                key={l.code}
+                style={[styles.row, selected && styles.rowSelected]}
+                onPress={() => {
+                  setLanguage(l.code);
+                  onClose();
+                }}
+              >
+                <View>
+                  <Text style={[styles.name, selected && styles.nameSelected]}>{l.name}</Text>
+                  {l.name !== l.english ? <Text style={styles.sub}>{l.english}</Text> : null}
+                </View>
+                {selected ? <Ionicons name="checkmark-circle" size={22} color={colors.accent} /> : null}
+              </Pressable>
+            );
+          })}
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 28 },
+  sheet: {
+    backgroundColor: colors.white,
+    borderRadius: radius.lg,
+    padding: 18,
+    gap: 8,
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
+  },
+  title: { fontSize: 18, fontWeight: '700', color: colors.text },
+  hint: { fontSize: 13, color: colors.textMuted, marginBottom: 6 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  rowSelected: { backgroundColor: colors.accentTint, borderColor: colors.accent },
+  name: { fontSize: 16, fontWeight: '600', color: colors.text },
+  nameSelected: { color: colors.accent },
+  sub: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
+});

@@ -10,8 +10,10 @@ import { Callout } from '@/components/Callout';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { IS_MOCK_AI } from '@/constants';
 import { errorMessage } from '@/context/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { partLabel, pestLabel } from '@/labels';
-import { colors, radius, severityStyles } from '@/theme';
+import { centered } from '@/layout';
+import { colors, radius } from '@/theme';
 import { Scan } from '@/types';
 
 type SectionProps = { title: string; text: string; tone?: 'green' | 'purple' };
@@ -30,6 +32,7 @@ function Section({ title, text, tone = 'green' }: SectionProps) {
 export default function RecommendationsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { t } = useLanguage();
   const [scan, setScan] = useState<Scan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +74,7 @@ export default function RecommendationsScreen() {
       await api.post(`/scans/${id}/save-recommendations`);
       setSaved(true);
     } catch (e) {
-      Alert.alert('Could not save', errorMessage(e));
+      Alert.alert(t('rec.couldNotSave'), errorMessage(e));
     } finally {
       setSaving(false);
     }
@@ -88,7 +91,7 @@ export default function RecommendationsScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScreenHeader title="IPM Recommendations" onBack={goBack} />
+        <ScreenHeader title={t('rec.title')} onBack={goBack} />
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       </SafeAreaView>
     );
@@ -97,17 +100,16 @@ export default function RecommendationsScreen() {
   if (error || !scan) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScreenHeader title="IPM Recommendations" onBack={goBack} />
-        <View style={styles.pad}>
-          <Callout tone="warning" icon="warning-outline" text={error ?? 'No recommendations to show.'} />
-          <AppButton title="Try again" onPress={load} />
+        <ScreenHeader title={t('rec.title')} onBack={goBack} />
+        <View style={[styles.pad, centered]}>
+          <Callout tone="warning" icon="warning-outline" text={error ?? t('rec.nothing')} />
+          <AppButton title={t('common.tryAgain')} onPress={load} />
         </View>
       </SafeAreaView>
     );
   }
 
-  const sev = severityStyles[scan.severity] ?? severityStyles.none;
-  const sample = IS_MOCK_AI ? ' · sample' : '';
+  const sevText = t(`sev.${scan.severity}`) + (IS_MOCK_AI ? t('mock.sample') : '');
 
   const summary = (
     <View style={styles.summary}>
@@ -115,38 +117,35 @@ export default function RecommendationsScreen() {
       <View style={styles.summaryBody}>
         <Text style={styles.summaryPart}>{partLabel(scan.plant_part)}</Text>
         <Text style={styles.summaryTitle}>{pestLabel(top?.pest?.name)}</Text>
-        <Text style={styles.summarySev}>
-          {sev.label}
-          {sample}
-        </Text>
-        {IS_MOCK_AI ? <Text style={styles.summaryNote}>Sample data · Not AI validated</Text> : null}
+        <Text style={styles.summarySev}>{sevText}</Text>
+        {IS_MOCK_AI ? <Text style={styles.summaryNote}>{t('mock.sampleNote')}</Text> : null}
       </View>
     </View>
   );
 
   const included = [
-    rec?.cultural_control ? 'Cultural control' : null,
-    rec?.biological_control ? 'Biological control' : null,
-    rec?.chemical_option ? 'Responsible chemical control' : null,
-    rec?.safety_notes ? 'Safety notes' : null,
+    rec?.cultural_control ? t('rec.cultural') : null,
+    rec?.biological_control ? t('rec.biological') : null,
+    rec?.chemical_option ? t('rec.chemical') : null,
+    rec?.safety_notes ? t('rec.safety') : null,
   ].filter(Boolean) as string[];
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="IPM Recommendations" onBack={goBack} />
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScreenHeader title={t('rec.title')} onBack={goBack} />
+      <ScrollView contentContainerStyle={[styles.container, centered]}>
         {saved ? (
           <>
             <View style={styles.savedCard}>
               <Ionicons name="checkmark-circle" size={64} color={colors.primary} />
-              <Text style={styles.savedTitle}>Recommendations saved</Text>
-              <Text style={styles.savedText}>Your eggplant IPM guidance has been saved with this scan.</Text>
+              <Text style={styles.savedTitle}>{t('rec.savedTitle')}</Text>
+              <Text style={styles.savedText}>{t('rec.savedBody')}</Text>
             </View>
 
             {summary}
 
             <View style={styles.checklist}>
-              <Text style={styles.checkTitle}>Included in your saved guidance</Text>
+              <Text style={styles.checkTitle}>{t('rec.included')}</Text>
               {included.map((item) => (
                 <View key={item} style={styles.checkRow}>
                   <Ionicons name="checkmark" size={18} color={colors.primary} />
@@ -161,27 +160,29 @@ export default function RecommendationsScreen() {
 
             {rec ? (
               <>
-                {rec.cultural_control ? <Section title="Cultural control" text={rec.cultural_control} /> : null}
-                {rec.biological_control ? <Section title="Biological control" text={rec.biological_control} /> : null}
-                {rec.chemical_option ? (
-                  <Section title="Responsible chemical control" text={rec.chemical_option} tone="purple" />
+                {rec.cultural_control ? <Section title={t('rec.cultural')} text={rec.cultural_control} /> : null}
+                {rec.biological_control ? (
+                  <Section title={t('rec.biological')} text={rec.biological_control} />
                 ) : null}
-                {rec.safety_notes ? <Section title="Safety notes" text={rec.safety_notes} /> : null}
+                {rec.chemical_option ? (
+                  <Section title={t('rec.chemical')} text={rec.chemical_option} tone="purple" />
+                ) : null}
+                {rec.safety_notes ? <Section title={t('rec.safety')} text={rec.safety_notes} /> : null}
               </>
             ) : (
-              <Callout tone="warning" icon="information-circle-outline" text="No recommendations available for this result." />
+              <Callout tone="warning" icon="information-circle-outline" text={t('rec.none')} />
             )}
           </>
         )}
 
-        <Text style={styles.consult}>Consult an agricultural technician before applying pesticides.</Text>
+        <Text style={styles.consult}>{t('rec.consult')}</Text>
 
         {saved ? (
-          <AppButton title="Recommendations Saved" onPress={() => undefined} disabled />
+          <AppButton title={t('rec.savedButton')} onPress={() => undefined} disabled />
         ) : (
-          <AppButton title="Save Recommendations" onPress={save} loading={saving} disabled={!rec} />
+          <AppButton title={t('rec.save')} onPress={save} loading={saving} disabled={!rec} />
         )}
-        <AppButton title="View Scan Details" variant="outline" onPress={goBack} />
+        <AppButton title={t('rec.viewDetails')} variant="outline" onPress={goBack} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  savedTitle: { fontSize: 22, fontWeight: '700', color: colors.primary },
+  savedTitle: { fontSize: 22, fontWeight: '700', color: colors.primary, textAlign: 'center' },
   savedText: { fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   checklist: {
     borderWidth: 1,

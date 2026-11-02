@@ -8,10 +8,13 @@ import { Logo } from '@/components/Logo';
 import { TextField } from '@/components/TextField';
 import { Tip } from '@/components/Tip';
 import { errorMessage, useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { centered } from '@/layout';
 import { colors } from '@/theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const { t } = useLanguage();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,15 +23,15 @@ export default function RegisterScreen() {
 
   async function onSubmit() {
     if (!name.trim() || !email.trim() || !password) {
-      Alert.alert('Missing details', 'Please enter your name, email, and password.');
+      Alert.alert(t('common.missing'), t('register.missingMsg'));
       return;
     }
     if (password.length < 6) {
-      Alert.alert('Password too short', 'Use at least 6 characters.');
+      Alert.alert(t('register.shortTitle'), t('register.shortMsg'));
       return;
     }
     if (password !== confirm) {
-      Alert.alert('Passwords do not match', 'Please re-enter your password.');
+      Alert.alert(t('register.mismatchTitle'), t('register.mismatchMsg'));
       return;
     }
     setBusy(true);
@@ -41,7 +44,7 @@ export default function RegisterScreen() {
         password_confirmation: confirm,
       });
     } catch (e) {
-      Alert.alert('Registration failed', errorMessage(e));
+      Alert.alert(t('register.failed'), errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -50,7 +53,7 @@ export default function RegisterScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.container, centered]} keyboardShouldPersistTaps="handled">
           <Logo />
 
           <View style={styles.hero}>
@@ -59,56 +62,56 @@ export default function RegisterScreen() {
             </View>
           </View>
 
-          <Text style={styles.title}>Create Your Account</Text>
-          <Text style={styles.subtitle}>Join us in protecting your eggplant crops.</Text>
+          <Text style={styles.title}>{t('register.title')}</Text>
+          <Text style={styles.subtitle}>{t('register.subtitle')}</Text>
 
           <TextField
-            label="Full Name"
+            label={t('field.fullName')}
             icon="person-outline"
             value={name}
             onChangeText={setName}
-            placeholder="Enter your full name"
+            placeholder={t('field.fullNamePh')}
             autoCapitalize="words"
           />
 
           <TextField
-            label="Email Address"
+            label={t('field.email')}
             icon="mail-outline"
             value={email}
             onChangeText={setEmail}
-            placeholder="Enter your email address"
+            placeholder={t('field.emailPh')}
             keyboardType="email-address"
           />
 
           <TextField
-            label="Password"
+            label={t('field.password')}
             icon="lock-closed-outline"
             secure
             value={password}
             onChangeText={setPassword}
-            placeholder="Create a password"
+            placeholder={t('field.createPasswordPh')}
           />
 
           <TextField
-            label="Confirm Password"
+            label={t('field.confirm')}
             icon="lock-closed-outline"
             secure
             value={confirm}
             onChangeText={setConfirm}
-            placeholder="Confirm your password"
+            placeholder={t('field.confirmPh')}
           />
 
-          <AppButton title="Register" onPress={onSubmit} loading={busy} />
+          <AppButton title={t('register.button')} onPress={onSubmit} loading={busy} />
 
           <View style={styles.footer}>
-            <Text style={styles.muted}>Already have an account? </Text>
+            <Text style={styles.muted}>{t('register.haveAccount')} </Text>
             <Link href="/login" style={styles.link}>
-              Login
+              {t('register.login')}
             </Link>
           </View>
 
           <View style={styles.tip}>
-            <Tip text="A little care. Healthier eggplants." />
+            <Tip text={t('tip.care')} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -134,6 +137,6 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 20 },
   link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
   muted: { color: colors.textMuted, fontSize: 14 },
-  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
+  footer: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 },
   tip: { marginTop: 24 },
 });

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { LanguageProvider } from '@/i18n/LanguageContext';
 
 function RootNavigator() {
   const { token, loading } = useAuth();
@@ -15,8 +16,6 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!token}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="result" />
-        <Stack.Screen name="recommendations" />
       </Stack.Protected>
 
       <Stack.Protected guard={!token}>
@@ -29,9 +28,11 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <StatusBar style="dark" />
-      <RootNavigator />
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

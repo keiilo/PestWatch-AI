@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -17,26 +17,16 @@ import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
 import { MockBanner } from '@/components/MockBanner';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { SelectPill } from '@/components/SelectPill';
 import { SeverityBadge } from '@/components/SeverityBadge';
 import { IS_MOCK_AI } from '@/constants';
 import { errorMessage } from '@/context/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { formatDate, formatTime, pestLabel } from '@/labels';
+import { centered } from '@/layout';
 import { colors, radius } from '@/theme';
 import { Scan } from '@/types';
-
-const DATE_OPTIONS = [
-  { label: 'All dates', value: 'all' },
-  { label: 'Past 7 days', value: '7' },
-  { label: 'Past 30 days', value: '30' },
-];
-
-const SEVERITY_OPTIONS = [
-  { label: 'All severities', value: 'all' },
-  { label: 'Low severity', value: 'low' },
-  { label: 'Moderate severity', value: 'moderate' },
-  { label: 'High severity', value: 'high' },
-];
 
 function isoDaysAgo(days: number): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -44,6 +34,7 @@ function isoDaysAgo(days: number): string {
 
 export default function HistoryScreen() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [days, setDays] = useState('all');
@@ -53,10 +44,29 @@ export default function HistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const dateOptions = useMemo(
+    () => [
+      { label: t('hist.allDates'), value: 'all' },
+      { label: t('hist.past7'), value: '7' },
+      { label: t('hist.past30'), value: '30' },
+    ],
+    [t]
+  );
+
+  const severityOptions = useMemo(
+    () => [
+      { label: t('hist.allSev'), value: 'all' },
+      { label: t('hist.lowSev'), value: 'low' },
+      { label: t('hist.modSev'), value: 'moderate' },
+      { label: t('hist.highSev'), value: 'high' },
+    ],
+    [t]
+  );
+
   // Hintayin muna ang 0.4 segundo pagkatapos mag-type bago mag-search.
   useEffect(() => {
-    const t = setTimeout(() => setQuery(search.trim()), 400);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setQuery(search.trim()), 400);
+    return () => clearTimeout(timer);
   }, [search]);
 
   const filtersApplied = (severity !== 'all' ? 1 : 0) + (days !== 'all' ? 1 : 0) + (query ? 1 : 0);
@@ -98,20 +108,42 @@ export default function HistoryScreen() {
     setSeverity('all');
   }
 
-  const dateLabel = DATE_OPTIONS.find((o) => o.value === days)?.label;
-  const sevLabel = SEVERITY_OPTIONS.find((o) => o.value === severity)?.label;
-  const appliedText = [dateLabel && days !== 'all' ? dateLabel : null, sevLabel && severity !== 'all' ? sevLabel : null, query ? `"${query}"` : null]
+  function goBack() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
+
+  const dateLabel = dateOptions.find((o) => o.value === days)?.label;
+  const sevLabel = severityOptions.find((o) => o.value === severity)?.label;
+  const appliedText = [
+    days !== 'all' ? dateLabel : null,
+    severity !== 'all' ? sevLabel : null,
+    query ? `"${query}"` : null,
+  ]
     .filter(Boolean)
     .join(' · ');
 
+  const filterText =
+    filtersApplied === 1 ? t('hist.filterOne') : t('hist.filterMany', { n: filtersApplied });
+
+  const countText = filtersApplied
+    ? total === 1
+      ? t('hist.matchOne')
+      : t('hist.matchMany', { n: total })
+    : total === 1
+      ? t('hist.prevOne')
+      : t('hist.prevMany', { n: total });
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Scan History</Text>
-
+      <ScreenHeader title={t('hist.title')} onBack={goBack} help={t('help.history')} />
+      <ScrollView contentContainerStyle={[styles.container, centered]} keyboardShouldPersistTaps="handled">
         <View style={styles.metaRow}>
-          <Text style={styles.metaAccent}>Eggplant · Talong</Text>
-          <Text style={styles.meta}>Newest first</Text>
+          <Text style={styles.metaAccent}>{t('photo.label')}</Text>
+          <Text style={styles.meta}>{t('hist.newest')}</Text>
         </View>
 
         <View style={styles.search}>
@@ -120,7 +152,7 @@ export default function HistoryScreen() {
             style={styles.searchInput}
             value={search}
             onChangeText={setSearch}
-            placeholder="Search pest names"
+            placeholder={t('hist.search')}
             placeholderTextColor={colors.textMuted}
             autoCapitalize="none"
           />
@@ -132,8 +164,8 @@ export default function HistoryScreen() {
         </View>
 
         <View style={styles.filters}>
-          <SelectPill options={DATE_OPTIONS} value={days} onChange={setDays} />
-          <SelectPill options={SEVERITY_OPTIONS} value={severity} onChange={setSeverity} />
+          <SelectPill options={dateOptions} value={days} onChange={setDays} />
+          <SelectPill options={severityOptions} value={severity} onChange={setSeverity} />
         </View>
 
         <MockBanner />
@@ -143,58 +175,46 @@ export default function HistoryScreen() {
         ) : error ? (
           <>
             <Callout tone="warning" icon="warning-outline" text={error} />
-            <AppButton title="Try again" onPress={load} />
+            <AppButton title={t('common.tryAgain')} onPress={load} />
           </>
         ) : total === 0 && filtersApplied === 0 ? (
           <>
             <View style={styles.countRow}>
-              <Text style={styles.count}>0 previous scans</Text>
-              <Text style={styles.metaAccent}>Getting started</Text>
+              <Text style={styles.count}>{t('hist.prevMany', { n: 0 })}</Text>
+              <Text style={styles.metaAccent}>{t('hist.gettingStarted')}</Text>
             </View>
             <View style={styles.emptyCard}>
               <View style={styles.emptyIcon}>
                 <Text style={styles.emptyEmoji}>🍆</Text>
               </View>
-              <Text style={styles.emptyTitle}>No scans yet</Text>
-              <Text style={styles.emptyText}>
-                Start with a photo of your eggplant fruit or leaf. Your saved scans will appear here.
-              </Text>
-              <AppButton title="Scan Eggplant" onPress={() => router.push('/scan')} style={styles.emptyButton} />
+              <Text style={styles.emptyTitle}>{t('hist.emptyTitle')}</Text>
+              <Text style={styles.emptyText}>{t('hist.emptyBody')}</Text>
+              <AppButton title={t('hist.emptyButton')} onPress={() => router.push('/scan')} style={styles.emptyButton} />
             </View>
-            <Text style={styles.footnote}>Use a clear, well-lit photo of one affected area.</Text>
+            <Text style={styles.footnote}>{t('hist.emptyFoot')}</Text>
           </>
         ) : total === 0 ? (
           <>
             <View style={styles.countRow}>
-              <Text style={styles.count}>0 matching scans</Text>
-              <Text style={styles.metaAccent}>
-                {filtersApplied} {filtersApplied === 1 ? 'filter' : 'filters'} applied
-              </Text>
+              <Text style={styles.count}>{t('hist.matchMany', { n: 0 })}</Text>
+              <Text style={styles.metaAccent}>{filterText}</Text>
             </View>
             <View style={styles.emptyCard}>
               <View style={styles.emptyIcon}>
                 <Ionicons name="search" size={30} color={colors.primary} />
               </View>
-              <Text style={styles.emptyTitle}>No matching scans</Text>
-              <Text style={styles.emptyText}>
-                No records match your search or filters. Try another pest name or a wider date range.
-              </Text>
-              <AppButton title="Clear search & filters" onPress={clearAll} style={styles.emptyButton} />
+              <Text style={styles.emptyTitle}>{t('hist.noMatchTitle')}</Text>
+              <Text style={styles.emptyText}>{t('hist.noMatchBody')}</Text>
+              <AppButton title={t('hist.clear')} onPress={clearAll} style={styles.emptyButton} />
             </View>
-            <Text style={styles.footnote}>Your saved scans haven't changed.</Text>
+            <Text style={styles.footnote}>{t('hist.noMatchFoot')}</Text>
           </>
         ) : (
           <>
             <View style={styles.countRow}>
-              <Text style={styles.count}>
-                {total} {filtersApplied ? (total === 1 ? 'matching scan' : 'matching scans') : total === 1 ? 'previous scan' : 'previous scans'}
-              </Text>
+              <Text style={styles.count}>{countText}</Text>
               <Text style={styles.metaAccent}>
-                {filtersApplied
-                  ? `${filtersApplied} ${filtersApplied === 1 ? 'filter' : 'filters'} applied`
-                  : IS_MOCK_AI
-                    ? 'Example records'
-                    : ''}
+                {filtersApplied ? filterText : IS_MOCK_AI ? t('hist.example') : ''}
               </Text>
             </View>
 
@@ -207,19 +227,22 @@ export default function HistoryScreen() {
                   key={scan.id}
                   style={styles.row}
                   onPress={() => router.push({ pathname: '/result', params: { id: String(scan.id) } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${top ? pestLabel(top.pest?.name) : t('hist.noPest')}, ${formatDate(scan.scanned_at)}`}
+                  accessibilityHint={t('rec.viewDetails')}
                 >
                   <Image source={{ uri: scan.image_url }} style={styles.thumb} />
                   <View style={styles.rowBody}>
-                    <Text style={styles.rowTitle}>{top ? pestLabel(top.pest?.name) : 'No pest detected'}</Text>
+                    <Text style={styles.rowTitle}>{top ? pestLabel(top.pest?.name) : t('hist.noPest')}</Text>
                     <Text style={styles.rowMeta}>
                       {formatDate(scan.scanned_at)} · {formatTime(scan.scanned_at)}
                     </Text>
                     {top ? (
                       <Text style={styles.rowMeta}>
-                        {pct}%{IS_MOCK_AI ? ' mock' : ''} confidence
+                        {IS_MOCK_AI ? t('hist.confMock', { pct }) : t('hist.conf', { pct })}
                       </Text>
                     ) : null}
-                    <SeverityBadge severity={scan.severity} suffix={IS_MOCK_AI ? ' · mock severity' : ''} />
+                    <SeverityBadge severity={scan.severity} suffix={IS_MOCK_AI ? t('hist.mockSev') : ''} />
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
                 </Pressable>
@@ -228,13 +251,13 @@ export default function HistoryScreen() {
 
             {filtersApplied ? (
               <>
-                <Callout tone="success" icon="calendar-outline" text={`Filters: ${appliedText}`} />
-                <AppButton title="Clear filters" onPress={clearAll} />
+                <Callout tone="success" icon="calendar-outline" text={t('hist.filtersLabel', { text: appliedText })} />
+                <AppButton title={t('hist.clearFilters')} onPress={clearAll} />
               </>
             ) : null}
 
             <Text style={styles.footnote}>
-              {total > items.length ? `Showing the latest ${items.length} scans.` : "You've reached the end of these results."}
+              {total > items.length ? t('hist.showing', { n: items.length }) : t('hist.end')}
             </Text>
           </>
         )}
@@ -246,7 +269,6 @@ export default function HistoryScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { padding: 20, paddingBottom: 40, gap: 12 },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
   metaAccent: { fontSize: 12, fontWeight: '600', color: colors.accent },
   meta: { fontSize: 12, color: colors.textMuted },
@@ -262,8 +284,8 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 10 },
   filters: { flexDirection: 'row', gap: 10 },
   loader: { marginTop: 24 },
-  countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  count: { fontSize: 13, fontWeight: '600', color: colors.text },
+  countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  count: { fontSize: 13, fontWeight: '600', color: colors.text, flexShrink: 1 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -294,7 +316,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyEmoji: { fontSize: 34 },
-  emptyTitle: { fontSize: 20, fontWeight: '700', color: colors.primary },
+  emptyTitle: { fontSize: 20, fontWeight: '700', color: colors.primary, textAlign: 'center' },
   emptyText: { fontSize: 13, color: colors.textMuted, textAlign: 'center', lineHeight: 19 },
   emptyButton: { alignSelf: 'stretch', marginTop: 8 },
   footnote: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },

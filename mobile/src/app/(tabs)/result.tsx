@@ -11,13 +11,16 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { SeverityBadge } from '@/components/SeverityBadge';
 import { CONFIDENCE_THRESHOLD } from '@/constants';
 import { errorMessage } from '@/context/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { partLabel, pestLabel } from '@/labels';
+import { centered } from '@/layout';
 import { colors, radius } from '@/theme';
 import { Scan } from '@/types';
 
 export default function ResultScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { t } = useLanguage();
   const [scan, setScan] = useState<Scan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +40,7 @@ export default function ResultScreen() {
   }, [id]);
 
   useEffect(() => {
+    setAssessed(false);
     load();
   }, [load]);
 
@@ -57,23 +61,17 @@ export default function ResultScreen() {
   }
 
   function askOffice() {
-    Alert.alert(
-      'Municipal Agriculture Office',
-      'Visit or contact the Municipal Agriculture Office of Roxas, Oriental Mindoro, and show them your photo for confirmation.'
-    );
+    Alert.alert(t('office.title'), t('office.body'));
   }
 
   function notCorrect() {
-    Alert.alert(
-      'Not the correct pest?',
-      'Retake the photo in good light, focusing on the affected part, or ask the Municipal Agriculture Office to confirm.'
-    );
+    Alert.alert(t('notCorrect.title'), t('notCorrect.body'));
   }
 
   if (loading) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScreenHeader title="Scan Result" onBack={goBack} />
+        <ScreenHeader title={t('result.title')} onBack={goBack} />
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       </SafeAreaView>
     );
@@ -82,10 +80,10 @@ export default function ResultScreen() {
   if (error || !scan) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScreenHeader title="Scan Result" onBack={goBack} />
-        <View style={styles.pad}>
-          <Callout tone="warning" icon="warning-outline" text={error ?? 'No result to show.'} />
-          <AppButton title="Try again" onPress={load} />
+        <ScreenHeader title={t('result.title')} onBack={goBack} />
+        <View style={[styles.pad, centered]}>
+          <Callout tone="warning" icon="warning-outline" text={error ?? t('result.noResult')} />
+          <AppButton title={t('common.tryAgain')} onPress={load} />
         </View>
       </SafeAreaView>
     );
@@ -99,33 +97,31 @@ export default function ResultScreen() {
   if (!recognized) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScreenHeader title="Scan Result" onBack={goBack} />
-        <ScrollView contentContainerStyle={styles.container}>
+        <ScreenHeader title={t('result.title')} onBack={goBack} />
+        <ScrollView contentContainerStyle={[styles.container, centered]}>
           <PhotoCard uri={scan.image_url} label={part} mock height={200} />
 
           <View style={styles.unknown}>
             <Text style={styles.unknownBadge}>
-              {top ? `${pct}% confidence · Below ${Math.round(CONFIDENCE_THRESHOLD * 100)}%` : 'No pest found'}
+              {top
+                ? t('result.unknownBadge', { pct, min: Math.round(CONFIDENCE_THRESHOLD * 100) })
+                : t('result.noPestFound')}
             </Text>
-            <Text style={styles.unknownTitle}>Pest Not Recognized</Text>
-            <Text style={styles.body}>
-              This result is too uncertain to identify a pest. No pest has been confirmed.
-            </Text>
+            <Text style={styles.unknownTitle}>{t('result.unknownTitle')}</Text>
+            <Text style={styles.body}>{t('result.unknownBody')}</Text>
           </View>
 
           <Callout
             tone="success"
             icon="sunny-outline"
-            title="Try a clearer photo"
-            text="Use good light. Focus closely on the affected eggplant fruit, leaf, or shoot."
+            title={t('result.tryClearer')}
+            text={t('result.tryClearerBody')}
           />
 
-          <AppButton title="Retake Photo" onPress={() => router.replace('/scan')} />
-          <AppButton title="Ask the Municipal Agriculture Office" variant="outline" onPress={askOffice} />
+          <AppButton title={t('result.retake')} onPress={() => router.replace('/scan')} />
+          <AppButton title={t('result.askOffice')} variant="outline" onPress={askOffice} />
 
-          <Text style={styles.disclaimer}>
-            AI results are preliminary and may require confirmation by an agricultural technician.
-          </Text>
+          <Text style={styles.disclaimer}>{t('result.disclaimer')}</Text>
         </ScrollView>
       </SafeAreaView>
     );
@@ -136,54 +132,52 @@ export default function ResultScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Scan Result" onBack={goBack} />
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScreenHeader title={t('result.title')} onBack={goBack} />
+      <ScrollView contentContainerStyle={[styles.container, centered]}>
         <PhotoCard uri={scan.image_url} label={part} mock height={220} />
 
         <Text style={styles.pestName}>{pestLabel(pest?.name)}</Text>
         <View style={styles.confPill}>
-          <Text style={styles.confText}>{pct}% confidence</Text>
+          <Text style={styles.confText}>{t('result.confidence', { pct })}</Text>
         </View>
 
         {pest?.description ? <Text style={styles.body}>{pest.description}</Text> : null}
         {pest?.symptoms ? (
           <Text style={styles.body}>
-            <Text style={styles.bold}>Possible damage: </Text>
+            <Text style={styles.bold}>{t('result.possibleDamage')} </Text>
             {pest.symptoms}
           </Text>
         ) : null}
 
         {healthy ? (
-          <Callout tone="success" icon="checkmark-circle-outline" text="No pest or disease was detected." />
+          <Callout tone="success" icon="checkmark-circle-outline" text={t('result.noPest')} />
         ) : (
           <View style={styles.assessCard}>
-            <Text style={styles.assessTitle}>Damage Assessment</Text>
+            <Text style={styles.assessTitle}>{t('result.assessTitle')}</Text>
 
             {assessed ? (
               <>
                 <SeverityBadge severity={scan.severity} />
-                <Text style={styles.body}>Estimated damage: {scan.damage_percent}%</Text>
+                <Text style={styles.body}>{t('result.estimated', { pct: scan.damage_percent })}</Text>
                 <AppButton
-                  title="View IPM Recommendations"
+                  title={t('result.viewIpm')}
                   onPress={() => router.push({ pathname: '/recommendations', params: { id: String(scan.id) } })}
                 />
               </>
             ) : (
               <>
-                <Text style={styles.body}>Severity: — Not assessed</Text>
-                <AppButton title="Assess Damage" onPress={() => setAssessed(true)} />
+                <Text style={styles.body}>{t('result.notAssessed')}</Text>
+                <AppButton title={t('result.assessButton')} onPress={() => setAssessed(true)} />
               </>
             )}
           </View>
         )}
 
         <Pressable onPress={notCorrect} style={styles.linkWrap}>
-          <Text style={styles.link}>Not the correct pest?</Text>
+          <Text style={styles.link}>{t('result.notCorrect')}</Text>
         </Pressable>
 
-        <Text style={styles.disclaimer}>
-          AI results are preliminary and may require confirmation by an agricultural technician.
-        </Text>
+        <Text style={styles.disclaimer}>{t('result.disclaimer')}</Text>
       </ScrollView>
     </SafeAreaView>
   );

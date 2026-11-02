@@ -3,9 +3,21 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { translate } from '@/i18n/LanguageContext';
+import { centered } from '@/layout';
 import { colors } from '@/theme';
 
-export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => void }) {
+import { HelpButton } from './HelpButton';
+
+export function ScreenHeader({
+  title,
+  onBack,
+  help,
+}: {
+  title: string;
+  onBack?: () => void;
+  help?: string;
+}) {
   const router = useRouter();
 
   function goBack() {
@@ -19,11 +31,20 @@ export function ScreenHeader({ title, onBack }: { title: string; onBack?: () => 
   }
 
   return (
-    <View style={styles.row}>
-      <Pressable onPress={goBack} style={styles.back} hitSlop={8}>
+    <View style={[styles.row, centered]}>
+      <Pressable
+        onPress={goBack}
+        style={styles.back}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={translate('common.back')}
+      >
         <Ionicons name="arrow-back" size={20} color={colors.text} />
       </Pressable>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} numberOfLines={1}>
+        {title}
+      </Text>
+      {help ? <HelpButton text={help} title={title} /> : null}
     </View>
   );
 }
@@ -40,5 +61,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.white,
   },
-  title: { fontSize: 20, fontWeight: '700', color: colors.text },
+  title: { flex: 1, fontSize: 20, fontWeight: '700', color: colors.text },
 });
