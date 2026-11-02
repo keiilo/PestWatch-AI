@@ -14,6 +14,7 @@ type Props = {
   disabled?: boolean;
   icon?: IconName;
   style?: StyleProp<ViewStyle>;
+  hint?: string;
 };
 
 export function AppButton({
@@ -24,6 +25,7 @@ export function AppButton({
   disabled = false,
   icon,
   style,
+  hint,
 }: Props) {
   const isPrimary = variant === 'primary';
   const inactive = disabled || loading;
@@ -33,6 +35,10 @@ export function AppButton({
     <Pressable
       onPress={onPress}
       disabled={inactive}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={hint}
+      accessibilityState={{ disabled: inactive, busy: loading }}
       style={({ pressed }) => [
         styles.base,
         isPrimary ? styles.primary : styles.outline,
