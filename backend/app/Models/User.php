@@ -41,6 +41,26 @@ class User extends Authenticatable implements JWTSubject
         );
     }
 
+    public function scans()
+    {
+        return $this->hasMany(Scan::class);
+    }
+
+    /**
+     * Kung ang token na ginagamit ngayon ay may ganitong ability.
+     * Kapag walang abilities sa token (lumang token), walang pahintulot (default deny).
+     */
+    public function tokenCan(string $ability): bool
+    {
+        try {
+            $abilities = auth('api')->payload()->get('abilities');
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return is_array($abilities) && in_array($ability, $abilities, true);
+    }
+
     public function getJWTIdentifier()
     {
         return $this->getKey();

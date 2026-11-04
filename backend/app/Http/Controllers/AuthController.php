@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Abilities;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 class AuthController extends Controller
 {
@@ -25,23 +28,28 @@ class AuthController extends Controller
             'phone'    => $data['phone'] ?? null,
         ]);
 
-        $token = auth('api')->login($user);
-
-        return $this->ok($this->tokenPayload($user, $token), 'Registered successfully.', 201);
+        return $this->ok($this->tokenPayload($user, Abilities::full()), 'Registered successfully.', 201);
     }
 
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required|string',
+            'email'     => 'required|email',
+            'password'  => 'required|string',
+            'read_only' => 'sometimes|boolean',
         ]);
 
-        if (! $token = auth('api')->attempt($credentials)) {
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             return $this->error('Mali ang email o password.', 401);
         }
 
-        return $this->ok($this->tokenPayload(auth('api')->user(), $token), 'Login successful.');
+        $abilities = ($credentials['read_only'] ?? false)
+            ? Abilities::readOnly()
+            : Abilities::full();
+
+        return $this->ok($this->tokenPayload($user, $abilities), 'Login successful.');
     }
 
     public function me()
@@ -53,7 +61,12 @@ class AuthController extends Controller
     {
         $token = auth('api')->refresh();
 
-        return $this->ok($this->tokenPayload(auth('api')->user(), $token), 'Token refreshed.');
+        return $this->ok([
+            'user'       => auth('api')->user(),
+            'token'      => $token,
+            'token_type' => 'bearer',
+            'expires_in' => auth('api')->factory()->getTTL() * 60,
+        ], 'Token refreshed.');
     }
 
     public function logout()
@@ -63,13 +76,16 @@ class AuthController extends Controller
         return $this->ok([], 'Logged out.');
     }
 
-    private function tokenPayload(User $user, string $token): array
+    private function tokenPayload(User $user, array $abilities): array
     {
+        $token = JWTAuth::claims(['abilities' => $abilities])->fromUser($user);
+
         return [
             'user'       => $user,
             'token'      => $token,
             'token_type' => 'bearer',
-            'expires_in' => auth('api')->factory()->getTTL() * 60,
+            'expires_in' => JWTAuth::factory()->getTTL() * 60,
+            'abilities'  => $abilities,
         ];
     }
 }
