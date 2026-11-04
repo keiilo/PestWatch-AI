@@ -106,6 +106,16 @@ class ScanController extends Controller
         );
     }
 
+    public function destroy(Request $request, Scan $scan)
+    {
+        abort_unless($scan->user_id === $request->user()->id, 403);
+
+        Storage::disk('public')->delete($scan->image_path);
+        $scan->delete();
+
+        return $this->ok([], 'Scan deleted.');
+    }
+
     public function saveRecommendations(Request $request, Scan $scan)
     {
         abort_unless($scan->user_id === $request->user()->id, 403);

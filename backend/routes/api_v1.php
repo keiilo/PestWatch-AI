@@ -6,6 +6,7 @@ use App\Http\Controllers\PestRecommendationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScanDetectionController;
+use App\Http\Controllers\ScanFeedbackController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -24,7 +25,10 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/scans', [ScanController::class, 'store']);
     Route::get('/scans', [ScanController::class, 'index']);
     Route::get('/scans/{scan}', [ScanController::class, 'show']);
+    Route::delete('/scans/{scan}', [ScanController::class, 'destroy']);
     Route::get('/scans/{scan}/detections', [ScanDetectionController::class, 'index']);
-    Route::patch('/scans/{scan}/severity', [ScanController::class, 'updateSeverity']);
     Route::post('/scans/{scan}/save-recommendations', [ScanController::class, 'saveRecommendations']);
+
+    Route::get('/scans/{scan}/feedback', [ScanFeedbackController::class, 'index']);
+    Route::post('/scans/{scan}/feedback', [ScanFeedbackController::class, 'store']);
 });
