@@ -19,6 +19,8 @@ class ScanController extends Controller
 {
     public function store(StoreScanRequest $request, ScanAnalyzer $analyzer)
     {
+        $this->authorize('create', Scan::class);
+
         $data = $request->validated();
         $file = $request->file('image');
         $path = $file->store('scans', 'public');
@@ -79,6 +81,8 @@ class ScanController extends Controller
 
     public function index(Request $request, ScanFilter $filters)
     {
+        $this->authorize('viewAny', Scan::class);
+
         $scans = Scan::where('user_id', $request->user()->id)
             ->filter($filters)
             ->paginate(20);
@@ -98,9 +102,9 @@ class ScanController extends Controller
         ], 'Scan history.');
     }
 
-    public function show(Request $request, Scan $scan)
+    public function show(Scan $scan)
     {
-        abort_unless($scan->user_id === $request->user()->id, 403);
+        $this->authorize('view', $scan);
 
         return $this->ok(
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
@@ -110,7 +114,7 @@ class ScanController extends Controller
 
     public function replace(ReplaceScanRequest $request, Scan $scan)
     {
-        abort_unless($scan->user_id === $request->user()->id, 403);
+        $this->authorize('replace', $scan);
 
         $scan->update($request->validated());
 
@@ -122,7 +126,7 @@ class ScanController extends Controller
 
     public function update(UpdateScanRequest $request, Scan $scan)
     {
-        abort_unless($scan->user_id === $request->user()->id, 403);
+        $this->authorize('update', $scan);
 
         $changes = $request->validated();
 
@@ -138,9 +142,9 @@ class ScanController extends Controller
         );
     }
 
-    public function destroy(Request $request, Scan $scan)
+    public function destroy(Scan $scan)
     {
-        abort_unless($scan->user_id === $request->user()->id, 403);
+        $this->authorize('delete', $scan);
 
         Storage::disk('public')->delete($scan->image_path);
         $scan->delete();
@@ -148,9 +152,9 @@ class ScanController extends Controller
         return $this->ok([], 'Scan deleted.');
     }
 
-    public function saveRecommendations(Request $request, Scan $scan)
+    public function saveRecommendations(Scan $scan)
     {
-        abort_unless($scan->user_id === $request->user()->id, 403);
+        $this->authorize('update', $scan);
 
         $scan->update(['recommendations_saved_at' => now()]);
 
