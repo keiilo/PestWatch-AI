@@ -8,15 +8,17 @@ use App\Http\Requests\StoreScanRequest;
 use App\Http\Requests\UpdateScanRequest;
 use App\Http\Resources\ScanResource;
 use App\Models\Pest;
-use App\Models\Recommendation;
 use App\Models\Scan;
 use App\Services\ScanAnalyzer;
+use App\Traits\ShapesScans;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ScanController extends Controller
 {
+    use ShapesScans;
+
     public function store(StoreScanRequest $request, ScanAnalyzer $analyzer)
     {
         $this->authorize('create', Scan::class);
@@ -87,19 +89,7 @@ class ScanController extends Controller
             ->filter($filters)
             ->paginate(20);
 
-        foreach ($scans->items() as $scan) {
-            $this->shape($scan);
-        }
-
-        return $this->ok([
-            'items'      => ScanResource::collection($scans->items())->resolve(),
-            'pagination' => [
-                'current_page' => $scans->currentPage(),
-                'last_page'    => $scans->lastPage(),
-                'per_page'     => $scans->perPage(),
-                'total'        => $scans->total(),
-            ],
-        ], 'Scan history.');
+        return $this->ok($this->scanPage($scans), 'Scan history.');
     }
 
     public function show(Scan $scan)
@@ -162,36 +152,5 @@ class ScanController extends Controller
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
             'Recommendations saved.'
         );
-    }
-
-    /**
-     * Mag-load ng mga hiningi sa ?include=detections,recommendations.
-     * Kung walang ?include, gagamitin ang $default.
-     */
-    private function shape(Scan $scan, array $default = []): Scan
-    {
-        $includes = $this->requestedIncludes($default);
-        $wantsDetections = in_array('detections', $includes, true);
-        $wantsAdvice = in_array('recommendations', $includes, true);
-
-        if ($wantsDetections || $wantsAdvice) {
-            $scan->load('detections.pest');
-        }
-
-        if ($wantsAdvice && $scan->severity !== 'none') {
-            $scan->setRelation(
-                'advice',
-                Recommendation::whereIn('pest_id', $scan->detections->pluck('pest_id'))
-                    ->where('severity', $scan->severity)
-                    ->get()
-            );
-        }
-
-        // Kung recommendations lang ang hiningi, itago ang mga detections.
-        if (! $wantsDetections) {
-            $scan->unsetRelation('detections');
-        }
-
-        return $scan;
     }
 }

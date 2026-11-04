@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScanDetectionController;
 use App\Http\Controllers\ScanFeedbackController;
+use App\Http\Controllers\UserScanController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -33,6 +34,11 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/scans/{scan}/detections', [ScanDetectionController::class, 'index']);
         Route::get('/scans/{scan}/feedback', [ScanFeedbackController::class, 'index'])
             ->middleware('can:view,scan');
+
+        // Mga scan ng isang user (nested resource)
+        Route::get('/users/{user}/scans', [UserScanController::class, 'index']);
+        Route::get('/users/{user}/scans/{scan}', [UserScanController::class, 'show'])
+            ->scopeBindings();
     });
 
     // Paggawa ng scan
@@ -47,8 +53,11 @@ Route::middleware('auth:api')->group(function () {
     });
 
     // Pagbura ng scan
-    Route::delete('/scans/{scan}', [ScanController::class, 'destroy'])
-        ->middleware('ability:scans:delete');
+    Route::middleware('ability:scans:delete')->group(function () {
+        Route::delete('/scans/{scan}', [ScanController::class, 'destroy']);
+        Route::delete('/users/{user}/scans/{scan}', [UserScanController::class, 'destroy'])
+            ->scopeBindings();
+    });
 
     // Feedback (sariling scan lang)
     Route::post('/scans/{scan}/feedback', [ScanFeedbackController::class, 'store'])
