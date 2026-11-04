@@ -1,3 +1,4 @@
+
 import { Ionicons } from '@expo/vector-icons';
 import { isAxiosError } from 'axios';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -8,6 +9,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { api } from '@/api';
+import { predictImage } from '@/aiApi';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
 import { PhotoCard } from '@/components/PhotoCard';
@@ -20,8 +22,6 @@ import { colors, radius } from '@/theme';
 
 type Mode = 'camera' | 'selected' | 'warning' | 'analyzing';
 
-const PARTS = ['leaf', 'stem', 'fruit', 'whole'];
-
 export default function ScanScreen() {
   const router = useRouter();
   const { t } = useLanguage();
@@ -29,14 +29,11 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [mode, setMode] = useState<Mode>('camera');
   const [imageUri, setImageUri] = useState<string | null>(null);
-  const [part, setPart] = useState<string | null>(null);
 
-  // Pagbukas ng screen na ito, magsimula sa camera.
   useFocusEffect(
     useCallback(() => {
       setMode('camera');
       setImageUri(null);
-      setPart(null);
     }, [])
   );
 
@@ -70,6 +67,7 @@ export default function ScanScreen() {
       mediaTypes: ['images'],
       quality: 0.7,
     });
+
     if (!result.canceled) {
       setImageUri(result.assets[0].uri);
       setMode('selected');
@@ -77,39 +75,73 @@ export default function ScanScreen() {
   }
 
   async function analyze() {
-    if (!imageUri) {
-      return;
+    if (!imageUri) return;
+
+    setMode('analyzing');
+
+    let aiPrediction = '';
+    let aiConfidence = '';
+
+    // 1. AI classification using FastAPI
+    try {
+      const aiResult = await predictImage(imageUri);
+
+      aiPrediction = aiResult.prediction;
+      aiConfidence = String(aiResult.confidence_percent);
+    } catch (e) {
+      Alert.alert(
+        'AI Prediction Failed',
+        errorMessage(e),
+      );
     }
 
+    // 2. Existing Laravel scan creation
     const form = new FormData();
+
     form.append('image', {
       uri: imageUri,
       name: 'scan.jpg',
       type: 'image/jpeg',
     } as unknown as Blob);
-    if (part) {
-      form.append('plant_part', part);
-    }
 
-    setMode('analyzing');
     try {
       const res = await api.post('/scans', form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
       });
-      router.replace({ pathname: '/result', params: { id: String(res.data.data.id) } });
+
+      router.replace({
+        pathname: '/result',
+        params: {
+          id: String(res.data.data.id),
+          aiPrediction,
+          aiConfidence,
+        },
+      });
     } catch (e) {
-      if (isAxiosError(e) && e.response?.status === 422 && e.response.data?.errors?.quality) {
+      if (
+        isAxiosError(e) &&
+        e.response?.status === 422 &&
+        e.response.data?.errors?.quality
+      ) {
         setMode('warning');
         return;
       }
+
       setMode('selected');
-      Alert.alert(t('scan.couldNot'), errorMessage(e));
+
+      Alert.alert(
+        t('scan.couldNot'),
+        errorMessage(e),
+      );
     }
   }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader title={t('scan.title')} onBack={goBack} help={t('help.scan')} />
+
       <ScrollView contentContainerStyle={[styles.container, centered]}>
         <Text style={styles.subtitle}>{t('scan.subtitle')}</Text>
 
@@ -163,27 +195,14 @@ export default function ScanScreen() {
             <PhotoCard uri={imageUri} height={300} />
             <Callout tone="success" icon="checkmark-circle-outline" text={t('scan.ready')} />
 
-            <Text style={styles.partLabel}>{t('scan.partQ')}</Text>
-            <View style={styles.chips}>
-              {PARTS.map((value) => {
-                const active = part === value;
-                return (
-                  <Pressable
-                    key={value}
-                    style={[styles.chip, active && styles.chipActive]}
-                    onPress={() => setPart(active ? null : value)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t(`chip.${value}`)}
-                    accessibilityState={{ selected: active }}
-                  >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{t(`chip.${value}`)}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
             <AppButton title={t('scan.analyze')} icon="scan-outline" onPress={analyze} />
             <AppButton title={t('scan.retake')} icon="refresh-outline" variant="outline" onPress={retake} />
+            <AppButton
+              title={t('scan.gallery')}
+              icon="image-outline"
+              variant="outline"
+              onPress={pickFromGallery}
+            />
             <Tip icon="sunny-outline" text={t('scan.tip')} />
           </>
         ) : null}
@@ -274,19 +293,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  partLabel: { fontSize: 14, fontWeight: '600', color: colors.text },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-  },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 13, color: colors.text },
-  chipTextActive: { color: colors.white, fontWeight: '600' },
   analyzing: {
     backgroundColor: colors.primaryTint,
     borderRadius: radius.lg,

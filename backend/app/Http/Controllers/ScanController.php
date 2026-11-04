@@ -3,63 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Http\Filters\ScanFilter;
+use App\Http\Requests\StoreScanRequest;
 use App\Http\Resources\ScanResource;
 use App\Models\Pest;
 use App\Models\Recommendation;
 use App\Models\Scan;
+use App\Services\ScanAnalyzer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class ScanController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreScanRequest $request, ScanAnalyzer $analyzer)
     {
-        $data = $request->validate([
-            'image'      => 'required|image|mimes:jpg,jpeg,png|max:5120',
-            'plant_part' => 'nullable|in:leaf,stem,fruit,whole',
-            'variety'    => 'nullable|string|max:100',
-            'location'   => 'nullable|string|max:255',
-        ]);
-
+        $data = $request->validated();
         $file = $request->file('image');
         $path = $file->store('scans', 'public');
 
-        if (config('services.ai.mock')) {
-            $labels = ['fruit_shoot_borer', 'aphids', 'whiteflies', 'leafhopper', 'flea_beetle', 'leaf_spot', 'other_defect'];
-            $severities = ['low', 'moderate', 'high'];
-
-            // Para ma-test ang "photo too dark or blurry": maliit na larawan = bagsak sa quality check.
-            $size = @getimagesize($file->getRealPath());
-            $smallest = $size ? min($size[0], $size[1]) : 0;
-
-            $result = [
-                'quality_ok' => $smallest >= 200,
-                'detections' => [[
-                    'label' => $labels[array_rand($labels)],
-                    'confidence' => mt_rand(45, 95) / 100,
-                    'bbox' => [100, 100, 200, 200],
-                ]],
-                'damage_percent' => mt_rand(50, 450) / 10,
-                'severity' => $severities[array_rand($severities)],
-            ];
-        } else {
-            try {
-                $response = Http::timeout(30)
-                    ->attach('file', file_get_contents($file->getRealPath()), $file->getClientOriginalName())
-                    ->post(config('services.ai.url') . '/predict');
-            } catch (\Throwable $e) {
-                Storage::disk('public')->delete($path);
-                return $this->error('Hindi maabot ang AI service.', 502);
-            }
-
-            if ($response->failed()) {
-                Storage::disk('public')->delete($path);
-                return $this->error('May error sa AI service.', 502);
-            }
-
-            $result = $response->json();
+        try {
+            $result = $analyzer->analyze($file);
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($path);
+            return $this->error('Hindi maabot o may error ang AI service.', 502);
         }
 
         if (! ($result['quality_ok'] ?? false)) {

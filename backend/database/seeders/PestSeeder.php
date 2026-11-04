@@ -22,6 +22,7 @@ class PestSeeder extends Seeder
                 'symptoms' => 'Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga.',
                 'cultural' => 'Putulin at sirain (ibaon o sunugin) ang nalantang dulo ng sanga at mga bungang may butas. Anihin nang regular. Mag-crop rotation sa pananim na hindi solanaceous.',
                 'biological' => 'Maglagay ng pheromone traps. Gumamit ng neem-based na spray.',
+                'physical' => 'Maglagay ng pheromone at light traps. Kolektahin at sirain ang mga bungang may butas. Balutin ng mesh bag ang mga malusog na bunga.',
             ],
             [
                 'name' => 'aphids', 'local_name' => 'Aphids', 'type' => 'pest',
@@ -29,6 +30,7 @@ class PestSeeder extends Seeder
                 'symptoms' => 'Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.',
                 'cultural' => 'Alisin ang mga dahong may kumpol ng aphids. Iwasan ang sobrang nitrogen na pataba.',
                 'biological' => 'Sabon-tubig (insecticidal soap) o neem-based na spray. Protektahan ang ladybug at iba pang natural na kaaway.',
+                'physical' => 'Bugawin ng malakas na agos ng tubig sa ilalim ng dahon. Maglagay ng dilaw na sticky traps. Takpan ng row cover ang mga punla.',
             ],
             [
                 'name' => 'whiteflies', 'local_name' => 'Whiteflies', 'type' => 'pest',
@@ -36,6 +38,7 @@ class PestSeeder extends Seeder
                 'symptoms' => 'Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon.',
                 'cultural' => 'Alisin ang mga damo sa paligid. Tanggalin ang matinding apektadong dahon.',
                 'biological' => 'Dilaw na sticky traps. Neem o insecticidal soap sa ilalim ng dahon.',
+                'physical' => 'Maglagay ng fine mesh net sa paligid ng taniman. Ihiwalay ang bagong tanim sa apektadong halaman.',
             ],
             [
                 'name' => 'leafhopper', 'local_name' => 'Leafhopper', 'type' => 'pest',
@@ -43,6 +46,7 @@ class PestSeeder extends Seeder
                 'symptoms' => 'Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn).',
                 'cultural' => 'Panatilihing malinis ang taniman at alisin ang mga damo. Tanggalin ang matinding apektadong dahon.',
                 'biological' => 'Neem-based na spray at sticky traps.',
+                'physical' => 'Takpan ng fine net ang mga punla. Ihiwalay ang apektadong halaman at linisin ang paligid ng damo.',
             ],
             [
                 'name' => 'flea_beetle', 'local_name' => 'Flea beetle', 'type' => 'pest',
@@ -50,6 +54,7 @@ class PestSeeder extends Seeder
                 'symptoms' => 'Maliliit na bilog na butas sa dahon.',
                 'cultural' => 'Alisin ang mga damong tinitirhan ng peste. Mag-crop rotation. Takpan ang mga punla kung maaari.',
                 'biological' => 'Neem-based na spray.',
+                'physical' => 'Takpan ang mga punla ng row cover o fine net. Magmulch para hindi tumalsik ang lupa sa dahon.',
             ],
             [
                 'name' => 'leaf_spot', 'local_name' => 'Batik sa dahon', 'type' => 'disease',
@@ -57,6 +62,7 @@ class PestSeeder extends Seeder
                 'symptoms' => 'Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong.',
                 'cultural' => 'Alisin at sirain ang may batik na dahon. Iwasang basain ang ibabaw ng dahon kapag nagdidilig. Bigyan ng sapat na pagitan ang mga halaman para umagos ang hangin.',
                 'biological' => 'Gumamit ng malusog na punla. Magtanong sa Municipal Agriculture Office kung may magagamit na biological control (hal. Trichoderma).',
+                'physical' => 'Alisin at ihiwalay ang mga dahong may batik. Magmulch para hindi tumalsik ang lupa sa dahon at panatilihing tuyo ang ibabaw nito.',
             ],
             [
                 'name' => 'other_defect', 'local_name' => 'Ibang depekto', 'type' => 'defect',
@@ -64,6 +70,7 @@ class PestSeeder extends Seeder
                 'symptoms' => 'Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste.',
                 'cultural' => 'Suriin ang tubig, pataba, at drainage. Alisin ang apektadong bahagi. Ipasuri sa technician kung paulit-ulit.',
                 'biological' => 'Dagdagan ng compost o organikong pataba ayon sa payo ng technician.',
+                'physical' => 'Alisin ang apektadong bahagi. Ayusin ang drainage at maglagay ng shade net kung nasusunog sa araw.',
             ],
         ];
 
@@ -101,6 +108,7 @@ class PestSeeder extends Seeder
                     ['pest_id' => $pest->id, 'severity' => $sev],
                     [
                         'cultural_control' => $actions[$sev] . ' ' . $p['cultural'],
+                        'physical_control' => $p['physical'],
                         'biological_control' => $p['biological'],
                         'chemical_option' => $chemical[$sev],
                         'safety_notes' => $safety,

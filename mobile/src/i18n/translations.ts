@@ -170,6 +170,12 @@ const en: Dict = {
   'result.retake': 'Retake Photo',
   'result.askOffice': 'Ask the Municipal Agriculture Office',
   'result.noResult': 'No result to show.',
+
+  'damage.severity': 'Severity',
+  'damage.illustrative': 'Illustrative severity only · Not AI validated',
+  'damage.visible': 'Visible damage',
+  'damage.affectedParts': 'Affected parts',
+  'damage.couldNotSave': 'Could not save assessment',
   'office.title': 'Municipal Agriculture Office',
   'office.body': 'Visit or contact the Municipal Agriculture Office of Roxas, Oriental Mindoro, and show them your photo for confirmation.',
   'notCorrect.title': 'Not the correct pest?',
@@ -182,6 +188,7 @@ const en: Dict = {
 
   'rec.title': 'IPM Recommendations',
   'rec.cultural': 'Cultural control',
+  'rec.physical': 'Physical control',
   'rec.biological': 'Biological control',
   'rec.chemical': 'Responsible chemical control',
   'rec.safety': 'Safety notes',
@@ -423,6 +430,12 @@ const fil: Dict = {
   'result.retake': 'Kumuha ulit',
   'result.askOffice': 'Magtanong sa Municipal Agriculture Office',
   'result.noResult': 'Walang resultang maipapakita.',
+
+  'damage.severity': 'Antas',
+  'damage.illustrative': 'Halimbawang antas lamang · Hindi validated ng AI',
+  'damage.visible': 'Nakikitang pinsala',
+  'damage.affectedParts': 'Apektadong bahagi',
+  'damage.couldNotSave': 'Hindi na-save ang pagtatasa',
   'office.title': 'Municipal Agriculture Office',
   'office.body': 'Bumisita o makipag-ugnayan sa Municipal Agriculture Office ng Roxas, Oriental Mindoro at ipakita ang iyong litrato para makumpirma.',
   'notCorrect.title': 'Hindi ito ang tamang peste?',
@@ -435,6 +448,7 @@ const fil: Dict = {
 
   'rec.title': 'IPM na Payo',
   'rec.cultural': 'Pangangalaga sa taniman',
+  'rec.physical': 'Pisikal na paraan',
   'rec.biological': 'Natural na paraan',
   'rec.chemical': 'Responsableng paggamit ng kemikal',
   'rec.safety': 'Paalala sa kaligtasan',
@@ -676,6 +690,12 @@ const ceb: Dict = {
   'result.retake': 'Pagkuha pag-usab',
   'result.askOffice': 'Pangutana sa Municipal Agriculture Office',
   'result.noResult': 'Walay resulta nga ipakita.',
+
+  'damage.severity': 'Antas',
+  'damage.illustrative': 'Pananglitan nga antas lamang · Wala ma-validate sa AI',
+  'damage.visible': 'Makita nga kadaot',
+  'damage.affectedParts': 'Apektadong bahin',
+  'damage.couldNotSave': 'Wala na-save ang pagtasa',
   'office.title': 'Municipal Agriculture Office',
   'office.body': 'Bisitaha o kontaka ang Municipal Agriculture Office sa Roxas, Oriental Mindoro ug ipakita ang imong litrato aron makumpirma.',
   'notCorrect.title': 'Dili kini ang saktong peste?',
@@ -688,6 +708,7 @@ const ceb: Dict = {
 
   'rec.title': 'IPM nga Tambag',
   'rec.cultural': 'Pag-atiman sa tanaman',
+  'rec.physical': 'Pisikal nga paagi',
   'rec.biological': 'Natural nga paagi',
   'rec.chemical': 'Responsableng paggamit og kemikal',
   'rec.safety': 'Pahimangno sa kaluwasan',

@@ -22,3 +22,4 @@ function resolveHost(): string {
 }
 
 export const API_URL = `http://${resolveHost()}:${API_PORT}/api/v1`;
+export const AI_URL = `http://${resolveHost()}:8001`;

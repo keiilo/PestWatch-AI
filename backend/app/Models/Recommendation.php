@@ -10,7 +10,8 @@ class Recommendation extends Model
 {
     protected $fillable = [
         'pest_id', 'severity', 'cultural_control',
-        'biological_control', 'chemical_option', 'safety_notes',
+        'physical_control', 'biological_control',
+        'chemical_option', 'safety_notes',
     ];
 
     public function scopeFilter(Builder $builder, QueryFilter $filters): Builder

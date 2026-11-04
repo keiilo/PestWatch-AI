@@ -125,6 +125,7 @@ export default function RecommendationsScreen() {
 
   const included = [
     rec?.cultural_control ? t('rec.cultural') : null,
+    rec?.physical_control ? t('rec.physical') : null,
     rec?.biological_control ? t('rec.biological') : null,
     rec?.chemical_option ? t('rec.chemical') : null,
     rec?.safety_notes ? t('rec.safety') : null,
@@ -161,6 +162,7 @@ export default function RecommendationsScreen() {
             {rec ? (
               <>
                 {rec.cultural_control ? <Section title={t('rec.cultural')} text={rec.cultural_control} /> : null}
+                {rec.physical_control ? <Section title={t('rec.physical')} text={rec.physical_control} /> : null}
                 {rec.biological_control ? (
                   <Section title={t('rec.biological')} text={rec.biological_control} />
                 ) : null}

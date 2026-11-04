@@ -21,6 +21,7 @@ export type Recommendation = {
   pest_id?: number;
   severity: string;
   cultural_control?: string | null;
+  physical_control?: string | null;
   biological_control?: string | null;
   chemical_option?: string | null;
   safety_notes?: string | null;
