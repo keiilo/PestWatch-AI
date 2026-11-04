@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Filters\ScanFilter;
+use App\Http\Requests\ReplaceScanRequest;
 use App\Http\Requests\StoreScanRequest;
 use App\Http\Resources\ScanResource;
 use App\Models\Pest;
@@ -103,6 +104,18 @@ class ScanController extends Controller
         return $this->ok(
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
             'Scan details.'
+        );
+    }
+
+    public function replace(ReplaceScanRequest $request, Scan $scan)
+    {
+        abort_unless($scan->user_id === $request->user()->id, 403);
+
+        $scan->update($request->validated());
+
+        return $this->ok(
+            (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
+            'Scan replaced.'
         );
     }
 

@@ -25,6 +25,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/scans', [ScanController::class, 'store']);
     Route::get('/scans', [ScanController::class, 'index']);
     Route::get('/scans/{scan}', [ScanController::class, 'show']);
+    Route::put('/scans/{scan}', [ScanController::class, 'replace']);
     Route::delete('/scans/{scan}', [ScanController::class, 'destroy']);
     Route::get('/scans/{scan}/detections', [ScanDetectionController::class, 'index']);
     Route::post('/scans/{scan}/save-recommendations', [ScanController::class, 'saveRecommendations']);
