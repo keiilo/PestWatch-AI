@@ -17,20 +17,40 @@ Route::get('/pests/{pest}', [PestController::class, 'show']);
 Route::get('/pests/{pest}/recommendations', [PestRecommendationController::class, 'index']);
 
 Route::middleware('auth:api')->group(function () {
-    Route::get('/me', [AuthController::class, 'me']);
-    Route::match(['post', 'patch'], '/me', [ProfileController::class, 'update']);
     Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    Route::post('/scans', [ScanController::class, 'store']);
-    Route::get('/scans', [ScanController::class, 'index']);
-    Route::get('/scans/{scan}', [ScanController::class, 'show']);
-    Route::put('/scans/{scan}', [ScanController::class, 'replace']);
-    Route::patch('/scans/{scan}', [ScanController::class, 'update']);
-    Route::delete('/scans/{scan}', [ScanController::class, 'destroy']);
-    Route::get('/scans/{scan}/detections', [ScanDetectionController::class, 'index']);
-    Route::post('/scans/{scan}/save-recommendations', [ScanController::class, 'saveRecommendations']);
+    // Profile
+    Route::get('/me', [AuthController::class, 'me'])
+        ->middleware('ability:profile:read');
+    Route::match(['post', 'patch'], '/me', [ProfileController::class, 'update'])
+        ->middleware('ability:profile:update');
 
-    Route::get('/scans/{scan}/feedback', [ScanFeedbackController::class, 'index']);
-    Route::post('/scans/{scan}/feedback', [ScanFeedbackController::class, 'store']);
+    // Pagbasa ng scans
+    Route::middleware('ability:scans:read')->group(function () {
+        Route::get('/scans', [ScanController::class, 'index']);
+        Route::get('/scans/{scan}', [ScanController::class, 'show']);
+        Route::get('/scans/{scan}/detections', [ScanDetectionController::class, 'index']);
+        Route::get('/scans/{scan}/feedback', [ScanFeedbackController::class, 'index'])
+            ->middleware('can:view,scan');
+    });
+
+    // Paggawa ng scan
+    Route::post('/scans', [ScanController::class, 'store'])
+        ->middleware('ability:scans:create');
+
+    // Pag-edit ng scan
+    Route::middleware('ability:scans:update')->group(function () {
+        Route::put('/scans/{scan}', [ScanController::class, 'replace']);
+        Route::patch('/scans/{scan}', [ScanController::class, 'update']);
+        Route::post('/scans/{scan}/save-recommendations', [ScanController::class, 'saveRecommendations']);
+    });
+
+    // Pagbura ng scan
+    Route::delete('/scans/{scan}', [ScanController::class, 'destroy'])
+        ->middleware('ability:scans:delete');
+
+    // Feedback (sariling scan lang)
+    Route::post('/scans/{scan}/feedback', [ScanFeedbackController::class, 'store'])
+        ->middleware(['ability:feedback:create', 'can:view,scan']);
 });
