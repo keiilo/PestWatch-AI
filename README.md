@@ -8,8 +8,9 @@ PestWatch AI is a mobile application for pest monitoring and AI-assisted pest id
 
 ```text
 PestWatch-AI/
-├── backend/    # Laravel API
-└── mobile/     # Expo React Native application
+├── backend/     # Laravel API
+├── mobile/      # Expo React Native application
+└── ai-service/  # FastAPI + ONNX pest classifier
 ```
 
 ## Technology Stack
@@ -30,6 +31,13 @@ PestWatch-AI/
 - TypeScript
 - Expo Router
 - Axios
+
+### AI Service
+
+- Python 3
+- FastAPI
+- ONNX Runtime (Ultralytics classification model, `ai-service/best.onnx`)
+- Pillow and NumPy
 
 ## Prerequisites
 
@@ -84,7 +92,37 @@ php artisan serve
 
 The backend will be available at `http://localhost:8000` by default.
 
-### 3. Set up the mobile application
+### 3. Set up the AI service
+
+The backend calls this service for every scan, so start it before using the scan feature.
+
+```bash
+cd ai-service
+python -m venv .venv
+```
+
+Activate the virtual environment:
+
+```bash
+# Windows (Git Bash)
+source .venv/Scripts/activate
+
+# macOS/Linux
+source .venv/bin/activate
+```
+
+Install the dependencies and start the service:
+
+```bash
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 8001
+```
+
+The AI service will be available at `http://localhost:8001`. Check `GET /` or `GET /classes` to confirm it is running, and `POST /predict` (multipart field `file`) to classify an image.
+
+If you only want to work on the mobile or backend UI, set `AI_MOCK=true` in `backend/.env` to get sample results without running the model.
+
+### 4. Set up the mobile application
 
 Open a second terminal from the repository root:
 
@@ -99,6 +137,13 @@ Use the Expo CLI options to open the application in Expo Go, an Android emulator
 ## Environment Configuration
 
 The backend uses `backend/.env` for local configuration. Use `backend/.env.example` as the template.
+
+Run `php artisan jwt:secret` after copying the template: authentication fails without `JWT_SECRET`. The other settings that matter for the scan feature are:
+
+- `AI_SERVICE_URL` — where the FastAPI service listens (default `http://127.0.0.1:8001`)
+- `AI_MOCK` — `true` returns sample results instead of calling the AI service
+
+Both services also need a reachable host: the mobile application talks to the backend, and the backend talks to the AI service. The mobile app resolves the backend host from the Expo dev server and falls back to `FALLBACK_HOST` in `mobile/src/config.ts`.
 
 Do not commit the following files or values:
 
@@ -125,6 +170,13 @@ php artisan test
 cd mobile
 npx expo start
 npm run lint
+```
+
+### AI Service
+
+```bash
+cd ai-service
+uvicorn main:app --host 0.0.0.0 --port 8001
 ```
 
 ## Current Development Areas
