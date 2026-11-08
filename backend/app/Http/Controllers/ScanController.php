@@ -132,6 +132,25 @@ class ScanController extends Controller
         );
     }
 
+    /**
+     * Manual na pagtatakda ng severity mula sa damage screen ng mobile app.
+     */
+    public function updateSeverity(Request $request, Scan $scan)
+    {
+        $this->authorize('update', $scan);
+
+        $data = $request->validate([
+            'severity' => ['required', 'in:none,low,moderate,high'],
+        ]);
+
+        $scan->update(['severity' => $data['severity']]);
+
+        return $this->ok(
+            (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
+            'Severity updated.'
+        );
+    }
+
     public function destroy(Scan $scan)
     {
         $this->authorize('delete', $scan);
