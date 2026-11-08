@@ -49,6 +49,7 @@ Route::middleware('auth:api')->group(function () {
     Route::middleware('ability:scans:update')->group(function () {
         Route::put('/scans/{scan}', [ScanController::class, 'replace']);
         Route::patch('/scans/{scan}', [ScanController::class, 'update']);
+        Route::patch('/scans/{scan}/severity', [ScanController::class, 'updateSeverity']);
         Route::post('/scans/{scan}/save-recommendations', [ScanController::class, 'saveRecommendations']);
     });
 
@@ -63,3 +64,4 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/scans/{scan}/feedback', [ScanFeedbackController::class, 'store'])
         ->middleware(['ability:feedback:create', 'can:view,scan']);
 });
+
