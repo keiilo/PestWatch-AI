@@ -24,7 +24,61 @@ class ScanAnalyzer
 
         $response->throw();
 
-        return $response->json();
+        return $this->normalize($response->json());
+    }
+
+    /**
+     * Isalin ang sagot ng AI service sa kontratang inaasahan ng ScanController:
+     * quality_ok, detections, severity, damage_percent.
+     * Tumatanggap ito ng classification-only na sagot (prediction + confidence)
+     * at ng richer na sagot na may detections array.
+     */
+    private function normalize(array $payload): array
+    {
+        $detections = [];
+
+        foreach ($payload['detections'] ?? [] as $detection) {
+            if (! isset($detection['label'])) {
+                continue;
+            }
+
+            $detections[] = [
+                'label'      => $this->normalizeLabel($detection['label']),
+                'confidence' => (float) ($detection['confidence'] ?? $payload['confidence'] ?? 0),
+                'bbox'       => $detection['bbox'] ?? null,
+            ];
+        }
+
+        // Classification-only ang model kung walang detections: isang label lang.
+        if ($detections === [] && isset($payload['prediction'])) {
+            $detections[] = [
+                'label'      => $this->normalizeLabel($payload['prediction']),
+                'confidence' => (float) ($payload['confidence'] ?? 0),
+                'bbox'       => null,
+            ];
+        }
+
+        return [
+            'quality_ok'     => (bool) ($payload['quality_ok'] ?? true),
+            'detections'     => $detections,
+            'severity'       => $payload['severity'] ?? 'none',
+            'damage_percent' => $payload['damage_percent'] ?? 0,
+        ];
+    }
+
+    /**
+     * Gawing pareho sa `pests.name` ang label ng model
+     * (hal. "other defect" -> other_defect, "fruitshootborer" -> fruit_shoot_borer).
+     */
+    private function normalizeLabel(string $label): string
+    {
+        $slug = trim(preg_replace('/[^a-z0-9]+/', '_', strtolower(trim($label))), '_');
+
+        return match ($slug) {
+            'fruitshootborer', 'fruit_shootborer' => 'fruit_shoot_borer',
+            'leafspot'                            => 'leaf_spot',
+            default                               => $slug,
+        };
     }
 
     private function mock(UploadedFile $file): array
