@@ -19,11 +19,13 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  // Ipapakita lang ang error kapag tapos nang mag-type (umalis sa field) o pinindot ang Login.
-  const [emailTouched, setEmailTouched] = useState(false);
+  // Lalabas lang ang error kapag pinindot ang Login; mawawala kapag binago ang email.
+  const [emailError, setEmailError] = useState<string | null>(null);
 
-  const emailError =
-    emailTouched && email.trim() !== '' && !isValidEmail(email) ? t('field.emailInvalid') : null;
+  function onEmailChange(value: string) {
+    setEmail(value);
+    setEmailError(null);
+  }
 
   async function onSubmit() {
     if (!email.trim() || !password) {
@@ -31,7 +33,7 @@ export default function LoginScreen() {
       return;
     }
     if (!isValidEmail(email)) {
-      setEmailTouched(true);
+      setEmailError(t('field.emailInvalid'));
       return;
     }
     setBusy(true);
@@ -63,8 +65,7 @@ export default function LoginScreen() {
             label={t('field.email')}
             icon="mail-outline"
             value={email}
-            onChangeText={setEmail}
-            onBlur={() => setEmailTouched(true)}
+            onChangeText={onEmailChange}
             placeholder={t('field.emailPh')}
             keyboardType="email-address"
             error={emailError}

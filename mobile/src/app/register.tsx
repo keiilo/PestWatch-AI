@@ -21,11 +21,13 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
-  // Ipapakita lang ang error kapag tapos nang mag-type (umalis sa field) o pinindot ang Register.
-  const [emailTouched, setEmailTouched] = useState(false);
+  // Lalabas lang ang error kapag pinindot ang Register; mawawala kapag binago ang email.
+  const [emailError, setEmailError] = useState<string | null>(null);
 
-  const emailError =
-    emailTouched && email.trim() !== '' && !isValidEmail(email) ? t('field.emailInvalid') : null;
+  function onEmailChange(value: string) {
+    setEmail(value);
+    setEmailError(null);
+  }
 
   async function onSubmit() {
     if (!name.trim() || !email.trim() || !password) {
@@ -33,7 +35,7 @@ export default function RegisterScreen() {
       return;
     }
     if (!isValidEmail(email)) {
-      setEmailTouched(true);
+      setEmailError(t('field.emailInvalid'));
       return;
     }
     if (password.length < 6) {
@@ -88,8 +90,7 @@ export default function RegisterScreen() {
             label={t('field.email')}
             icon="mail-outline"
             value={email}
-            onChangeText={setEmail}
-            onBlur={() => setEmailTouched(true)}
+            onChangeText={onEmailChange}
             placeholder={t('field.emailPh')}
             keyboardType="email-address"
             error={emailError}
