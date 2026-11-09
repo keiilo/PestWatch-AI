@@ -15,17 +15,47 @@ trait ApiResponses
         ], $status);
     }
 
-    protected function error(string $message, int $status = 400, array $errors = []): JsonResponse
+    /**
+     * Error response sa iisang format:
+     * { "errors": [ { "status": 422, "message": "...", "source": "email" } ] }
+     *
+     * Puwedeng ipasa ang:
+     *  - isang message (string) + status, hal. error('Mali ang password.', 401)
+     *  - listahan ng error objects (array): [['status' => 422, 'message' => '...', 'source' => '...'], ...]
+     * Ang totoong HTTP status ay laging tugma sa status ng error.
+     */
+    protected function error(string|array $errors = [], ?int $statusCode = null, string $source = ''): JsonResponse
     {
-        $body = [
-            'message' => $message,
-            'status'  => $status,
-        ];
-
-        if (! empty($errors)) {
-            $body['errors'] = $errors;
+        // Isang message: gawing listahan na may isang error
+        if (is_string($errors)) {
+            $errors = [[
+                'status'  => $statusCode ?? 400,
+                'message' => $errors,
+                'source'  => $source,
+            ]];
         }
 
-        return response()->json($body, $status);
+        // Status ng unang error, maliban kung may ibinigay
+        $status = $statusCode ?? ($errors[0]['status'] ?? 500);
+
+        // Bantay laban sa maling HTTP status code
+        if ($status < 100 || $status > 599) {
+            $status = 500;
+        }
+
+        return response()->json([
+            // Ang unang message, para sa mga client na isang linya lang ang ipinapakita
+            'message' => $errors[0]['message'] ?? 'Error',
+            'status'  => $status,
+            'errors'  => $errors,
+        ], $status);
+    }
+
+    /**
+     * 403 Forbidden: naka-login pero hindi pinapayagan.
+     */
+    protected function notAuthorized(string $message = 'This action is unauthorized.'): JsonResponse
+    {
+        return $this->error($message, 403);
     }
 }

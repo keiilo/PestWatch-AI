@@ -123,7 +123,8 @@ export default function ScanScreen() {
       if (
         isAxiosError(e) &&
         e.response?.status === 422 &&
-        e.response.data?.errors?.quality
+        Array.isArray(e.response.data?.errors) &&
+        e.response.data.errors.some((err: { source?: string }) => err.source === 'quality')
       ) {
         setMode('warning');
         return;

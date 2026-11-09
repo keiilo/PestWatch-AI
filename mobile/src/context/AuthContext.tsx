@@ -40,9 +40,10 @@ export function errorMessage(e: unknown): string {
       return translate('error.network');
     }
     const data = e.response.data;
-    const firstGroup = data?.errors ? Object.values(data.errors)[0] : null;
-    if (Array.isArray(firstGroup) && firstGroup.length > 0) {
-      return String(firstGroup[0]);
+    // Standard error format ng API: { errors: [{ status, message, source }] }
+    const first = Array.isArray(data?.errors) ? data.errors[0] : null;
+    if (first?.message) {
+      return String(first.message);
     }
     if (data?.message) {
       return String(data.message);

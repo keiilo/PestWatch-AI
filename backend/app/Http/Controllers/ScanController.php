@@ -36,10 +36,11 @@ class ScanController extends Controller
 
         if (! ($result['quality_ok'] ?? false)) {
             Storage::disk('public')->delete($path);
+            // source "quality": ito ang hinahanap ng mobile para ipakita ang retake warning
             return $this->error(
                 'Your photo may be too dark or blurry. Please take another photo.',
                 422,
-                ['quality' => ['poor']]
+                'quality'
             );
         }
 
