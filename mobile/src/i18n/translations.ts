@@ -1,15 +1,29 @@
-export type Language = 'en' | 'fil' | 'ceb';
+import { bcl } from './locales/bcl';
+import { hil } from './locales/hil';
+import { ilo } from './locales/ilo';
+import { pag } from './locales/pag';
+import { pam } from './locales/pam';
+import { war } from './locales/war';
+
+export type Language = 'en' | 'fil' | 'ceb' | 'ilo' | 'hil' | 'bcl' | 'war' | 'pam' | 'pag';
 
 export const DEFAULT_LANGUAGE: Language = 'en';
 
-// Para magdagdag ng wika: idagdag dito, at gumawa ng bagong talaan sa ibaba.
+// Para magdagdag ng wika: idagdag dito, gumawa ng file sa ./locales, at isama sa `translations` sa ibaba.
+// Kapag may kulang na text sa isang wika, English ang ipapakita.
 export const LANGUAGES: { code: Language; name: string; english: string }[] = [
   { code: 'en', name: 'English', english: 'English' },
   { code: 'fil', name: 'Filipino', english: 'Tagalog' },
   { code: 'ceb', name: 'Bisaya', english: 'Cebuano' },
+  { code: 'ilo', name: 'Ilokano', english: 'Ilocano' },
+  { code: 'hil', name: 'Hiligaynon', english: 'Ilonggo' },
+  { code: 'bcl', name: 'Bikol', english: 'Bicolano' },
+  { code: 'war', name: 'Winaray', english: 'Waray' },
+  { code: 'pam', name: 'Kapampangan', english: 'Pampanga' },
+  { code: 'pag', name: 'Pangasinan', english: 'Pangasinense' },
 ];
 
-type Dict = Record<string, string>;
+export type Dict = Record<string, string>;
 
 const en: Dict = {
   'common.tryAgain': 'Try again',
@@ -791,4 +805,4 @@ const ceb: Dict = {
   'profile.couldNotSave': 'Wala na-save',
 };
 
-export const translations: Record<Language, Dict> = { en, fil, ceb };
+export const translations: Record<Language, Dict> = { en, fil, ceb, ilo, hil, bcl, war, pam, pag };

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
@@ -16,6 +16,7 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
           <Text style={styles.title}>{t('language.title')}</Text>
           <Text style={styles.hint}>{t('language.hint')}</Text>
 
+          <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
           {LANGUAGES.map((l) => {
             const selected = l.code === language;
 
@@ -36,6 +37,7 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
               </Pressable>
             );
           })}
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
@@ -55,6 +57,9 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 18, fontWeight: '700', color: colors.text },
   hint: { fontSize: 13, color: colors.textMuted, marginBottom: 6 },
+  // Siyam na wika: mag-i-scroll ang listahan para hindi lumampas sa screen.
+  list: { maxHeight: 420 },
+  listContent: { gap: 8 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
