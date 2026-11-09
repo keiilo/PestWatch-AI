@@ -60,6 +60,26 @@ def assess_quality(image: Image.Image):
     }
 
 
+def to_probabilities(output: np.ndarray) -> np.ndarray:
+    """
+    Gawing probabilities ang output ng model.
+
+    Ang YOLOv8-cls na ONNX export ay may softmax na sa loob ng model, kaya
+    probabilities na ang output (sum = 1). Kapag sinoftmax pa ulit, lumiliit
+    ang confidence (hal. 98% -> 31%) at laging "low confidence" sa app.
+    Kaya magso-softmax lang tayo kapag raw scores (logits) ang output.
+    """
+    scores = np.asarray(output, dtype=np.float32)
+
+    if scores.min() >= 0 and abs(float(scores.sum()) - 1.0) < 1e-3:
+        return scores
+
+    scores = scores - np.max(scores)
+    exp = np.exp(scores)
+
+    return exp / np.sum(exp)
+
+
 @app.get("/")
 def home():
     return {
@@ -106,13 +126,7 @@ async def predict(file: UploadFile = File(...)):
             {input_name: img}
         )
 
-        scores = outputs[0][0].astype(np.float32)
-
-        scores = scores - np.max(scores)
-
-        probabilities = (
-            np.exp(scores) / np.sum(np.exp(scores))
-        )
+        probabilities = to_probabilities(outputs[0][0])
 
         predicted_index = int(np.argmax(probabilities))
 
