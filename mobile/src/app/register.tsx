@@ -11,6 +11,7 @@ import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors } from '@/theme';
+import { isValidEmail } from '@/validation';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
@@ -20,10 +21,21 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
+  // Lalabas lang ang error kapag pinindot ang Register; mawawala kapag binago ang email.
+  const [emailError, setEmailError] = useState<string | null>(null);
+
+  function onEmailChange(value: string) {
+    setEmail(value);
+    setEmailError(null);
+  }
 
   async function onSubmit() {
     if (!name.trim() || !email.trim() || !password) {
       Alert.alert(t('common.missing'), t('register.missingMsg'));
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setEmailError(t('field.emailInvalid'));
       return;
     }
     if (password.length < 6) {
@@ -78,9 +90,10 @@ export default function RegisterScreen() {
             label={t('field.email')}
             icon="mail-outline"
             value={email}
-            onChangeText={setEmail}
+            onChangeText={onEmailChange}
             placeholder={t('field.emailPh')}
             keyboardType="email-address"
+            error={emailError}
           />
 
           <TextField

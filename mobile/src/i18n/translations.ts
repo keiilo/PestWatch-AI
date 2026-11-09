@@ -48,6 +48,7 @@ const en: Dict = {
 
   'field.email': 'Email address',
   'field.emailPh': 'Enter your email address',
+  'field.emailInvalid': 'Please enter a valid email address (e.g. juan@gmail.com).',
   'field.password': 'Password',
   'field.passwordPh': 'Enter your password',
   'field.fullName': 'Full Name',
@@ -308,6 +309,7 @@ const fil: Dict = {
 
   'field.email': 'Email address',
   'field.emailPh': 'Ilagay ang iyong email address',
+  'field.emailInvalid': 'Hindi tama ang email address. Halimbawa: juan@gmail.com',
   'field.password': 'Password',
   'field.passwordPh': 'Ilagay ang iyong password',
   'field.fullName': 'Buong pangalan',
@@ -568,6 +570,7 @@ const ceb: Dict = {
 
   'field.email': 'Email address',
   'field.emailPh': 'Ibutang ang imong email address',
+  'field.emailInvalid': 'Dili sakto ang email address. Pananglitan: juan@gmail.com',
   'field.password': 'Password',
   'field.passwordPh': 'Ibutang ang imong password',
   'field.fullName': 'Tibuok nga ngalan',
