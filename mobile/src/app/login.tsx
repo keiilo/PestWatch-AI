@@ -11,6 +11,7 @@ import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors } from '@/theme';
+import { isValidEmail } from '@/validation';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -18,10 +19,19 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  // Ipapakita lang ang error kapag tapos nang mag-type (umalis sa field) o pinindot ang Login.
+  const [emailTouched, setEmailTouched] = useState(false);
+
+  const emailError =
+    emailTouched && email.trim() !== '' && !isValidEmail(email) ? t('field.emailInvalid') : null;
 
   async function onSubmit() {
     if (!email.trim() || !password) {
       Alert.alert(t('common.missing'), t('login.missingMsg'));
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setEmailTouched(true);
       return;
     }
     setBusy(true);
@@ -54,8 +64,10 @@ export default function LoginScreen() {
             icon="mail-outline"
             value={email}
             onChangeText={setEmail}
+            onBlur={() => setEmailTouched(true)}
             placeholder={t('field.emailPh')}
             keyboardType="email-address"
+            error={emailError}
           />
 
           <TextField

@@ -10,16 +10,19 @@ type Props = TextInputProps & {
   label: string;
   icon: IconName;
   secure?: boolean;
+  // Kapag may laman, pula ang field at may pulang error box sa ilalim.
+  error?: string | null;
 };
 
-export function TextField({ label, icon, secure = false, ...rest }: Props) {
+export function TextField({ label, icon, secure = false, error, ...rest }: Props) {
   const [hidden, setHidden] = useState(secure);
+  const hasError = Boolean(error);
 
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.field}>
-        <Ionicons name={icon} size={20} color={colors.textMuted} />
+      <View style={[styles.field, hasError && styles.fieldError]}>
+        <Ionicons name={icon} size={20} color={hasError ? colors.dangerText : colors.textMuted} />
         <TextInput
           style={styles.input}
           placeholderTextColor={colors.textMuted}
@@ -33,6 +36,12 @@ export function TextField({ label, icon, secure = false, ...rest }: Props) {
           </Pressable>
         ) : null}
       </View>
+      {hasError ? (
+        <View style={styles.errorBox} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <Ionicons name="alert-circle" size={18} color={colors.dangerText} />
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -51,5 +60,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     minHeight: 52,
   },
+  fieldError: { borderColor: colors.dangerText, borderWidth: 1.5 },
   input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 12 },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: colors.dangerBg,
+    borderWidth: 1,
+    borderColor: colors.dangerText,
+    borderRadius: radius.md,
+  },
+  errorText: { flex: 1, color: colors.dangerText, fontSize: 13, fontWeight: '600' },
 });

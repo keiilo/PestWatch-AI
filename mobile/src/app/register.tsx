@@ -11,6 +11,7 @@ import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors } from '@/theme';
+import { isValidEmail } from '@/validation';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
@@ -20,10 +21,19 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
+  // Ipapakita lang ang error kapag tapos nang mag-type (umalis sa field) o pinindot ang Register.
+  const [emailTouched, setEmailTouched] = useState(false);
+
+  const emailError =
+    emailTouched && email.trim() !== '' && !isValidEmail(email) ? t('field.emailInvalid') : null;
 
   async function onSubmit() {
     if (!name.trim() || !email.trim() || !password) {
       Alert.alert(t('common.missing'), t('register.missingMsg'));
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setEmailTouched(true);
       return;
     }
     if (password.length < 6) {
@@ -79,8 +89,10 @@ export default function RegisterScreen() {
             icon="mail-outline"
             value={email}
             onChangeText={setEmail}
+            onBlur={() => setEmailTouched(true)}
             placeholder={t('field.emailPh')}
             keyboardType="email-address"
+            error={emailError}
           />
 
           <TextField
