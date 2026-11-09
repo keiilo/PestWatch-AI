@@ -45,4 +45,20 @@ class BaseUserRequest extends FormRequest
 
         return $attributes;
     }
+
+    /**
+     * Mga description at example na ipinapakita ng Scribe sa docs
+     * (ginagamit ng Store, Replace at Update user requests).
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'name'       => ['description' => 'Buong pangalan.', 'example' => 'Juan Dela Cruz'],
+            'email'      => ['description' => 'Email (dapat unique).', 'example' => 'juan@example.com'],
+            'password'   => ['description' => 'Password, hindi bababa sa 8 character. Iha-hash bago i-save.', 'example' => 'password123'],
+            'is_manager' => ['description' => 'true kung manager.', 'example' => false],
+            'barangay'   => ['description' => 'Barangay ng user.', 'example' => 'Poblacion'],
+            'phone'      => ['description' => 'Numero ng telepono.', 'example' => '09171234567'],
+        ];
+    }
 }

@@ -11,13 +11,22 @@ use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Pag-manage ng mga user para sa managers: list, create, show, replace, update at delete.
+ * @group Users
+ *
+ * Pag-manage ng mga user. Para lang sa managers (users:* abilities).
  */
 class UserController extends Controller
 {
     /**
-     * GET /users
-     * Lahat ng user, kasama ang filters at sort mula sa URL.
+     * List users
+     *
+     * Lahat ng user, kasama ang filters at sort mula sa URL (kailangan ang users:read).
+     *
+     * @queryParam filter[search] string Bahagi ng pangalan o email. Example: juan
+     * @queryParam filter[is_manager] boolean true o false. Example: false
+     * @queryParam filter[barangay] string Barangay. Kuwit para sa marami. Example: Poblacion
+     * @queryParam sort string name, email o created_at. Lagyan ng - para pababa. Example: name
+     * @queryParam page integer Page number. Example: 1
      */
     public function index(UserFilter $filters)
     {
@@ -40,8 +49,9 @@ class UserController extends Controller
     }
 
     /**
-     * POST /users
-     * Gumawa ng user (kailangan ang users:create).
+     * Create a user
+     *
+     * Kailangan ang users:create.
      */
     public function store(StoreUserRequest $request)
     {
@@ -55,8 +65,11 @@ class UserController extends Controller
     }
 
     /**
-     * GET /users/{user}
-     * Isang user. ?include=scans para isama ang mga scan niya.
+     * Show a user
+     *
+     * Isang user. ?include=scans para isama ang mga scan niya (kailangan ang users:read).
+     *
+     * @queryParam include string scans. Example: scans
      */
     public function show(User $user)
     {
@@ -69,8 +82,9 @@ class UserController extends Controller
     }
 
     /**
-     * PATCH /users/{user}
-     * Ang ipinadala lang na field ang babaguhin (kailangan ang users:update).
+     * Update a user
+     *
+     * PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang users:update).
      */
     public function update(UpdateUserRequest $request, User $user)
     {
@@ -82,8 +96,9 @@ class UserController extends Controller
     }
 
     /**
-     * PUT /users/{user}
-     * Papalitan nang buo ang user: required ang lahat ng field (kailangan ang users:replace).
+     * Replace a user
+     *
+     * PUT: papalitan nang buo ang user, required ang lahat ng field (kailangan ang users:replace).
      */
     public function replace(ReplaceUserRequest $request, User $user)
     {
@@ -95,8 +110,9 @@ class UserController extends Controller
     }
 
     /**
-     * DELETE /users/{user}
-     * Buburahin ang user (kailangan ang users:delete).
+     * Delete a user
+     *
+     * Kasama ang kanyang scans, feedback at mga file (kailangan ang users:delete).
      * Kusang nabubura ang scans at feedback (cascadeOnDelete), kaya ang mga file lang ang lilinisin dito.
      */
     public function destroy(User $user)

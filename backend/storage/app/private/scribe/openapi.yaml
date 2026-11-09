@@ -1,0 +1,2266 @@
+openapi: 3.0.3
+info:
+  title: 'PestWatch AI API Documentation'
+  description: 'REST API ng PestWatch AI: pag-scan ng peste at sakit ng halaman, IPM recommendations, scan history, at pag-manage ng mga user.'
+  version: 1.0.0
+servers:
+  -
+    url: 'http://localhost:8000'
+tags:
+  -
+    name: Authentication
+    description: "\nRegister, login, refresh ng token at logout. Ang token ay JWT na may abilities."
+  -
+    name: Pests
+    description: "\nListahan ng mga peste, sakit at depekto na kayang makita ng AI."
+  -
+    name: Profile
+    description: "\nPag-update ng sariling profile."
+  -
+    name: 'Scan Feedback'
+    description: "\nFeedback ng user sa resulta ng AI (sariling scan lang)."
+  -
+    name: Scans
+    description: "\nPag-scan ng larawan at ang scan history ng naka-login na user."
+  -
+    name: 'User Scans'
+    description: "\nMga scan ng isang user (nested resource). Sariling scans lang."
+  -
+    name: Users
+    description: "\nPag-manage ng mga user. Para lang sa managers (users:* abilities)."
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Mag-login gamit ang <code>POST /api/v1/login</code>, kopyahin ang <code>data.token</code>, at i-paste ito dito.'
+security:
+  -
+    default: []
+paths:
+  /api/v1/register:
+    post:
+      summary: Register
+      operationId: register
+      description: 'Gumagawa ng farmer account at agad na naglo-login.'
+      parameters: []
+      responses:
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The password field confirmation does not match.'
+                  status: 422
+                  errors:
+                    -
+                      status: 422
+                      message: 'The password field confirmation does not match.'
+                      source: password
+                properties:
+                  message:
+                    type: string
+                    example: 'The password field confirmation does not match.'
+                  status:
+                    type: integer
+                    example: 422
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 422
+                        message: 'The password field confirmation does not match.'
+                        source: password
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 422
+                        message:
+                          type: string
+                          example: 'The password field confirmation does not match.'
+                        source:
+                          type: string
+                          example: password
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: zbailey@example.net
+                password:
+                  type: string
+                  description: 'Must be at least 6 characters.'
+                  example: '-0pBNvYgxw'
+                barangay:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: a
+                  nullable: true
+                phone:
+                  type: string
+                  description: 'Must not be greater than 20 characters.'
+                  example: ykcmyuwpwlvqwrsi
+                  nullable: true
+              required:
+                - name
+                - email
+                - password
+      security: []
+  /api/v1/login:
+    post:
+      summary: 'Log in'
+      operationId: logIn
+      description: "Nagbabalik ng JWT. Ipadala ito bilang Bearer token sa ibang request.\nAng managers ay may dagdag na users:* abilities. Ang read_only=true ay pagbasa lang."
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Mali ang email o password.'
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: 'Mali ang email o password.'
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: 'Mali ang email o password.'
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: 'Mali ang email o password.'
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: 'Mali ang email o password.'
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: gbailey@example.net
+                password:
+                  type: string
+                  description: ''
+                  example: '|]|{+-'
+                read_only:
+                  type: boolean
+                  description: ''
+                  example: true
+              required:
+                - email
+                - password
+      security: []
+  /api/v1/refresh:
+    post:
+      summary: 'Refresh token'
+      operationId: refreshToken
+      description: 'Bina-blacklist ang kasalukuyang token at nagbibigay ng bago.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Authentication
+  /api/v1/logout:
+    post:
+      summary: 'Log out'
+      operationId: logOut
+      description: 'Bina-blacklist ang kasalukuyang token.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Authentication
+  /api/v1/me:
+    get:
+      summary: 'Current user'
+      operationId: currentUser
+      description: 'Ang user na may-ari ng token (kailangan ang profile:read).'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Authentication
+    post:
+      summary: 'Update profile'
+      operationId: updateProfile
+      description: 'Puwedeng multipart/form-data para sa avatar (kailangan ang profile:update).'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Profile
+      requestBody:
+        required: false
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                barangay:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'n'
+                  nullable: true
+                phone:
+                  type: string
+                  description: 'Must not be greater than 20 characters.'
+                  example: gzmiyvdljnikhway
+                  nullable: true
+                avatar:
+                  type: string
+                  format: binary
+                  description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+                  nullable: true
+  /api/v1/pests:
+    get:
+      summary: 'List pests'
+      operationId: listPests
+      description: ''
+      parameters:
+        -
+          in: query
+          name: 'filter[type]'
+          description: 'Pest, disease, defect o healthy. Kuwit para sa marami.'
+          example: 'pest,disease'
+          required: false
+          schema:
+            type: string
+            description: 'Pest, disease, defect o healthy. Kuwit para sa marami.'
+            example: 'pest,disease'
+        -
+          in: query
+          name: 'filter[name]'
+          description: 'Bahagi ng pangalan.'
+          example: aph
+          required: false
+          schema:
+            type: string
+            description: 'Bahagi ng pangalan.'
+            example: aph
+        -
+          in: query
+          name: sort
+          description: 'name o type. Lagyan ng - para pababa.'
+          example: name
+          required: false
+          schema:
+            type: string
+            description: 'name o type. Lagyan ng - para pababa.'
+            example: name
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Pest list.'
+                  status: 200
+                  data:
+                    -
+                      id: 3
+                      name: aphids
+                      local_name: Aphids
+                      type: pest
+                      description: 'Maliliit na insekto na sumisipsip ng katas ng halaman.'
+                      symptoms: 'Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.'
+                    -
+                      id: 6
+                      name: flea_beetle
+                      local_name: 'Flea beetle'
+                      type: pest
+                      description: 'Maliliit na salagubang na kumakain ng dahon.'
+                      symptoms: 'Maliliit na bilog na butas sa dahon.'
+                    -
+                      id: 2
+                      name: fruit_shoot_borer
+                      local_name: 'Fruit and shoot borer'
+                      type: pest
+                      description: 'Uod na pumapasok sa bunga at dulo ng sanga.'
+                      symptoms: 'Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga.'
+                    -
+                      id: 1
+                      name: healthy
+                      local_name: Malusog
+                      type: healthy
+                      description: 'Walang nakitang peste o sakit.'
+                    -
+                      id: 7
+                      name: leaf_spot
+                      local_name: 'Batik sa dahon'
+                      type: disease
+                      description: 'Sakit sa dahon na dulot ng fungus o bacteria.'
+                      symptoms: 'Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong.'
+                    -
+                      id: 5
+                      name: leafhopper
+                      local_name: Leafhopper
+                      type: pest
+                      description: 'Insektong tumatalon na sumisipsip ng katas ng dahon.'
+                      symptoms: 'Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn).'
+                    -
+                      id: 8
+                      name: other_defect
+                      local_name: 'Ibang depekto'
+                      type: defect
+                      description: 'Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.'
+                      symptoms: 'Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste.'
+                    -
+                      id: 4
+                      name: whiteflies
+                      local_name: Whiteflies
+                      type: pest
+                      description: 'Maliliit na puting langaw sa ilalim ng dahon.'
+                      symptoms: 'Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Pest list.'
+                  status:
+                    type: integer
+                    example: 200
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 3
+                        name: aphids
+                        local_name: Aphids
+                        type: pest
+                        description: 'Maliliit na insekto na sumisipsip ng katas ng halaman.'
+                        symptoms: 'Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.'
+                      -
+                        id: 6
+                        name: flea_beetle
+                        local_name: 'Flea beetle'
+                        type: pest
+                        description: 'Maliliit na salagubang na kumakain ng dahon.'
+                        symptoms: 'Maliliit na bilog na butas sa dahon.'
+                      -
+                        id: 2
+                        name: fruit_shoot_borer
+                        local_name: 'Fruit and shoot borer'
+                        type: pest
+                        description: 'Uod na pumapasok sa bunga at dulo ng sanga.'
+                        symptoms: 'Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga.'
+                      -
+                        id: 1
+                        name: healthy
+                        local_name: Malusog
+                        type: healthy
+                        description: 'Walang nakitang peste o sakit.'
+                      -
+                        id: 7
+                        name: leaf_spot
+                        local_name: 'Batik sa dahon'
+                        type: disease
+                        description: 'Sakit sa dahon na dulot ng fungus o bacteria.'
+                        symptoms: 'Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong.'
+                      -
+                        id: 5
+                        name: leafhopper
+                        local_name: Leafhopper
+                        type: pest
+                        description: 'Insektong tumatalon na sumisipsip ng katas ng dahon.'
+                        symptoms: 'Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn).'
+                      -
+                        id: 8
+                        name: other_defect
+                        local_name: 'Ibang depekto'
+                        type: defect
+                        description: 'Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.'
+                        symptoms: 'Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste.'
+                      -
+                        id: 4
+                        name: whiteflies
+                        local_name: Whiteflies
+                        type: pest
+                        description: 'Maliliit na puting langaw sa ilalim ng dahon.'
+                        symptoms: 'Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon.'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 3
+                        name:
+                          type: string
+                          example: aphids
+                        local_name:
+                          type: string
+                          example: Aphids
+                        type:
+                          type: string
+                          example: pest
+                        description:
+                          type: string
+                          example: 'Maliliit na insekto na sumisipsip ng katas ng halaman.'
+                        symptoms:
+                          type: string
+                          example: 'Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.'
+      tags:
+        - Pests
+      security: []
+  '/api/v1/pests/{pest_id}':
+    get:
+      summary: 'Show pest'
+      operationId: showPest
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Pest details.'
+                  status: 200
+                  data:
+                    id: 1
+                    name: healthy
+                    local_name: Malusog
+                    type: healthy
+                    description: 'Walang nakitang peste o sakit.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Pest details.'
+                  status:
+                    type: integer
+                    example: 200
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: healthy
+                      local_name:
+                        type: string
+                        example: Malusog
+                      type:
+                        type: string
+                        example: healthy
+                      description:
+                        type: string
+                        example: 'Walang nakitang peste o sakit.'
+      tags:
+        - Pests
+      security: []
+    parameters:
+      -
+        in: path
+        name: pest_id
+        description: 'The ID of the pest.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/pests/{pest_id}/recommendations':
+    get:
+      summary: 'List recommendations of a pest'
+      operationId: listRecommendationsOfAPest
+      description: 'IPM recommendations para sa isang peste.'
+      parameters:
+        -
+          in: query
+          name: 'filter[severity]'
+          description: 'low, moderate o high.'
+          example: 'moderate,high'
+          required: false
+          schema:
+            type: string
+            description: 'low, moderate o high.'
+            example: 'moderate,high'
+        -
+          in: query
+          name: sort
+          description: severity.
+          example: '-severity'
+          required: false
+          schema:
+            type: string
+            description: severity.
+            example: '-severity'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Pest recommendations.'
+                  status: 200
+                  data: []
+                properties:
+                  message:
+                    type: string
+                    example: 'Pest recommendations.'
+                  status:
+                    type: integer
+                    example: 200
+                  data:
+                    type: array
+                    example: []
+      tags:
+        - Pests
+      security: []
+    parameters:
+      -
+        in: path
+        name: pest_id
+        description: 'The ID of the pest.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/scans/{scan_id}/feedback':
+    get:
+      summary: 'List feedback of a scan'
+      operationId: listFeedbackOfAScan
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - 'Scan Feedback'
+    post:
+      summary: 'Send feedback'
+      operationId: sendFeedback
+      description: 'Kailangan ang feedback:create.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - 'Scan Feedback'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: 'Uri ng feedback: wrong_pest, wrong_severity o other.'
+                  example: wrong_pest
+                  enum:
+                    - wrong_pest
+                    - wrong_severity
+                    - other
+                suggested_pest_id:
+                  type: integer
+                  description: 'Id ng tamang peste, kung alam. Must match an existing stored value.'
+                  example: 2
+                  nullable: true
+                comment:
+                  type: string
+                  description: 'Dagdag na paliwanag. Must not be greater than 1000 characters.'
+                  example: 'Mukhang leaf spot ito, hindi aphids.'
+                  nullable: true
+              required:
+                - type
+    parameters:
+      -
+        in: path
+        name: scan_id
+        description: 'The ID of the scan.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/scans:
+    get:
+      summary: 'List my scans'
+      operationId: listMyScans
+      description: 'Paginated (20 bawat page) na scan history (kailangan ang scans:read).'
+      parameters:
+        -
+          in: query
+          name: 'filter[severity]'
+          description: 'none, low, moderate o high.'
+          example: 'moderate,high'
+          required: false
+          schema:
+            type: string
+            description: 'none, low, moderate o high.'
+            example: 'moderate,high'
+        -
+          in: query
+          name: 'filter[plant_part]'
+          description: 'leaf, stem, fruit o whole.'
+          example: leaf
+          required: false
+          schema:
+            type: string
+            description: 'leaf, stem, fruit o whole.'
+            example: leaf
+        -
+          in: query
+          name: 'filter[variety]'
+          description: 'Variety ng halaman.'
+          example: mistisa
+          required: false
+          schema:
+            type: string
+            description: 'Variety ng halaman.'
+            example: mistisa
+        -
+          in: query
+          name: 'filter[pest]'
+          description: 'Pangalan ng peste.'
+          example: aphids
+          required: false
+          schema:
+            type: string
+            description: 'Pangalan ng peste.'
+            example: aphids
+        -
+          in: query
+          name: 'filter[type]'
+          description: 'pest, disease, defect o healthy.'
+          example: pest
+          required: false
+          schema:
+            type: string
+            description: 'pest, disease, defect o healthy.'
+            example: pest
+        -
+          in: query
+          name: 'filter[search]'
+          description: 'Bahagi ng pangalan ng peste.'
+          example: aphid
+          required: false
+          schema:
+            type: string
+            description: 'Bahagi ng pangalan ng peste.'
+            example: aphid
+        -
+          in: query
+          name: 'filter[min_damage]'
+          description: 'Minimum na damage percent.'
+          example: 20.0
+          required: false
+          schema:
+            type: number
+            description: 'Minimum na damage percent.'
+            example: 20.0
+        -
+          in: query
+          name: 'filter[date_from]'
+          description: 'Petsa (Y-m-d).'
+          example: '2026-10-01'
+          required: false
+          schema:
+            type: string
+            description: 'Petsa (Y-m-d).'
+            example: '2026-10-01'
+        -
+          in: query
+          name: 'filter[date_to]'
+          description: 'Petsa (Y-m-d).'
+          example: '2026-10-31'
+          required: false
+          schema:
+            type: string
+            description: 'Petsa (Y-m-d).'
+            example: '2026-10-31'
+        -
+          in: query
+          name: sort
+          description: 'scanned_at, damage_percent, severity o created_at. Lagyan ng - para pababa.'
+          example: '-scanned_at'
+          required: false
+          schema:
+            type: string
+            description: 'scanned_at, damage_percent, severity o created_at. Lagyan ng - para pababa.'
+            example: '-scanned_at'
+        -
+          in: query
+          name: include
+          description: 'detections, recommendations.'
+          example: detections
+          required: false
+          schema:
+            type: string
+            description: 'detections, recommendations.'
+            example: detections
+        -
+          in: query
+          name: page
+          description: 'Page number.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'Page number.'
+            example: 1
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+    post:
+      summary: 'Create a scan'
+      operationId: createAScan
+      description: "Ina-upload ang larawan at sinusuri ng AI service. Kapag malabo o madilim ang larawan,\n422 na may error source na quality ang sagot (kailangan ang scans:create)."
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: 'Larawan ng halaman (jpg o png, hanggang 5 MB). Must be an image. Must not be greater than 5120 kilobytes.'
+                plant_part:
+                  type: string
+                  description: 'Bahagi ng halaman: leaf, stem, fruit o whole.'
+                  example: leaf
+                  enum:
+                    - leaf
+                    - stem
+                    - fruit
+                    - whole
+                  nullable: true
+                variety:
+                  type: string
+                  description: 'Variety ng halaman. Must not be greater than 100 characters.'
+                  example: mistisa
+                  nullable: true
+                location:
+                  type: string
+                  description: 'Lugar kung saan kinuha ang larawan. Must not be greater than 255 characters.'
+                  example: 'Poblacion, Naujan'
+                  nullable: true
+              required:
+                - image
+  '/api/v1/scans/{scan_id}':
+    get:
+      summary: 'Show a scan'
+      operationId: showAScan
+      description: ''
+      parameters:
+        -
+          in: query
+          name: include
+          description: 'detections, recommendations (default: pareho).'
+          example: detections
+          required: false
+          schema:
+            type: string
+            description: 'detections, recommendations (default: pareho).'
+            example: detections
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+    put:
+      summary: 'Replace a scan'
+      operationId: replaceAScan
+      description: 'PUT: kailangang present ang lahat ng field (kailangan ang scans:update).'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plant_part:
+                  type: string
+                  description: 'Bahagi ng halaman: leaf, stem, fruit o whole.'
+                  example: leaf
+                  enum:
+                    - leaf
+                    - stem
+                    - fruit
+                    - whole
+                  nullable: true
+                variety:
+                  type: string
+                  description: 'Variety ng halaman. Must not be greater than 100 characters.'
+                  example: mistisa
+                  nullable: true
+                location:
+                  type: string
+                  description: 'Lugar kung saan kinuha ang larawan. Must not be greater than 255 characters.'
+                  example: 'Poblacion, Naujan'
+                  nullable: true
+    patch:
+      summary: 'Update a scan'
+      operationId: updateAScan
+      description: 'PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang scans:update).'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plant_part:
+                  type: string
+                  description: 'Bahagi ng halaman: leaf, stem, fruit o whole.'
+                  example: leaf
+                  enum:
+                    - leaf
+                    - stem
+                    - fruit
+                    - whole
+                  nullable: true
+                variety:
+                  type: string
+                  description: 'Variety ng halaman. Must not be greater than 100 characters.'
+                  example: mistisa
+                  nullable: true
+                location:
+                  type: string
+                  description: 'Lugar kung saan kinuha ang larawan. Must not be greater than 255 characters.'
+                  example: 'Poblacion, Naujan'
+                  nullable: true
+    delete:
+      summary: 'Delete a scan'
+      operationId: deleteAScan
+      description: 'Kailangan ang scans:delete.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+    parameters:
+      -
+        in: path
+        name: scan_id
+        description: 'The ID of the scan.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/scans/{scan_id}/detections':
+    get:
+      summary: 'List detections of a scan'
+      operationId: listDetectionsOfAScan
+      description: ''
+      parameters:
+        -
+          in: query
+          name: 'filter[pest]'
+          description: 'Pangalan ng peste.'
+          example: aphids
+          required: false
+          schema:
+            type: string
+            description: 'Pangalan ng peste.'
+            example: aphids
+        -
+          in: query
+          name: 'filter[type]'
+          description: 'pest, disease, defect o healthy.'
+          example: pest
+          required: false
+          schema:
+            type: string
+            description: 'pest, disease, defect o healthy.'
+            example: pest
+        -
+          in: query
+          name: 'filter[min_confidence]'
+          description: '0.6 o 60.'
+          example: 0.6
+          required: false
+          schema:
+            type: number
+            description: '0.6 o 60.'
+            example: 0.6
+        -
+          in: query
+          name: sort
+          description: confidence.
+          example: '-confidence'
+          required: false
+          schema:
+            type: string
+            description: confidence.
+            example: '-confidence'
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+    parameters:
+      -
+        in: path
+        name: scan_id
+        description: 'The ID of the scan.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/scans/{scan_id}/severity':
+    patch:
+      summary: 'Manual na pagtatakda ng severity mula sa damage screen ng mobile app.'
+      operationId: manualNaPagtatakdaNgSeverityMulaSaDamageScreenNgMobileApp
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                severity:
+                  type: string
+                  description: ''
+                  example: low
+                  enum:
+                    - none
+                    - low
+                    - moderate
+                    - high
+              required:
+                - severity
+    parameters:
+      -
+        in: path
+        name: scan_id
+        description: 'The ID of the scan.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/scans/{scan_id}/save-recommendations':
+    post:
+      summary: 'Save recommendations'
+      operationId: saveRecommendations
+      description: 'Mina-markahan na na-save ang recommendations ng scan.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+    parameters:
+      -
+        in: path
+        name: scan_id
+        description: 'The ID of the scan.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/users/{user_id}/scans':
+    get:
+      summary: 'List scans of a user'
+      operationId: listScansOfAUser
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sort
+          description: 'scanned_at, damage_percent, severity o created_at.'
+          example: '-scanned_at'
+          required: false
+          schema:
+            type: string
+            description: 'scanned_at, damage_percent, severity o created_at.'
+            example: '-scanned_at'
+        -
+          in: query
+          name: page
+          description: 'Page number.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'Page number.'
+            example: 1
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - 'User Scans'
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/users/{user_id}/scans/{scan_id}':
+    get:
+      summary: 'Show a scan of a user'
+      operationId: showAScanOfAUser
+      description: ''
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - 'User Scans'
+    delete:
+      summary: 'Delete a scan of a user'
+      operationId: deleteAScanOfAUser
+      description: 'Kailangan ang scans:delete.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - 'User Scans'
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: scan_id
+        description: 'The ID of the scan.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/users:
+    get:
+      summary: 'List users'
+      operationId: listUsers
+      description: 'Lahat ng user, kasama ang filters at sort mula sa URL (kailangan ang users:read).'
+      parameters:
+        -
+          in: query
+          name: 'filter[search]'
+          description: 'Bahagi ng pangalan o email.'
+          example: juan
+          required: false
+          schema:
+            type: string
+            description: 'Bahagi ng pangalan o email.'
+            example: juan
+        -
+          in: query
+          name: 'filter[is_manager]'
+          description: 'true o false.'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'true o false.'
+            example: false
+        -
+          in: query
+          name: 'filter[barangay]'
+          description: 'Barangay. Kuwit para sa marami.'
+          example: Poblacion
+          required: false
+          schema:
+            type: string
+            description: 'Barangay. Kuwit para sa marami.'
+            example: Poblacion
+        -
+          in: query
+          name: sort
+          description: 'name, email o created_at. Lagyan ng - para pababa.'
+          example: name
+          required: false
+          schema:
+            type: string
+            description: 'name, email o created_at. Lagyan ng - para pababa.'
+            example: name
+        -
+          in: query
+          name: page
+          description: 'Page number.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'Page number.'
+            example: 1
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Users
+    post:
+      summary: 'Create a user'
+      operationId: createAUser
+      description: 'Kailangan ang users:create.'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Buong pangalan. Must not be greater than 255 characters.'
+                  example: 'Juan Dela Cruz'
+                email:
+                  type: string
+                  description: 'Email (dapat unique). Must be a valid email address.'
+                  example: juan@example.com
+                password:
+                  type: string
+                  description: 'Password, hindi bababa sa 8 character. Iha-hash bago i-save. Must be at least 8 characters.'
+                  example: password123
+                is_manager:
+                  type: boolean
+                  description: 'true kung manager.'
+                  example: false
+                barangay:
+                  type: string
+                  description: 'Barangay ng user. Must not be greater than 255 characters.'
+                  example: Poblacion
+                  nullable: true
+                phone:
+                  type: string
+                  description: 'Numero ng telepono. Must not be greater than 20 characters.'
+                  example: '09171234567'
+                  nullable: true
+              required:
+                - name
+                - email
+                - password
+                - is_manager
+  '/api/v1/users/{user_id}':
+    get:
+      summary: 'Show a user'
+      operationId: showAUser
+      description: 'Isang user. ?include=scans para isama ang mga scan niya (kailangan ang users:read).'
+      parameters:
+        -
+          in: query
+          name: include
+          description: scans.
+          example: scans
+          required: false
+          schema:
+            type: string
+            description: scans.
+            example: scans
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Users
+    put:
+      summary: 'Replace a user'
+      operationId: replaceAUser
+      description: 'PUT: papalitan nang buo ang user, required ang lahat ng field (kailangan ang users:replace).'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Buong pangalan. Must not be greater than 255 characters.'
+                  example: 'Juan Dela Cruz'
+                email:
+                  type: string
+                  description: 'Email (dapat unique). Must be a valid email address.'
+                  example: juan@example.com
+                password:
+                  type: string
+                  description: 'Password, hindi bababa sa 8 character. Iha-hash bago i-save. Must be at least 8 characters.'
+                  example: password123
+                is_manager:
+                  type: boolean
+                  description: 'true kung manager.'
+                  example: false
+                barangay:
+                  type: string
+                  description: 'Barangay ng user. Must not be greater than 255 characters.'
+                  example: Poblacion
+                  nullable: true
+                phone:
+                  type: string
+                  description: 'Numero ng telepono. Must not be greater than 20 characters.'
+                  example: '09171234567'
+                  nullable: true
+              required:
+                - name
+                - email
+                - password
+                - is_manager
+    patch:
+      summary: 'Update a user'
+      operationId: updateAUser
+      description: 'PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang users:update).'
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Users
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Buong pangalan. Must not be greater than 255 characters.'
+                  example: 'Juan Dela Cruz'
+                email:
+                  type: string
+                  description: 'Email (dapat unique). Must be a valid email address.'
+                  example: juan@example.com
+                password:
+                  type: string
+                  description: 'Password, hindi bababa sa 8 character. Iha-hash bago i-save. Must be at least 8 characters.'
+                  example: password123
+                is_manager:
+                  type: boolean
+                  description: 'true kung manager.'
+                  example: false
+                barangay:
+                  type: string
+                  description: 'Barangay ng user. Must not be greater than 255 characters.'
+                  example: Poblacion
+                  nullable: true
+                phone:
+                  type: string
+                  description: 'Numero ng telepono. Must not be greater than 20 characters.'
+                  example: '09171234567'
+                  nullable: true
+    delete:
+      summary: 'Delete a user'
+      operationId: deleteAUser
+      description: "Kasama ang kanyang scans, feedback at mga file (kailangan ang users:delete).\nKusang nabubura ang scans at feedback (cascadeOnDelete), kaya ang mga file lang ang lilinisin dito."
+      parameters: []
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Users
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 1
+        required: true
+        schema:
+          type: integer

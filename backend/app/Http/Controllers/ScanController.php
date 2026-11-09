@@ -15,10 +15,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @group Scans
+ *
+ * Pag-scan ng larawan at ang scan history ng naka-login na user.
+ */
 class ScanController extends Controller
 {
     use ShapesScans;
 
+    /**
+     * Create a scan
+     *
+     * Ina-upload ang larawan at sinusuri ng AI service. Kapag malabo o madilim ang larawan,
+     * 422 na may error source na quality ang sagot (kailangan ang scans:create).
+     */
     public function store(StoreScanRequest $request, ScanAnalyzer $analyzer)
     {
         $this->authorize('create', Scan::class);
@@ -82,6 +93,24 @@ class ScanController extends Controller
         );
     }
 
+    /**
+     * List my scans
+     *
+     * Paginated (20 bawat page) na scan history (kailangan ang scans:read).
+     *
+     * @queryParam filter[severity] string none, low, moderate o high. Example: moderate,high
+     * @queryParam filter[plant_part] string leaf, stem, fruit o whole. Example: leaf
+     * @queryParam filter[variety] string Variety ng halaman. Example: mistisa
+     * @queryParam filter[pest] string Pangalan ng peste. Example: aphids
+     * @queryParam filter[type] string pest, disease, defect o healthy. Example: pest
+     * @queryParam filter[search] string Bahagi ng pangalan ng peste. Example: aphid
+     * @queryParam filter[min_damage] number Minimum na damage percent. Example: 20
+     * @queryParam filter[date_from] string Petsa (Y-m-d). Example: 2026-10-01
+     * @queryParam filter[date_to] string Petsa (Y-m-d). Example: 2026-10-31
+     * @queryParam sort string scanned_at, damage_percent, severity o created_at. Lagyan ng - para pababa. Example: -scanned_at
+     * @queryParam include string detections, recommendations. Example: detections
+     * @queryParam page integer Page number. Example: 1
+     */
     public function index(Request $request, ScanFilter $filters)
     {
         $this->authorize('viewAny', Scan::class);
@@ -93,6 +122,11 @@ class ScanController extends Controller
         return $this->ok($this->scanPage($scans), 'Scan history.');
     }
 
+    /**
+     * Show a scan
+     *
+     * @queryParam include string detections, recommendations (default: pareho). Example: detections
+     */
     public function show(Scan $scan)
     {
         $this->authorize('view', $scan);
@@ -103,6 +137,11 @@ class ScanController extends Controller
         );
     }
 
+    /**
+     * Replace a scan
+     *
+     * PUT: kailangang present ang lahat ng field (kailangan ang scans:update).
+     */
     public function replace(ReplaceScanRequest $request, Scan $scan)
     {
         $this->authorize('replace', $scan);
@@ -115,6 +154,11 @@ class ScanController extends Controller
         );
     }
 
+    /**
+     * Update a scan
+     *
+     * PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang scans:update).
+     */
     public function update(UpdateScanRequest $request, Scan $scan)
     {
         $this->authorize('update', $scan);
@@ -152,6 +196,11 @@ class ScanController extends Controller
         );
     }
 
+    /**
+     * Delete a scan
+     *
+     * Kailangan ang scans:delete.
+     */
     public function destroy(Scan $scan)
     {
         $this->authorize('delete', $scan);
@@ -162,6 +211,11 @@ class ScanController extends Controller
         return $this->ok([], 'Scan deleted.');
     }
 
+    /**
+     * Save recommendations
+     *
+     * Mina-markahan na na-save ang recommendations ng scan.
+     */
     public function saveRecommendations(Scan $scan)
     {
         $this->authorize('update', $scan);

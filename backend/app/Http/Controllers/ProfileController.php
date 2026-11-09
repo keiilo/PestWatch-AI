@@ -5,8 +5,18 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @group Profile
+ *
+ * Pag-update ng sariling profile.
+ */
 class ProfileController extends Controller
 {
+    /**
+     * Update profile
+     *
+     * Puwedeng multipart/form-data para sa avatar (kailangan ang profile:update).
+     */
     public function update(Request $request)
     {
         $user = $request->user();

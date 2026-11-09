@@ -7,8 +7,16 @@ use App\Http\Resources\ScanFeedbackResource;
 use App\Models\Scan;
 use Illuminate\Http\Request;
 
+/**
+ * @group Scan Feedback
+ *
+ * Feedback ng user sa resulta ng AI (sariling scan lang).
+ */
 class ScanFeedbackController extends Controller
 {
+    /**
+     * List feedback of a scan
+     */
     public function index(Request $request, Scan $scan)
     {
         abort_unless($scan->user_id === $request->user()->id, 403);
@@ -24,6 +32,11 @@ class ScanFeedbackController extends Controller
         );
     }
 
+    /**
+     * Send feedback
+     *
+     * Kailangan ang feedback:create.
+     */
     public function store(StoreScanFeedbackRequest $request, Scan $scan)
     {
         $feedback = $scan->feedback()->create([

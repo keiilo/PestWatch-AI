@@ -1,0 +1,213 @@
+name: Pests
+description: |-
+
+  Listahan ng mga peste, sakit at depekto na kayang makita ng AI.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/pests
+    metadata:
+      custom: []
+      groupName: Pests
+      groupDescription: |-
+
+        Listahan ng mga peste, sakit at depekto na kayang makita ng AI.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List pests'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      'filter[type]':
+        custom: []
+        name: 'filter[type]'
+        description: 'Pest, disease, defect o healthy. Kuwit para sa marami.'
+        required: false
+        example: 'pest,disease'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      'filter[name]':
+        custom: []
+        name: 'filter[name]'
+        description: 'Bahagi ng pangalan.'
+        required: false
+        example: aph
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: 'name o type. Lagyan ng - para pababa.'
+        required: false
+        example: name
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      'filter[type]': 'pest,disease'
+      'filter[name]': aph
+      sort: name
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Pest list.","status":200,"data":[{"id":3,"name":"aphids","local_name":"Aphids","type":"pest","description":"Maliliit na insekto na sumisipsip ng katas ng halaman.","symptoms":"Kumpol ng maliliit na insekto, kulot at naninilaw na dahon."},{"id":6,"name":"flea_beetle","local_name":"Flea beetle","type":"pest","description":"Maliliit na salagubang na kumakain ng dahon.","symptoms":"Maliliit na bilog na butas sa dahon."},{"id":2,"name":"fruit_shoot_borer","local_name":"Fruit and shoot borer","type":"pest","description":"Uod na pumapasok sa bunga at dulo ng sanga.","symptoms":"Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga."},{"id":1,"name":"healthy","local_name":"Malusog","type":"healthy","description":"Walang nakitang peste o sakit."},{"id":7,"name":"leaf_spot","local_name":"Batik sa dahon","type":"disease","description":"Sakit sa dahon na dulot ng fungus o bacteria.","symptoms":"Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong."},{"id":5,"name":"leafhopper","local_name":"Leafhopper","type":"pest","description":"Insektong tumatalon na sumisipsip ng katas ng dahon.","symptoms":"Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn)."},{"id":8,"name":"other_defect","local_name":"Ibang depekto","type":"defect","description":"Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.","symptoms":"Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste."},{"id":4,"name":"whiteflies","local_name":"Whiteflies","type":"pest","description":"Maliliit na puting langaw sa ilalim ng dahon.","symptoms":"Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon."}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/pests/{pest_id}'
+    metadata:
+      custom: []
+      groupName: Pests
+      groupDescription: |-
+
+        Listahan ng mga peste, sakit at depekto na kayang makita ng AI.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Show pest'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      pest_id:
+        custom: []
+        name: pest_id
+        description: 'The ID of the pest.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      pest_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Pest details.","status":200,"data":{"id":1,"name":"healthy","local_name":"Malusog","type":"healthy","description":"Walang nakitang peste o sakit."}}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/pests/{pest_id}/recommendations'
+    metadata:
+      custom: []
+      groupName: Pests
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List recommendations of a pest'
+      description: 'IPM recommendations para sa isang peste.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      pest_id:
+        custom: []
+        name: pest_id
+        description: 'The ID of the pest.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      pest_id: 1
+    queryParameters:
+      'filter[severity]':
+        custom: []
+        name: 'filter[severity]'
+        description: 'low, moderate o high.'
+        required: false
+        example: 'moderate,high'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: severity.
+        required: false
+        example: '-severity'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      'filter[severity]': 'moderate,high'
+      sort: '-severity'
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Pest recommendations.","status":200,"data":[]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

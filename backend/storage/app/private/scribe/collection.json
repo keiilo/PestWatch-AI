@@ -1,0 +1,1820 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "http:\/\/localhost:8000"
+        }
+    ],
+    "info": {
+        "name": "PestWatch AI API Documentation",
+        "_postman_id": "42f7904d-9df7-4fc6-88d4-cc401c7ae9ef",
+        "description": "REST API ng PestWatch AI: pag-scan ng peste at sakit ng halaman, IPM recommendations, scan history, at pag-manage ng mga user.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+    },
+    "item": [
+        {
+            "name": "Authentication",
+            "description": "\nRegister, login, refresh ng token at logout. Ang token ay JWT na may abilities.",
+            "item": [
+                {
+                    "name": "Register",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/register",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/register"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"email\":\"zbailey@example.net\",\"password\":\"-0pBNvYgxw\",\"barangay\":\"a\",\"phone\":\"ykcmyuwpwlvqwrsi\"}"
+                        },
+                        "description": "Gumagawa ng farmer account at agad na naglo-login.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 422,
+                            "body": "{\"message\":\"The password field confirmation does not match.\",\"status\":422,\"errors\":[{\"status\":422,\"message\":\"The password field confirmation does not match.\",\"source\":\"password\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/login",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/login"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"gbailey@example.net\",\"password\":\"|]|{+-\",\"read_only\":true}"
+                        },
+                        "description": "Nagbabalik ng JWT. Ipadala ito bilang Bearer token sa ibang request.\nAng managers ay may dagdag na users:* abilities. Ang read_only=true ay pagbasa lang.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Mali ang email o password.\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Mali ang email o password.\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Refresh token",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/refresh",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/refresh"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Bina-blacklist ang kasalukuyang token at nagbibigay ng bago."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Log out",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/logout",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/logout"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Bina-blacklist ang kasalukuyang token."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Current user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/me",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/me"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Ang user na may-ari ng token (kailangan ang profile:read)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Pests",
+            "description": "\nListahan ng mga peste, sakit at depekto na kayang makita ng AI.",
+            "item": [
+                {
+                    "name": "List pests",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/pests",
+                            "query": [
+                                {
+                                    "key": "filter[type]",
+                                    "value": "pest,disease",
+                                    "description": "Pest, disease, defect o healthy. Kuwit para sa marami.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[name]",
+                                    "value": "aph",
+                                    "description": "Bahagi ng pangalan.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "name",
+                                    "description": "name o type. Lagyan ng - para pababa.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/pests?filter%5Btype%5D=pest%2Cdisease&filter%5Bname%5D=aph&sort=name"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 200,
+                            "body": "{\"message\":\"Pest list.\",\"status\":200,\"data\":[{\"id\":3,\"name\":\"aphids\",\"local_name\":\"Aphids\",\"type\":\"pest\",\"description\":\"Maliliit na insekto na sumisipsip ng katas ng halaman.\",\"symptoms\":\"Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.\"},{\"id\":6,\"name\":\"flea_beetle\",\"local_name\":\"Flea beetle\",\"type\":\"pest\",\"description\":\"Maliliit na salagubang na kumakain ng dahon.\",\"symptoms\":\"Maliliit na bilog na butas sa dahon.\"},{\"id\":2,\"name\":\"fruit_shoot_borer\",\"local_name\":\"Fruit and shoot borer\",\"type\":\"pest\",\"description\":\"Uod na pumapasok sa bunga at dulo ng sanga.\",\"symptoms\":\"Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga.\"},{\"id\":1,\"name\":\"healthy\",\"local_name\":\"Malusog\",\"type\":\"healthy\",\"description\":\"Walang nakitang peste o sakit.\"},{\"id\":7,\"name\":\"leaf_spot\",\"local_name\":\"Batik sa dahon\",\"type\":\"disease\",\"description\":\"Sakit sa dahon na dulot ng fungus o bacteria.\",\"symptoms\":\"Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong.\"},{\"id\":5,\"name\":\"leafhopper\",\"local_name\":\"Leafhopper\",\"type\":\"pest\",\"description\":\"Insektong tumatalon na sumisipsip ng katas ng dahon.\",\"symptoms\":\"Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn).\"},{\"id\":8,\"name\":\"other_defect\",\"local_name\":\"Ibang depekto\",\"type\":\"defect\",\"description\":\"Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.\",\"symptoms\":\"Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste.\"},{\"id\":4,\"name\":\"whiteflies\",\"local_name\":\"Whiteflies\",\"type\":\"pest\",\"description\":\"Maliliit na puting langaw sa ilalim ng dahon.\",\"symptoms\":\"Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon.\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Show pest",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/pests\/:pest_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/pests\/:pest_id",
+                            "variable": [
+                                {
+                                    "id": "pest_id",
+                                    "key": "pest_id",
+                                    "value": 1,
+                                    "description": "The ID of the pest."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 200,
+                            "body": "{\"message\":\"Pest details.\",\"status\":200,\"data\":{\"id\":1,\"name\":\"healthy\",\"local_name\":\"Malusog\",\"type\":\"healthy\",\"description\":\"Walang nakitang peste o sakit.\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List recommendations of a pest",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/pests\/:pest_id\/recommendations",
+                            "query": [
+                                {
+                                    "key": "filter[severity]",
+                                    "value": "moderate,high",
+                                    "description": "low, moderate o high.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "-severity",
+                                    "description": "severity.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/pests\/:pest_id\/recommendations?filter%5Bseverity%5D=moderate%2Chigh&sort=-severity",
+                            "variable": [
+                                {
+                                    "id": "pest_id",
+                                    "key": "pest_id",
+                                    "value": 1,
+                                    "description": "The ID of the pest."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "IPM recommendations para sa isang peste.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 200,
+                            "body": "{\"message\":\"Pest recommendations.\",\"status\":200,\"data\":[]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Profile",
+            "description": "\nPag-update ng sariling profile.",
+            "item": [
+                {
+                    "name": "Update profile",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/me",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/me"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "name",
+                                    "value": "b",
+                                    "type": "text",
+                                    "description": "Must not be greater than 255 characters."
+                                },
+                                {
+                                    "key": "barangay",
+                                    "value": "n",
+                                    "type": "text",
+                                    "description": "Must not be greater than 255 characters."
+                                },
+                                {
+                                    "key": "phone",
+                                    "value": "gzmiyvdljnikhway",
+                                    "type": "text",
+                                    "description": "Must not be greater than 20 characters."
+                                },
+                                {
+                                    "key": "avatar",
+                                    "src": [],
+                                    "type": "file"
+                                },
+                                {
+                                    "key": "_method",
+                                    "value": "POST",
+                                    "type": "text"
+                                }
+                            ]
+                        },
+                        "description": "Puwedeng multipart\/form-data para sa avatar (kailangan ang profile:update)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Scan Feedback",
+            "description": "\nFeedback ng user sa resulta ng AI (sariling scan lang).",
+            "item": [
+                {
+                    "name": "List feedback of a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id\/feedback",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id\/feedback",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Send feedback",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id\/feedback",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id\/feedback",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"type\":\"wrong_pest\",\"suggested_pest_id\":2,\"comment\":\"Mukhang leaf spot ito, hindi aphids.\"}"
+                        },
+                        "description": "Kailangan ang feedback:create."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Scans",
+            "description": "\nPag-scan ng larawan at ang scan history ng naka-login na user.",
+            "item": [
+                {
+                    "name": "List my scans",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans",
+                            "query": [
+                                {
+                                    "key": "filter[severity]",
+                                    "value": "moderate,high",
+                                    "description": "none, low, moderate o high.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[plant_part]",
+                                    "value": "leaf",
+                                    "description": "leaf, stem, fruit o whole.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[variety]",
+                                    "value": "mistisa",
+                                    "description": "Variety ng halaman.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[pest]",
+                                    "value": "aphids",
+                                    "description": "Pangalan ng peste.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[type]",
+                                    "value": "pest",
+                                    "description": "pest, disease, defect o healthy.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[search]",
+                                    "value": "aphid",
+                                    "description": "Bahagi ng pangalan ng peste.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[min_damage]",
+                                    "value": "20",
+                                    "description": "Minimum na damage percent.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[date_from]",
+                                    "value": "2026-10-01",
+                                    "description": "Petsa (Y-m-d).",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[date_to]",
+                                    "value": "2026-10-31",
+                                    "description": "Petsa (Y-m-d).",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "-scanned_at",
+                                    "description": "scanned_at, damage_percent, severity o created_at. Lagyan ng - para pababa.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "include",
+                                    "value": "detections",
+                                    "description": "detections, recommendations.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Page number.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans?filter%5Bseverity%5D=moderate%2Chigh&filter%5Bplant_part%5D=leaf&filter%5Bvariety%5D=mistisa&filter%5Bpest%5D=aphids&filter%5Btype%5D=pest&filter%5Bsearch%5D=aphid&filter%5Bmin_damage%5D=20&filter%5Bdate_from%5D=2026-10-01&filter%5Bdate_to%5D=2026-10-31&sort=-scanned_at&include=detections&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Paginated (20 bawat page) na scan history (kailangan ang scans:read)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Show a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id",
+                            "query": [
+                                {
+                                    "key": "include",
+                                    "value": "detections",
+                                    "description": "detections, recommendations (default: pareho).",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id?include=detections",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List detections of a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id\/detections",
+                            "query": [
+                                {
+                                    "key": "filter[pest]",
+                                    "value": "aphids",
+                                    "description": "Pangalan ng peste.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[type]",
+                                    "value": "pest",
+                                    "description": "pest, disease, defect o healthy.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[min_confidence]",
+                                    "value": "0.6",
+                                    "description": "0.6 o 60.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "-confidence",
+                                    "description": "confidence.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id\/detections?filter%5Bpest%5D=aphids&filter%5Btype%5D=pest&filter%5Bmin_confidence%5D=0.6&sort=-confidence",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Create a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "plant_part",
+                                    "value": "leaf",
+                                    "type": "text",
+                                    "description": "Bahagi ng halaman: leaf, stem, fruit o whole."
+                                },
+                                {
+                                    "key": "variety",
+                                    "value": "mistisa",
+                                    "type": "text",
+                                    "description": "Variety ng halaman. Must not be greater than 100 characters."
+                                },
+                                {
+                                    "key": "location",
+                                    "value": "Poblacion, Naujan",
+                                    "type": "text",
+                                    "description": "Lugar kung saan kinuha ang larawan. Must not be greater than 255 characters."
+                                },
+                                {
+                                    "key": "image",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": "Ina-upload ang larawan at sinusuri ng AI service. Kapag malabo o madilim ang larawan,\n422 na may error source na quality ang sagot (kailangan ang scans:create)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Replace a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"plant_part\":\"leaf\",\"variety\":\"mistisa\",\"location\":\"Poblacion, Naujan\"}"
+                        },
+                        "description": "PUT: kailangang present ang lahat ng field (kailangan ang scans:update)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Update a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"plant_part\":\"leaf\",\"variety\":\"mistisa\",\"location\":\"Poblacion, Naujan\"}"
+                        },
+                        "description": "PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang scans:update)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Manual na pagtatakda ng severity mula sa damage screen ng mobile app.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id\/severity",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id\/severity",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"severity\":\"low\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Save recommendations",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id\/save-recommendations",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id\/save-recommendations",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Mina-markahan na na-save ang recommendations ng scan."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Kailangan ang scans:delete."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "User Scans",
+            "description": "\nMga scan ng isang user (nested resource). Sariling scans lang.",
+            "item": [
+                {
+                    "name": "List scans of a user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users\/:user_id\/scans",
+                            "query": [
+                                {
+                                    "key": "sort",
+                                    "value": "-scanned_at",
+                                    "description": "scanned_at, damage_percent, severity o created_at.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Page number.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/users\/:user_id\/scans?sort=-scanned_at&page=1",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": 1,
+                                    "description": "The ID of the user."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Show a scan of a user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users\/:user_id\/scans\/:scan_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/users\/:user_id\/scans\/:scan_id",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": 1,
+                                    "description": "The ID of the user."
+                                },
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete a scan of a user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users\/:user_id\/scans\/:scan_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/users\/:user_id\/scans\/:scan_id",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": 1,
+                                    "description": "The ID of the user."
+                                },
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Kailangan ang scans:delete."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Users",
+            "description": "\nPag-manage ng mga user. Para lang sa managers (users:* abilities).",
+            "item": [
+                {
+                    "name": "List users",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users",
+                            "query": [
+                                {
+                                    "key": "filter[search]",
+                                    "value": "juan",
+                                    "description": "Bahagi ng pangalan o email.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[is_manager]",
+                                    "value": "",
+                                    "description": "true o false.",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "filter[barangay]",
+                                    "value": "Poblacion",
+                                    "description": "Barangay. Kuwit para sa marami.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "name",
+                                    "description": "name, email o created_at. Lagyan ng - para pababa.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Page number.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/users?filter%5Bsearch%5D=juan&filter%5Bis_manager%5D=&filter%5Bbarangay%5D=Poblacion&sort=name&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Lahat ng user, kasama ang filters at sort mula sa URL (kailangan ang users:read)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Show a user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users\/:user_id",
+                            "query": [
+                                {
+                                    "key": "include",
+                                    "value": "scans",
+                                    "description": "scans.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/users\/:user_id?include=scans",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": 1,
+                                    "description": "The ID of the user."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Isang user. ?include=scans para isama ang mga scan niya (kailangan ang users:read)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Create a user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/users"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Juan Dela Cruz\",\"email\":\"juan@example.com\",\"password\":\"password123\",\"is_manager\":false,\"barangay\":\"Poblacion\",\"phone\":\"09171234567\"}"
+                        },
+                        "description": "Kailangan ang users:create."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Replace a user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users\/:user_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/users\/:user_id",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": 1,
+                                    "description": "The ID of the user."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Juan Dela Cruz\",\"email\":\"juan@example.com\",\"password\":\"password123\",\"is_manager\":false,\"barangay\":\"Poblacion\",\"phone\":\"09171234567\"}"
+                        },
+                        "description": "PUT: papalitan nang buo ang user, required ang lahat ng field (kailangan ang users:replace)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Update a user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users\/:user_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/users\/:user_id",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": 1,
+                                    "description": "The ID of the user."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Juan Dela Cruz\",\"email\":\"juan@example.com\",\"password\":\"password123\",\"is_manager\":false,\"barangay\":\"Poblacion\",\"phone\":\"09171234567\"}"
+                        },
+                        "description": "PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang users:update)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete a user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/users\/:user_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/users\/:user_id",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": 1,
+                                    "description": "The ID of the user."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Kasama ang kanyang scans, feedback at mga file (kailangan ang users:delete).\nKusang nabubura ang scans at feedback (cascadeOnDelete), kaya ang mga file lang ang lilinisin dito."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "Authorization",
+                "type": "string"
+            }
+        ]
+    }
+}

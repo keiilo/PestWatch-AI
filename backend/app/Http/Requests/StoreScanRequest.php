@@ -20,4 +20,17 @@ class StoreScanRequest extends FormRequest
             'location'   => 'nullable|string|max:255',
         ];
     }
+
+    /**
+     * Mga description at example na ipinapakita ng Scribe sa docs.
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'image'      => ['description' => 'Larawan ng halaman (jpg o png, hanggang 5 MB).'],
+            'plant_part' => ['description' => 'Bahagi ng halaman: leaf, stem, fruit o whole.', 'example' => 'leaf'],
+            'variety'    => ['description' => 'Variety ng halaman.', 'example' => 'mistisa'],
+            'location'   => ['description' => 'Lugar kung saan kinuha ang larawan.', 'example' => 'Poblacion, Naujan'],
+        ];
+    }
 }

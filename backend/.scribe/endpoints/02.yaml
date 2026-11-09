@@ -1,0 +1,100 @@
+name: Profile
+description: |-
+
+  Pag-update ng sariling profile.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+      - PATCH
+    uri: api/v1/me
+    metadata:
+      custom: []
+      groupName: Profile
+      groupDescription: |-
+
+        Pag-update ng sariling profile.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Update profile'
+      description: 'Puwedeng multipart/form-data para sa avatar (kailangan ang profile:update).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Must not be greater than 255 characters.'
+        required: false
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      barangay:
+        custom: []
+        name: barangay
+        description: 'Must not be greater than 255 characters.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      phone:
+        custom: []
+        name: phone
+        description: 'Must not be greater than 20 characters.'
+        required: false
+        example: gzmiyvdljnikhway
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      avatar:
+        custom: []
+        name: avatar
+        description: 'Must be an image. Must not be greater than 5120 kilobytes.'
+        required: false
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      name: b
+      barangay: 'n'
+      phone: gzmiyvdljnikhway
+    fileParameters:
+      avatar: null
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

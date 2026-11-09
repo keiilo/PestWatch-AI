@@ -8,8 +8,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
+/**
+ * @group Authentication
+ *
+ * Register, login, refresh ng token at logout. Ang token ay JWT na may abilities.
+ */
 class AuthController extends Controller
 {
+    /**
+     * Register
+     *
+     * Gumagawa ng farmer account at agad na naglo-login.
+     *
+     * @unauthenticated
+     */
     public function register(Request $request)
     {
         $data = $request->validate([
@@ -31,6 +43,14 @@ class AuthController extends Controller
         return $this->ok($this->tokenPayload($user, Abilities::forUser($user)), 'Registered successfully.', 201);
     }
 
+    /**
+     * Log in
+     *
+     * Nagbabalik ng JWT. Ipadala ito bilang Bearer token sa ibang request.
+     * Ang managers ay may dagdag na users:* abilities. Ang read_only=true ay pagbasa lang.
+     *
+     * @unauthenticated
+     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -50,11 +70,21 @@ class AuthController extends Controller
         return $this->ok($this->tokenPayload($user, $abilities), 'Login successful.');
     }
 
+    /**
+     * Current user
+     *
+     * Ang user na may-ari ng token (kailangan ang profile:read).
+     */
     public function me()
     {
         return $this->ok(auth('api')->user(), 'Current user.');
     }
 
+    /**
+     * Refresh token
+     *
+     * Bina-blacklist ang kasalukuyang token at nagbibigay ng bago.
+     */
     public function refresh()
     {
         $token = auth('api')->refresh();
@@ -67,6 +97,11 @@ class AuthController extends Controller
         ], 'Token refreshed.');
     }
 
+    /**
+     * Log out
+     *
+     * Bina-blacklist ang kasalukuyang token.
+     */
     public function logout()
     {
         auth('api')->logout();
