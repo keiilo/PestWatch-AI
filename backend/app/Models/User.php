@@ -14,7 +14,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
-#[Fillable(['name', 'email', 'password', 'barangay', 'phone', 'avatar_path', 'is_manager'])]
+// Hindi kasama ang is_manager: hindi ito mababago ng mass assignment (deny by default).
+// Sa UserController at ManagerSeeder lang ito tahasang sine-set.
+#[Fillable(['name', 'email', 'password', 'barangay', 'phone', 'avatar_path'])]
 #[Hidden(['password', 'remember_token', 'avatar_path'])]
 class User extends Authenticatable implements JWTSubject
 {

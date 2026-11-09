@@ -12,13 +12,13 @@ class ManagerSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'manager@manager.com'],
-            [
-                'name'       => 'Manager',
-                'password'   => 'password',
-                'is_manager' => true,
-            ]
-        );
+        $manager = User::firstOrNew(['email' => 'manager@manager.com']);
+
+        // Hindi fillable ang is_manager, kaya forceFill ang gamit.
+        $manager->forceFill([
+            'name'       => 'Manager',
+            'password'   => 'password',
+            'is_manager' => true,
+        ])->save();
     }
 }

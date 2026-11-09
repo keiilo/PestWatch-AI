@@ -28,7 +28,7 @@ class AuthController extends Controller
             'phone'    => $data['phone'] ?? null,
         ]);
 
-        return $this->ok($this->tokenPayload($user, Abilities::full()), 'Registered successfully.', 201);
+        return $this->ok($this->tokenPayload($user, Abilities::forUser($user)), 'Registered successfully.', 201);
     }
 
     public function login(Request $request)
@@ -45,11 +45,7 @@ class AuthController extends Controller
             return $this->error('Mali ang email o password.', 401);
         }
 
-        $abilities = match (true) {
-            (bool) ($credentials['read_only'] ?? false) => Abilities::readOnly(),
-            $user->is_manager => Abilities::manager(),
-            default => Abilities::full(),
-        };
+        $abilities = Abilities::forUser($user, (bool) ($credentials['read_only'] ?? false));
 
         return $this->ok($this->tokenPayload($user, $abilities), 'Login successful.');
     }

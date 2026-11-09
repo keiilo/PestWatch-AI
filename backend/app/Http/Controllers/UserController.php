@@ -47,7 +47,9 @@ class UserController extends Controller
     {
         $this->authorize('store', User::class);
 
-        $user = User::create($request->mappedAttributes());
+        // forceFill: tahasang listahan lang ng BaseUserRequest ang isine-save (kasama ang is_manager)
+        $user = new User();
+        $user->forceFill($request->mappedAttributes())->save();
 
         return $this->ok((new UserResource($user))->resolve(), 'User created.', 201);
     }
@@ -74,7 +76,7 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $user->update($request->mappedAttributes());
+        $user->forceFill($request->mappedAttributes())->save();
 
         return $this->ok((new UserResource($user))->resolve(), 'User updated.');
     }
@@ -87,7 +89,7 @@ class UserController extends Controller
     {
         $this->authorize('replace', $user);
 
-        $user->update($request->mappedAttributes());
+        $user->forceFill($request->mappedAttributes())->save();
 
         return $this->ok((new UserResource($user))->resolve(), 'User replaced.');
     }
