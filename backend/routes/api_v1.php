@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScanDetectionController;
 use App\Http\Controllers\ScanFeedbackController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserScanController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +60,20 @@ Route::middleware('auth:api')->group(function () {
         Route::delete('/users/{user}/scans/{scan}', [UserScanController::class, 'destroy'])
             ->scopeBindings();
     });
+
+    // Pag-manage ng mga user (managers lang)
+    Route::get('/users', [UserController::class, 'index'])
+        ->middleware('ability:users:read');
+    Route::get('/users/{user}', [UserController::class, 'show'])
+        ->middleware('ability:users:read');
+    Route::post('/users', [UserController::class, 'store'])
+        ->middleware('ability:users:create');
+    Route::put('/users/{user}', [UserController::class, 'replace'])
+        ->middleware('ability:users:replace');
+    Route::patch('/users/{user}', [UserController::class, 'update'])
+        ->middleware('ability:users:update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])
+        ->middleware('ability:users:delete');
 
     // Feedback (sariling scan lang)
     Route::post('/scans/{scan}/feedback', [ScanFeedbackController::class, 'store'])

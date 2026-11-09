@@ -13,6 +13,13 @@ final class Abilities
     public const PROFILE_UPDATE = 'profile:update';
     public const ACCOUNT_DELETE = 'account:delete';
 
+    // Pag-manage ng mga user (managers lang)
+    public const USERS_READ = 'users:read';
+    public const USERS_CREATE = 'users:create';
+    public const USERS_UPDATE = 'users:update';
+    public const USERS_REPLACE = 'users:replace';
+    public const USERS_DELETE = 'users:delete';
+
     /** @return list<string> */
     public static function all(): array
     {
@@ -32,6 +39,18 @@ final class Abilities
     public static function full(): array
     {
         return self::all();
+    }
+
+    /** Lahat ng abilities ng farmer, dagdag ang pag-manage ng mga user. */
+    public static function manager(): array
+    {
+        return array_merge(self::all(), [
+            self::USERS_READ,
+            self::USERS_CREATE,
+            self::USERS_UPDATE,
+            self::USERS_REPLACE,
+            self::USERS_DELETE,
+        ]);
     }
 
     /** Pagbasa lang: walang pagbabago sa kahit ano. */

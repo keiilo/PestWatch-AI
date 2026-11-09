@@ -45,9 +45,11 @@ class AuthController extends Controller
             return $this->error('Mali ang email o password.', 401);
         }
 
-        $abilities = ($credentials['read_only'] ?? false)
-            ? Abilities::readOnly()
-            : Abilities::full();
+        $abilities = match (true) {
+            (bool) ($credentials['read_only'] ?? false) => Abilities::readOnly(),
+            $user->is_manager => Abilities::manager(),
+            default => Abilities::full(),
+        };
 
         return $this->ok($this->tokenPayload($user, $abilities), 'Login successful.');
     }
