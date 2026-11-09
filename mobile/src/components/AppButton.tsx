@@ -9,7 +9,8 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Props = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'outline';
+  // danger: pulang outline para sa mga aksyong may epekto (hal. Log out)
+  variant?: 'primary' | 'outline' | 'danger';
   loading?: boolean;
   disabled?: boolean;
   icon?: IconName;
@@ -29,7 +30,8 @@ export function AppButton({
 }: Props) {
   const isPrimary = variant === 'primary';
   const inactive = disabled || loading;
-  const fg = isPrimary ? colors.white : colors.accent;
+  const isDanger = variant === 'danger';
+  const fg = isPrimary ? colors.white : isDanger ? colors.dangerText : colors.accent;
 
   return (
     <Pressable
@@ -42,6 +44,7 @@ export function AppButton({
       style={({ pressed }) => [
         styles.base,
         isPrimary ? styles.primary : styles.outline,
+        isDanger && styles.danger,
         pressed && styles.pressed,
         inactive && styles.disabled,
         style,
@@ -71,6 +74,7 @@ const styles = StyleSheet.create({
   },
   primary: { backgroundColor: colors.primary },
   outline: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  danger: { borderColor: colors.dangerText },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.5 },
   text: { fontSize: 16, fontWeight: '600' },

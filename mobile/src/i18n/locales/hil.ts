@@ -160,6 +160,7 @@ export const hil: Dict = {
   'result.tryClearerBody': 'Gamita ang maayo nga suga. Itudlo sing malapit sa naapektuhan nga bunga, dahon, ukon sanga sang talong.',
   'result.retake': 'Magkuha Liwat',
   'result.askOffice': 'Pamangkuta ang Municipal Agriculture Office',
+  'result.requestTech': 'Magpangayo sang Bulig sa Technician',
   'result.noResult': 'Wala sang resulta nga ipakita.',
 
   'damage.severity': 'Kabug-aton',

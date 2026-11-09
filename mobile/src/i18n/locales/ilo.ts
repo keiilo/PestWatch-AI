@@ -160,6 +160,7 @@ export const ilo: Dict = {
   'result.tryClearerBody': 'Agusar iti nasayaat a silaw. Iturong a nasinged iti naapektaran a bunga, bulong wenno saringit ti tarong.',
   'result.retake': 'Mangala Manen',
   'result.askOffice': 'Agsaludsod iti Municipal Agriculture Office',
+  'result.requestTech': 'Dumawat iti Tulong ti Technician',
   'result.noResult': 'Awan ti resulta a maipakita.',
 
   'damage.severity': 'Kadagsen',

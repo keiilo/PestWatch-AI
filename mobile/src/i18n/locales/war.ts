@@ -160,6 +160,7 @@ export const war: Dict = {
   'result.tryClearerBody': 'Gamita an maupay nga sanag. Itutok hin hirani ha naapektuhan nga bunga, dahon, o sanga han talong.',
   'result.retake': 'Kumuha Utro',
   'result.askOffice': 'Pakianha an Municipal Agriculture Office',
+  'result.requestTech': 'Pangayo hin Bulig ha Technician',
   'result.noResult': 'Waray resulta nga ipapakita.',
 
   'damage.severity': 'Kabug-aton',

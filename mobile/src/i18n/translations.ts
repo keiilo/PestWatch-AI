@@ -184,6 +184,7 @@ const en: Dict = {
   'result.tryClearerBody': 'Use good light. Focus closely on the affected eggplant fruit, leaf, or shoot.',
   'result.retake': 'Retake Photo',
   'result.askOffice': 'Ask the Municipal Agriculture Office',
+  'result.requestTech': 'Request Technician Assistance',
   'result.noResult': 'No result to show.',
 
   'damage.severity': 'Severity',
@@ -445,6 +446,7 @@ const fil: Dict = {
   'result.tryClearerBody': 'Gumamit ng magandang ilaw. Itutok nang malapit sa apektadong bunga, dahon, o sanga.',
   'result.retake': 'Kumuha ulit',
   'result.askOffice': 'Magtanong sa Municipal Agriculture Office',
+  'result.requestTech': 'Humingi ng Tulong sa Technician',
   'result.noResult': 'Walang resultang maipapakita.',
 
   'damage.severity': 'Antas',
@@ -706,6 +708,7 @@ const ceb: Dict = {
   'result.tryClearerBody': 'Gamita ang maayong suga. Ipunting duol sa apektadong bunga, dahon, o sanga.',
   'result.retake': 'Pagkuha pag-usab',
   'result.askOffice': 'Pangutana sa Municipal Agriculture Office',
+  'result.requestTech': 'Pangayo og Tabang sa Technician',
   'result.noResult': 'Walay resulta nga ipakita.',
 
   'damage.severity': 'Antas',

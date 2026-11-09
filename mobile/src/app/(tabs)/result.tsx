@@ -1,4 +1,4 @@
-
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
@@ -23,7 +23,7 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { partLabel, pestLabel } from '@/labels';
 import { centered } from '@/layout';
-import { colors, radius } from '@/theme';
+import { card, colors, radius, screenPadding, text, TOUCH_TARGET } from '@/theme';
 import { Scan } from '@/types';
 
 export default function ResultScreen() {
@@ -75,7 +75,10 @@ export default function ResultScreen() {
   }, [scan]);
 
   function goBack() {
-    if (router.canGoBack()) {
+    // Galing mismo sa pag-scan (may aiPrediction param): balik sa Scan screen, ayon sa design.
+    if (aiPrediction !== undefined) {
+      router.replace('/scan');
+    } else if (router.canGoBack()) {
       router.back();
     } else {
       router.replace('/');
@@ -171,7 +174,7 @@ export default function ResultScreen() {
 
     return (
       <View style={styles.assessCard}>
-        <Text style={styles.assessTitle}>
+        <Text style={styles.assessTitle} accessibilityRole="header">
           {t('result.assessTitle')}
         </Text>
 
@@ -231,11 +234,10 @@ export default function ResultScreen() {
           <PhotoCard
             uri={currentScan.image_url}
             label={part}
-            height={220}
           />
 
           <View style={styles.healthyCard}>
-            <Text style={styles.healthyTitle}>
+            <Text style={styles.healthyTitle} accessibilityRole="header">
               Healthy Eggplant
             </Text>
 
@@ -279,15 +281,15 @@ export default function ResultScreen() {
           <PhotoCard
             uri={currentScan.image_url}
             label={part}
-            height={220}
           />
 
           <View style={styles.unknown}>
             <Text style={styles.unknownBadge}>
               {aiAvailable
-                ? `${Math.round(aiPct)}% confidence · Below ${Math.round(
-                    CONFIDENCE_THRESHOLD * 100
-                  )}%`
+                ? t('result.unknownBadge', {
+                    pct: Math.round(aiPct),
+                    min: Math.round(CONFIDENCE_THRESHOLD * 100),
+                  })
                 : top
                   ? t('result.unknownBadge', {
                       pct,
@@ -298,7 +300,7 @@ export default function ResultScreen() {
                   : t('result.noPestFound')}
             </Text>
 
-            <Text style={styles.unknownTitle}>
+            <Text style={styles.unknownTitle} accessibilityRole="header">
               {t('result.unknownTitle')}
             </Text>
 
@@ -320,7 +322,7 @@ export default function ResultScreen() {
           />
 
           <AppButton
-            title={t('result.askOffice')}
+            title={t('result.requestTech')}
             variant="outline"
             onPress={askOffice}
           />
@@ -349,20 +351,18 @@ export default function ResultScreen() {
         <PhotoCard
           uri={currentScan.image_url}
           label={part}
-          height={220}
         />
 
-        <Text style={styles.pestName}>
-          {isOtherDefect
-            ? 'Other Defect'
-            : pestLabel(pest?.name)}
+        <Text style={styles.pestName} accessibilityRole="header">
+          {pestLabel(isOtherDefect ? 'other_defect' : pest?.name)}
         </Text>
 
         <View style={styles.confPill}>
+          <Ionicons name="checkmark-circle" size={14} color={colors.successText} />
           <Text style={styles.confText}>
-            {aiAvailable
-              ? `AI Confidence: ${aiPct.toFixed(2)}%`
-              : t('result.confidence', { pct })}
+            {t('result.confidence', {
+              pct: aiAvailable ? Math.round(aiPct) : pct,
+            })}
           </Text>
         </View>
 
@@ -385,7 +385,7 @@ export default function ResultScreen() {
           <Callout
             tone="warning"
             icon="information-circle-outline"
-            title="Other Defect"
+            title={pestLabel('other_defect')}
             text="The AI identified a possible abnormality outside the recognized pest classes. Confirm the result with an agriculture specialist."
           />
         ) : null}
@@ -395,6 +395,8 @@ export default function ResultScreen() {
         <Pressable
           onPress={notCorrect}
           style={styles.linkWrap}
+          accessibilityRole="button"
+          accessibilityLabel={t('result.notCorrect')}
         >
           <Text style={styles.link}>
             {t('result.notCorrect')}
@@ -410,125 +412,40 @@ export default function ResultScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
+  safe: { flex: 1, backgroundColor: colors.background },
+  pad: { padding: 20, gap: 14 },
+  container: screenPadding,
+  loader: { marginTop: 40 },
 
-  pad: {
-    padding: 20,
-    gap: 14,
-  },
-
-  container: {
-    padding: 20,
-    paddingBottom: 40,
-    gap: 12,
-  },
-
-  loader: {
-    marginTop: 40,
-  },
-
-  pestName: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.text,
-    marginTop: 4,
-  },
-
+  // Pangalan ng peste: iisang heading style sa buong scan flow
+  pestName: { ...text.heading, marginTop: 4 },
   confPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     alignSelf: 'flex-start',
     backgroundColor: colors.successBg,
-    borderRadius: radius.sm,
+    borderRadius: radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
+  confText: { fontSize: 12, fontWeight: '600', color: colors.successText },
+  body: text.body,
+  bold: { fontWeight: '700' },
 
-  confText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.successText,
-  },
+  // Damage Assessment card: iisang card style
+  assessCard: { ...card, width: '100%' },
+  assessTitle: text.section,
+  assessSubtitle: text.caption,
 
-  body: {
-    fontSize: 14,
-    color: colors.text,
-    lineHeight: 21,
-  },
+  // Status cards (may kulay dahil status ang ipinapakita): pareho ang hugis ng card
+  healthyCard: { ...card, backgroundColor: colors.successBg, borderColor: colors.successBg, width: '100%' },
+  healthyTitle: { ...text.heading, color: colors.successText },
+  unknown: { ...card, backgroundColor: colors.accentTint, borderColor: colors.accentTint, width: '100%' },
+  unknownBadge: { fontSize: 12, fontWeight: '600', color: colors.accent },
+  unknownTitle: text.heading,
 
-  bold: {
-    fontWeight: '700',
-  },
-
-  assessCard: {
-    backgroundColor: colors.primaryTint,
-    borderRadius: radius.lg,
-    padding: 16,
-    gap: 10,
-    width: '100%',
-  },
-
-  assessTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.text,
-  },
-
-  assessSubtitle: {
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-
-  healthyCard: {
-    backgroundColor: colors.successBg,
-    borderRadius: radius.lg,
-    padding: 16,
-    gap: 8,
-    width: '100%',
-  },
-
-  healthyTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.successText,
-  },
-
-  linkWrap: {
-    alignSelf: 'center',
-    paddingVertical: 6,
-  },
-
-  link: {
-    color: colors.accent,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-
-  disclaimer: {
-    fontSize: 12,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-
-  unknown: {
-    backgroundColor: colors.accentTint,
-    borderRadius: radius.lg,
-    padding: 16,
-    gap: 6,
-    width: '100%',
-  },
-
-  unknownBadge: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.accent,
-  },
-
-  unknownTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.text,
-  },
-
+  linkWrap: { alignSelf: 'center', minHeight: TOUCH_TARGET, justifyContent: 'center', paddingHorizontal: 12 },
+  link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  disclaimer: { ...text.caption, textAlign: 'center' },
 });

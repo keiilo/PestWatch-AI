@@ -15,7 +15,7 @@ import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
 import { centered } from '@/layout';
-import { colors, radius } from '@/theme';
+import { card, colors, radius, TOUCH_TARGET } from '@/theme';
 
 export default function ProfileScreen() {
   const { user, updateUser, logout } = useAuth();
@@ -81,6 +81,14 @@ export default function ProfileScreen() {
     }
   }
 
+  // Magtanong muna bago mag-logout, para hindi ito mapindot nang hindi sinasadya.
+  function confirmLogout() {
+    Alert.alert(t('profile.logout'), undefined, [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('profile.logout'), style: 'destructive', onPress: logout },
+    ]);
+  }
+
   function changePhoto() {
     Alert.alert(t('profile.photoTitle'), t('profile.photoChoose'), [
       { text: t('profile.take'), onPress: takePhoto },
@@ -127,20 +135,27 @@ export default function ProfileScreen() {
       <ScreenHeader title={t('profile.title')} onBack={goBack} help={t('help.profile')} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[styles.container, centered]} keyboardShouldPersistTaps="handled">
-          <Pressable style={styles.avatarWrap} onPress={changePhoto} accessibilityLabel={t('profile.change')}>
+          <Pressable
+            style={styles.avatarWrap}
+            onPress={changePhoto}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('profile.photoTitle')}. ${t('profile.change')}`}
+          >
             <Avatar uri={photoUri ?? user?.avatar_url} name={name} size={96} />
             <View style={styles.camera}>
               <Ionicons name="camera" size={16} color={colors.white} />
             </View>
           </Pressable>
-          <Text
-            style={styles.changeText}
+          {/* 44px na tap area para sa "Change photo" */}
+          <Pressable
+            style={styles.changeButton}
             onPress={changePhoto}
             accessibilityRole="button"
             accessibilityLabel={t('profile.change')}
+            hitSlop={4}
           >
-            {t('profile.change')}
-          </Text>
+            <Text style={styles.changeText}>{t('profile.change')}</Text>
+          </Pressable>
 
           <TextField
             label={t('field.fullName')}
@@ -151,9 +166,16 @@ export default function ProfileScreen() {
             autoCapitalize="words"
           />
 
-          <View style={styles.emailBox}>
+          {/* Kamukha ng ibang field, pero read-only (may lock icon). */}
+          <View style={styles.emailWrap} accessible accessibilityLabel={`${t('profile.email')}: ${user?.email ?? ''}`}>
             <Text style={styles.emailLabel}>{t('profile.email')}</Text>
-            <Text style={styles.emailValue}>{user?.email}</Text>
+            <View style={styles.emailField}>
+              <Ionicons name="mail-outline" size={20} color={colors.textMuted} />
+              <Text style={styles.emailValue} numberOfLines={1}>
+                {user?.email}
+              </Text>
+              <Ionicons name="lock-closed-outline" size={16} color={colors.textMuted} />
+            </View>
           </View>
 
           <TextField
@@ -174,8 +196,15 @@ export default function ProfileScreen() {
             keyboardType="phone-pad"
           />
 
-          <Pressable style={styles.languageRow} onPress={() => setLangOpen(true)} accessibilityRole="button">
-            <Ionicons name="language-outline" size={20} color={colors.primary} />
+          <Pressable
+            style={styles.languageRow}
+            onPress={() => setLangOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('profile.language')}: ${languageName}`}
+          >
+            <View style={styles.languageIcon}>
+              <Ionicons name="language-outline" size={18} color={colors.primary} />
+            </View>
             <Text style={styles.languageLabel}>{t('profile.language')}</Text>
             <Text style={styles.languageValue}>{languageName}</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -183,7 +212,7 @@ export default function ProfileScreen() {
 
           <AppButton title={t('profile.save')} onPress={save} loading={saving} disabled={!dirty} />
           <View style={styles.gap} />
-          <AppButton title={t('profile.logout')} variant="outline" icon="log-out-outline" onPress={logout} />
+          <AppButton title={t('profile.logout')} variant="danger" icon="log-out-outline" onPress={confirmLogout} />
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -210,34 +239,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  changeText: {
+  changeButton: {
     alignSelf: 'center',
-    color: colors.accent,
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 10,
-    marginBottom: 20,
+    minHeight: TOUCH_TARGET,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    marginTop: 4,
+    marginBottom: 12,
   },
-  emailBox: {
+  changeText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  // Parehong sukat at istilo ng TextField
+  emailWrap: { marginBottom: 16 },
+  emailLabel: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 6 },
+  emailField: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     backgroundColor: colors.field,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 16,
+    minHeight: 52,
   },
-  emailLabel: { fontSize: 12, color: colors.textMuted },
-  emailValue: { fontSize: 15, color: colors.text, marginTop: 2 },
+  emailValue: { flex: 1, fontSize: 15, color: colors.textMuted },
+  // Iisang card style (gaya ng scan flow)
   languageRow: {
+    ...card,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.primaryTint,
-    borderRadius: radius.md,
-    paddingHorizontal: 14,
-    minHeight: 52,
+    paddingVertical: 10,
+    minHeight: 56,
     marginBottom: 20,
+  },
+  languageIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.primaryTint,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   languageLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
   languageValue: { fontSize: 14, color: colors.accent, fontWeight: '600' },

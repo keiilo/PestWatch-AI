@@ -5,7 +5,15 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { api } from '@/api';
@@ -18,7 +26,7 @@ import { Tip } from '@/components/Tip';
 import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors, radius } from '@/theme';
+import { card, colors, radius, screenPadding, text } from '@/theme';
 
 type Mode = 'camera' | 'selected' | 'warning' | 'analyzing';
 
@@ -29,11 +37,17 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [mode, setMode] = useState<Mode>('camera');
   const [imageUri, setImageUri] = useState<string | null>(null);
+  // Bukas lang ang camera habang nakikita ang screen na ito. Kapag naiwang bukas ang camera
+  // ng screen na nasa likod, itim ang lalabas sa bagong bukas na camera.
+  const [focused, setFocused] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       setMode('camera');
       setImageUri(null);
+      setFocused(true);
+
+      return () => setFocused(false);
     }, [])
   );
 
@@ -143,14 +157,22 @@ export default function ScanScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader title={t('scan.title')} onBack={goBack} help={t('help.scan')} />
 
-      <ScrollView contentContainerStyle={[styles.container, centered]}>
+      {/* Sa camera mode, sakto sa screen ang laman (flexGrow), kaya walang scroll. */}
+      <ScrollView
+        contentContainerStyle={[styles.container, centered, mode === 'camera' && styles.fill]}
+        bounces={mode !== 'camera'}
+      >
         <Text style={styles.subtitle}>{t('scan.subtitle')}</Text>
 
         {mode === 'camera' ? (
           <>
             {permission?.granted ? (
               <View style={styles.cameraWrap}>
-                <CameraView ref={cameraRef} style={styles.camera} facing="back" />
+                {focused ? (
+                  <CameraView ref={cameraRef} style={styles.camera} facing="back" />
+                ) : (
+                  <View style={styles.camera} />
+                )}
                 <View style={styles.label}>
                   <Text style={styles.labelText}>{t('photo.label')}</Text>
                 </View>
@@ -193,24 +215,18 @@ export default function ScanScreen() {
 
         {mode === 'selected' && imageUri ? (
           <>
-            <PhotoCard uri={imageUri} height={300} />
+            <PhotoCard uri={imageUri} />
             <Callout tone="success" icon="checkmark-circle-outline" text={t('scan.ready')} />
 
             <AppButton title={t('scan.analyze')} icon="scan-outline" onPress={analyze} />
             <AppButton title={t('scan.retake')} icon="refresh-outline" variant="outline" onPress={retake} />
-            <AppButton
-              title={t('scan.gallery')}
-              icon="image-outline"
-              variant="outline"
-              onPress={pickFromGallery}
-            />
             <Tip icon="sunny-outline" text={t('scan.tip')} />
           </>
         ) : null}
 
         {mode === 'warning' && imageUri ? (
           <>
-            <PhotoCard uri={imageUri} height={300} />
+            <PhotoCard uri={imageUri} />
             <Callout tone="warning" icon="warning-outline" text={t('scan.warning')} />
             <AppButton title={t('scan.retake')} icon="refresh-outline" onPress={retake} />
             <AppButton title={t('scan.gallery')} icon="image-outline" variant="outline" onPress={pickFromGallery} />
@@ -219,8 +235,8 @@ export default function ScanScreen() {
 
         {mode === 'analyzing' && imageUri ? (
           <>
-            <PhotoCard uri={imageUri} height={300} />
-            <View style={styles.analyzing}>
+            <PhotoCard uri={imageUri} />
+            <View style={styles.analyzing} accessibilityLiveRegion="polite" accessibilityRole="progressbar">
               <ActivityIndicator size="large" color={colors.primary} />
               <Text style={styles.analyzingTitle}>{t('scan.analyzing')}</Text>
               <Text style={styles.analyzingText}>{t('scan.wait')}</Text>
@@ -236,9 +252,19 @@ const CORNER = 28;
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  container: { padding: 20, paddingBottom: 40, gap: 14 },
-  subtitle: { fontSize: 14, color: colors.textMuted },
-  cameraWrap: { height: 340, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#000' },
+  container: screenPadding,
+  subtitle: { ...text.body, color: colors.textMuted },
+  // Camera mode: punuin ang screen nang eksakto (walang scroll).
+  fill: { flexGrow: 1 },
+  // Malapad na camera (8px na lang ang gilid) na pumupuno sa natitirang taas ng screen.
+  cameraWrap: {
+    flex: 1,
+    minHeight: 260,
+    marginHorizontal: -12,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    backgroundColor: '#000',
+  },
   camera: { flex: 1 },
   label: {
     position: 'absolute',
@@ -251,10 +277,11 @@ const styles = StyleSheet.create({
   },
   labelText: { fontSize: 12, fontWeight: '600', color: colors.accent },
   corner: { position: 'absolute', width: CORNER, height: CORNER, borderColor: colors.white },
-  tl: { top: 50, left: 36, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 8 },
-  tr: { top: 50, right: 36, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 8 },
-  bl: { bottom: 56, left: 36, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 8 },
-  br: { bottom: 56, right: 36, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 8 },
+  // Porsyento para sumunod ang frame sa laki ng camera.
+  tl: { top: '12%', left: '10%', borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 8 },
+  tr: { top: '12%', right: '10%', borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 8 },
+  bl: { bottom: '14%', left: '10%', borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 8 },
+  br: { bottom: '14%', right: '10%', borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 8 },
   hint: {
     position: 'absolute',
     bottom: 12,
@@ -267,7 +294,9 @@ const styles = StyleSheet.create({
   },
   hintText: { color: colors.white, fontSize: 12, textAlign: 'center' },
   permission: {
-    height: 240,
+    flex: 1,
+    minHeight: 260,
+    marginHorizontal: -12,
     borderRadius: radius.lg,
     backgroundColor: colors.primaryTint,
     alignItems: 'center',
@@ -294,13 +323,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Status card (nagsusuri): may kulay pero pareho ang hugis ng ibang card
   analyzing: {
+    ...card,
     backgroundColor: colors.primaryTint,
-    borderRadius: radius.lg,
+    borderColor: colors.primaryTint,
     padding: 24,
     alignItems: 'center',
     gap: 8,
   },
-  analyzingTitle: { fontSize: 16, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  analyzingText: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
+  analyzingTitle: { ...text.section, textAlign: 'center' },
+  analyzingText: { ...text.caption, textAlign: 'center' },
 });

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { translate } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors } from '@/theme';
+import { colors, TOUCH_TARGET } from '@/theme';
 
 import { HelpButton } from './HelpButton';
 
@@ -41,7 +41,7 @@ export function ScreenHeader({
       >
         <Ionicons name="arrow-back" size={20} color={colors.text} />
       </Pressable>
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
         {title}
       </Text>
       {help ? <HelpButton text={help} title={title} /> : null}
@@ -52,9 +52,9 @@ export function ScreenHeader({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 20 },
   back: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    borderRadius: TOUCH_TARGET / 2,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',

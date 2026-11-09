@@ -13,18 +13,30 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { partLabel, pestLabel } from '@/labels';
 import { centered } from '@/layout';
-import { colors, radius } from '@/theme';
+import { card, colors, radius, screenPadding, text } from '@/theme';
 import { Scan } from '@/types';
 
-type SectionProps = { title: string; text: string; tone?: 'green' | 'purple' };
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-function Section({ title, text, tone = 'green' }: SectionProps) {
+type SectionProps = { title: string; text: string; icon: IconName; tone?: 'green' | 'purple' };
+
+// Iisang card para sa bawat uri ng control. Ang chemical (purple) lang ang may kulay na
+// background, dahil babala ito na dapat may gabay ng technician.
+function Section({ title, text: body, icon, tone = 'green' }: SectionProps) {
   const purple = tone === 'purple';
+  const fg = purple ? colors.accent : colors.primary;
 
   return (
-    <View style={[styles.section, { backgroundColor: purple ? colors.accentTint : colors.primaryTint }]}>
-      <Text style={[styles.sectionTitle, purple && { color: colors.accent }]}>{title}</Text>
-      <Text style={styles.sectionText}>{text}</Text>
+    <View style={[styles.section, purple && styles.sectionCaution]}>
+      <View style={styles.sectionHead}>
+        <View style={[styles.sectionIcon, { backgroundColor: purple ? colors.white : colors.primaryTint }]}>
+          <Ionicons name={icon} size={18} color={fg} />
+        </View>
+        <Text style={[styles.sectionTitle, { color: fg }]} accessibilityRole="header">
+          {title}
+        </Text>
+      </View>
+      <Text style={styles.sectionText}>{body}</Text>
     </View>
   );
 }
@@ -86,6 +98,11 @@ export default function RecommendationsScreen() {
     } else {
       router.replace({ pathname: '/result', params: { id: String(id) } });
     }
+  }
+
+  // "View Scan Details" → Scan Result (ayon sa design), hindi pabalik sa Damage Assessment.
+  function viewScanDetails() {
+    router.dismissTo({ pathname: '/result', params: { id: String(id) } });
   }
 
   if (loading) {
@@ -161,15 +178,21 @@ export default function RecommendationsScreen() {
 
             {rec ? (
               <>
-                {rec.cultural_control ? <Section title={t('rec.cultural')} text={rec.cultural_control} /> : null}
-                {rec.physical_control ? <Section title={t('rec.physical')} text={rec.physical_control} /> : null}
+                {rec.cultural_control ? (
+                  <Section icon="leaf-outline" title={t('rec.cultural')} text={rec.cultural_control} />
+                ) : null}
+                {rec.physical_control ? (
+                  <Section icon="hand-left-outline" title={t('rec.physical')} text={rec.physical_control} />
+                ) : null}
                 {rec.biological_control ? (
-                  <Section title={t('rec.biological')} text={rec.biological_control} />
+                  <Section icon="bug-outline" title={t('rec.biological')} text={rec.biological_control} />
                 ) : null}
                 {rec.chemical_option ? (
-                  <Section title={t('rec.chemical')} text={rec.chemical_option} tone="purple" />
+                  <Section icon="flask-outline" title={t('rec.chemical')} text={rec.chemical_option} tone="purple" />
                 ) : null}
-                {rec.safety_notes ? <Section title={t('rec.safety')} text={rec.safety_notes} /> : null}
+                {rec.safety_notes ? (
+                  <Section icon="shield-checkmark-outline" title={t('rec.safety')} text={rec.safety_notes} />
+                ) : null}
               </>
             ) : (
               <Callout tone="warning" icon="information-circle-outline" text={t('rec.none')} />
@@ -184,7 +207,7 @@ export default function RecommendationsScreen() {
         ) : (
           <AppButton title={t('rec.save')} onPress={save} loading={saving} disabled={!rec} />
         )}
-        <AppButton title={t('rec.viewDetails')} variant="outline" onPress={goBack} />
+        <AppButton title={t('rec.viewDetails')} variant="outline" onPress={viewScanDetails} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -193,35 +216,34 @@ export default function RecommendationsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   pad: { padding: 20, gap: 14 },
-  container: { padding: 20, paddingBottom: 40, gap: 12 },
+  container: screenPadding,
   loader: { marginTop: 40 },
-  summary: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  summary: { ...card, flexDirection: 'row', gap: 12, alignItems: 'center' },
   thumb: { width: 84, height: 84, borderRadius: radius.md, backgroundColor: colors.field },
   summaryBody: { flex: 1 },
   summaryPart: { fontSize: 12, fontWeight: '600', color: colors.accent },
-  summaryTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  summaryTitle: text.section,
   summarySev: { fontSize: 13, fontWeight: '600', color: colors.primary, marginTop: 2 },
   summaryNote: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  section: { borderRadius: radius.md, padding: 14, gap: 4 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
-  sectionText: { fontSize: 14, color: colors.text, lineHeight: 21, flexShrink: 1 },
+  section: card,
+  sectionCaution: { backgroundColor: colors.accentTint, borderColor: colors.accentTint },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  sectionIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { ...text.section, flex: 1 },
+  sectionText: { ...text.body, flexShrink: 1 },
   consult: { fontSize: 13, fontWeight: '700', color: colors.primary },
+  // Status card (tagumpay): may kulay pero pareho ang hugis ng ibang card
   savedCard: {
+    ...card,
     backgroundColor: colors.primaryTint,
-    borderRadius: radius.lg,
+    borderColor: colors.primaryTint,
     padding: 24,
     alignItems: 'center',
     gap: 6,
   },
-  savedTitle: { fontSize: 22, fontWeight: '700', color: colors.primary, textAlign: 'center' },
-  savedText: { fontSize: 14, color: colors.textMuted, textAlign: 'center' },
-  checklist: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    padding: 16,
-    gap: 8,
-  },
-  checkTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: 4 },
+  savedTitle: { ...text.heading, color: colors.primary, textAlign: 'center' },
+  savedText: { ...text.body, color: colors.textMuted, textAlign: 'center' },
+  checklist: { ...card, gap: 8 },
+  checkTitle: { ...text.section, marginBottom: 4 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

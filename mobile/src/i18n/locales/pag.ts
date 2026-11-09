@@ -160,6 +160,7 @@ export const pag: Dict = {
   'result.tryClearerBody': 'Usaren so maong a liwawa. Iturong ya asingger ed naapektaan a bunga, bulong, odino sanga na talong.',
   'result.retake': 'Mangala Lamet',
   'result.askOffice': 'Itepet ed Municipal Agriculture Office',
+  'result.requestTech': 'Mangiyerel na Tulong ed Technician',
   'result.noResult': 'Anggapo so resulta ya ipanengneng.',
 
   'damage.severity': 'Kabelatan',

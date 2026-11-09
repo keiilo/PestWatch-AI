@@ -48,3 +48,34 @@ export const fontSize = {
   heading: 18,
   title: 26,
 };
+
+// ---- Pinag-isang istilo ng scan flow (Scan, Result, Damage Assessment, IPM) ----
+
+// Iisang taas ng litrato sa lahat ng screen ng scan flow.
+export const PHOTO_HEIGHT = 240;
+
+// Pinakamaliit na touch target (Figma notes: "at least 44 px").
+export const TOUCH_TARGET = 44;
+
+// Iisang typography scale.
+export const text = {
+  // Pangunahing heading ng screen (pangalan ng peste, "Pest Not Recognized", at iba pa)
+  heading: { fontSize: 22, fontWeight: '700', color: colors.text, lineHeight: 28 },
+  // Pamagat ng card o seksyon
+  section: { fontSize: 16, fontWeight: '700', color: colors.text },
+  body: { fontSize: 14, color: colors.text, lineHeight: 21 },
+  caption: { fontSize: 12, color: colors.textMuted, lineHeight: 17 },
+} as const;
+
+// Iisang istilo ng card. May kulay na background lang kapag status ang ipinapakita.
+export const card = {
+  backgroundColor: colors.white,
+  borderWidth: 1,
+  borderColor: colors.border,
+  borderRadius: radius.lg,
+  padding: 16,
+  gap: 10,
+} as const;
+
+// Pare-parehong padding ng laman ng screen.
+export const screenPadding = { padding: 20, paddingBottom: 40, gap: 14 } as const;

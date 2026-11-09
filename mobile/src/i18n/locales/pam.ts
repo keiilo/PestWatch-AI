@@ -160,6 +160,7 @@ export const pam: Dict = {
   'result.tryClearerBody': 'Gamitan me ing mayap a sala. Itutok me malapit king apektadung bunga, bulung, o sanga ning talung.',
   'result.retake': 'Kuang Pasibayu',
   'result.askOffice': 'Kutnan me ing Municipal Agriculture Office',
+  'result.requestTech': 'Mangayu Saup king Technician',
   'result.noResult': 'Ala kang resulta a ipakit.',
 
   'damage.severity': 'Kayabakan',

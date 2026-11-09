@@ -160,6 +160,7 @@ export const bcl: Dict = {
   'result.tryClearerBody': 'Gumamit nin marhay na liwanag. Itutok nin harani sa naapektaran na bunga, dahon, o sanga kan talong.',
   'result.retake': 'Magkua Giraray',
   'result.askOffice': 'Maghapot sa Municipal Agriculture Office',
+  'result.requestTech': 'Maghagad nin Tabang sa Technician',
   'result.noResult': 'Mayong resulta na ipapahiling.',
 
   'damage.severity': 'Kabigatan',

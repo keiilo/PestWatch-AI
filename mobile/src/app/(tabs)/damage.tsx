@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -14,7 +15,7 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { partLabel } from '@/labels';
 import { centered } from '@/layout';
-import { colors, radius } from '@/theme';
+import { card, colors, radius, screenPadding, text, TOUCH_TARGET } from '@/theme';
 import { Scan, Severity } from '@/types';
 
 const LEVELS: Severity[] = ['low', 'moderate', 'high'];
@@ -114,11 +115,13 @@ export default function DamageScreen() {
       <ScreenHeader title={t('result.assessTitle')} onBack={goBack} />
 
       <ScrollView contentContainerStyle={[styles.container, centered]}>
-        <PhotoCard uri={scan.image_url} label={part} height={200} />
+        <PhotoCard uri={scan.image_url} label={part} />
 
-        <Text style={styles.label}>{t('damage.severity')}</Text>
+        <Text style={styles.label} accessibilityRole="header">
+          {t('damage.severity')}
+        </Text>
 
-        <View style={styles.levels}>
+        <View style={styles.levels} accessibilityRole="radiogroup">
           {LEVELS.map((level) => {
             const active = severity === level;
 
@@ -127,10 +130,12 @@ export default function DamageScreen() {
                 key={level}
                 style={[styles.level, active && styles.levelActive]}
                 onPress={() => setSeverity(level)}
-                accessibilityRole="button"
+                accessibilityRole="radio"
                 accessibilityLabel={t(`sev.${level}`)}
-                accessibilityState={{ selected: active }}
+                accessibilityState={{ selected: active, checked: active }}
               >
+                {/* ✓ para hindi kulay lang ang nagpapakita ng napili */}
+                {active ? <Ionicons name="checkmark-circle" size={18} color={colors.white} /> : null}
                 <Text style={[styles.levelText, active && styles.levelTextActive]}>
                   {t(`sev.${level}`)}
                 </Text>
@@ -170,23 +175,26 @@ export default function DamageScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   pad: { padding: 20, gap: 14 },
-  container: { padding: 20, paddingBottom: 40, gap: 12 },
+  container: screenPadding,
   loader: { marginTop: 40 },
-  label: { fontSize: 14, fontWeight: '700', color: colors.text },
+  label: text.section,
   levels: { flexDirection: 'row', gap: 8 },
   level: {
     flex: 1,
-    paddingVertical: 12,
+    flexDirection: 'row',
+    gap: 6,
+    minHeight: TOUCH_TARGET + 4,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   levelActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   levelText: { fontSize: 14, fontWeight: '600', color: colors.text },
   levelTextActive: { color: colors.white },
-  note: { fontSize: 12, color: colors.textMuted },
-  affectedRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  note: text.caption,
+  affectedRow: { ...card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   affectedValue: { fontSize: 14, fontWeight: '600', color: colors.accent },
 });

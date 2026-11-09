@@ -3,16 +3,25 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { IS_MOCK_AI } from '@/constants';
 import { translate } from '@/i18n/LanguageContext';
-import { colors, radius } from '@/theme';
+import { colors, PHOTO_HEIGHT, radius } from '@/theme';
 
 type Props = { uri: string; label?: string; mock?: boolean; height?: number };
 
-export function PhotoCard({ uri, label, mock = false, height = 260 }: Props) {
+export function PhotoCard({ uri, label, mock = false, height = PHOTO_HEIGHT }: Props) {
+  const text = label ?? translate('photo.label');
+
   return (
     <View style={[styles.wrap, { height }]}>
-      <Image source={{ uri }} style={styles.image} resizeMode="cover" />
+      <Image
+        source={{ uri }}
+        style={styles.image}
+        resizeMode="cover"
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={text}
+      />
       <View style={styles.label}>
-        <Text style={styles.labelText}>{label ?? translate('photo.label')}</Text>
+        <Text style={styles.labelText}>{text}</Text>
       </View>
       {mock && IS_MOCK_AI ? (
         <View style={styles.mock}>
