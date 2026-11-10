@@ -206,6 +206,24 @@ export default function HomeScreen() {
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Pressable>
+
+        {/* PestWatch Assistant (FAQ chatbot): parehong disenyo ng Pest guide card */}
+        <Pressable
+          style={styles.guideCard}
+          onPress={() => router.push('/chat')}
+          accessibilityRole="button"
+          accessibilityLabel={t('chat.title')}
+          accessibilityHint={t('chat.cardBody')}
+        >
+          <View style={styles.guideIcon}>
+            <Ionicons name="chatbubbles-outline" size={22} color={colors.primary} />
+          </View>
+          <View style={styles.guideBody}>
+            <Text style={styles.guideTitle}>{t('chat.title')}</Text>
+            <Text style={styles.guideText}>{t('chat.cardBody')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </Pressable>
       </ScrollView>
 
       <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
