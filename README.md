@@ -1,8 +1,33 @@
-<p align="center">
-  <img src="docs/banner.png" alt="PestWatch AI: A little care. Healthier eggplants." width="640">
-</p>
+<div align="center">
 
-# PestWatch AI
+<img src="mobile/assets/images/icon.png" alt="PestWatch AI logo" width="140">
+
+<h1>PestWatch AI</h1>
+
+<hr>
+
+<p><b>AI-Powered Pest and Disease Identification for Eggplant Farmers</b></p>
+
+<p><i>A little care. Healthier eggplants.</i></p>
+
+<hr>
+
+<img src="https://img.shields.io/badge/Laravel_13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13">
+<img src="https://img.shields.io/badge/PHP_8.3-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.3">
+<img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
+<img src="https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT">
+<img src="https://img.shields.io/badge/Expo_SDK_58-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo SDK 58">
+<img src="https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React Native">
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
+<img src="https://img.shields.io/badge/ONNX_Runtime-005CED?style=for-the-badge&logo=onnx&logoColor=white" alt="ONNX Runtime">
+<img src="https://img.shields.io/badge/YOLOv8-111F68?style=for-the-badge&logo=ultralytics&logoColor=white" alt="YOLOv8">
+<img src="https://img.shields.io/badge/Google_Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white" alt="Google Colab">
+
+<hr>
+
+</div>
 
 PestWatch AI is a mobile application that helps eggplant farmers in Roxas, Oriental Mindoro identify pests and diseases from a photo. The farmer takes a picture of a leaf, fruit, or shoot. The AI identifies the problem, the farmer rates the damage, and the app gives Integrated Pest Management (IPM) recommendations.
 
