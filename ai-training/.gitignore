@@ -1,0 +1,7 @@
+# Hindi isinasama sa git: malalaking file at local na environment
+.venv-export/
+weights_v2/
+*.pt
+*.zip
+*.onnx
+__pycache__/

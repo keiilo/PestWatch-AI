@@ -47,6 +47,13 @@ ROBOFLOW_DATASETS = [
 EPOCHS = 40
 IMG_SIZE = 224
 SEED = 42
+
+# Mas malaking model (mas accurate). Ang 'n' ay mas mabilis pero mas mababa ang accuracy.
+MODEL = 'yolov8s-cls.pt'
+RUN_NAME = 'pestwatch_v2'  # bagong pangalan para hindi ituloy ang lumang training
+
+# Ilang litrato ng "hindi talong" ang gagamitin (mula sa Imagenette at Caltech-101)
+NOT_EGGPLANT_IMAGES = 1800
 MIN_TRAIN_PER_CLASS = 300   # small classes are oversampled in TRAIN only, up to this many images
 MAX_TRAIN_PER_CLASS = 1500  # very large classes are capped in TRAIN to keep the classes balanced
 
@@ -96,6 +103,8 @@ PESTWATCH_CLASSES = {
     'bacterial_blight': 'disease',
     # healthy
     'healthy': 'healthy',
+    # hindi talong (hal. screen, tao, hayop, gamit): para "Not recognized" ang lumabas sa app
+    'not_eggplant': 'other',
 }
 
 CLASS_MAP = {
@@ -184,24 +193,44 @@ MENDELEY = [
 IMG_EXT = ('.jpg', '.jpeg', '.png', '.bmp', '.webp')
 
 
-def download(url, dest):
-    """I-download na may User-Agent (403 Forbidden ang Mendeley sa default na Python download)."""
-    import shutil
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (PestWatch AI dataset download)'})
+def download(url, dest, attempts=5):
+    """
+    I-download na may User-Agent (403 Forbidden ang Mendeley sa default na Python download).
+    Tinitiyak na kumpleto ang file; kapag naputol ang koneksyon, itinutuloy mula sa naputol.
+    """
+    headers = {'User-Agent': 'Mozilla/5.0 (PestWatch AI dataset download)'}
     tmp = dest + '.part'
-    with urllib.request.urlopen(req, timeout=120) as r, open(tmp, 'wb') as f:
-        total = int(r.headers.get('Content-Length') or 0)
-        done = 0
-        while True:
-            chunk = r.read(8 * 1024 * 1024)
-            if not chunk:
-                break
-            f.write(chunk)
-            done += len(chunk)
-            if total:
-                print(f'\r  {done / 1e9:.2f} / {total / 1e9:.2f} GB', end='')
-    print()
-    os.replace(tmp, dest)
+    total = None
+    for attempt in range(1, attempts + 1):
+        done = os.path.getsize(tmp) if os.path.exists(tmp) else 0
+        h = dict(headers)
+        if done:
+            h['Range'] = f'bytes={done}-'
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=120) as r:
+                if done and r.status != 206:
+                    done = 0  # hindi sinusuportahan ang Range: magsimula ulit
+                length = int(r.headers.get('Content-Length') or 0)
+                if total is None:
+                    total = done + length if length else None
+                with open(tmp, 'ab' if done else 'wb') as f:
+                    while True:
+                        chunk = r.read(8 * 1024 * 1024)
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                        done += len(chunk)
+                        if total:
+                            print(f'\r  {done / 1e9:.2f} / {total / 1e9:.2f} GB', end='')
+        except Exception as e:
+            print(f'\n  naputol ang download ({e}), subok {attempt}/{attempts}...')
+            continue
+        if total is None or done >= total:
+            print()
+            os.replace(tmp, dest)
+            return
+        print(f'\n  kulang pa ({done}/{total} bytes), itinutuloy... subok {attempt}/{attempts}')
+    raise RuntimeError(f'Hindi makumpleto ang download: {url}')
 
 
 for ds in MENDELEY:
@@ -330,6 +359,58 @@ for ds in ROBOFLOW_DATASETS:
 for ds in MENDELEY:
     add_folder_dataset(f'{RAW}/{ds["name"]}', ds['name'])
 
+
+# ---- "not_eggplant": mga litrato ng ibang bagay (Imagenette + Caltech-101) ----
+import random
+import tarfile
+
+# Mga kategorya ng Caltech-101 na halaman: hindi isasama, para hindi malito sa dahon ng talong
+CALTECH_SKIP = {'bonsai', 'lotus', 'sunflower', 'water_lilly', 'strawberry', 'Faces', 'Faces_easy'}
+
+
+def extract_all(archive, out_dir):
+    if archive.endswith('.zip'):
+        with zipfile.ZipFile(archive) as zf:
+            zf.extractall(out_dir)
+    else:
+        with tarfile.open(archive) as tf:
+            tf.extractall(out_dir)
+
+
+def collect_not_eggplant():
+    random.seed(SEED)
+    pool = []
+
+    # Imagenette (mga isda, aso, sasakyan, gusali, gamit)
+    tgz = f'{RAW}/imagenette2-160.tgz'
+    if not os.path.isdir(f'{RAW}/imagenette2-160'):
+        download('https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-160.tgz', tgz)
+        extract_all(tgz, RAW)
+    pool += [('imagenette', p) for p in glob.glob(f'{RAW}/imagenette2-160/*/*/*.JPEG')]
+
+    # Caltech-101 (laptop, cellphone, upuan, at iba pang gamit sa bahay)
+    cdir = f'{RAW}/caltech101'
+    if not glob.glob(f'{cdir}/**/101_ObjectCategories', recursive=True):
+        czip = f'{RAW}/caltech-101.zip'
+        download('https://data.caltech.edu/records/mzrjq-6wc02/files/caltech-101.zip?download=1', czip)
+        extract_all(czip, cdir)
+        for inner in glob.glob(f'{cdir}/**/*.tar.gz', recursive=True) + glob.glob(f'{cdir}/**/*.tar', recursive=True):
+            if '101_ObjectCategories' in inner:
+                extract_all(inner, os.path.dirname(inner))
+    for root in glob.glob(f'{cdir}/**/101_ObjectCategories', recursive=True):
+        for cat in os.listdir(root):
+            if cat in CALTECH_SKIP:
+                continue
+            pool += [('caltech', p) for p in glob.glob(f'{root}/{cat}/*.jpg')]
+
+    random.shuffle(pool)
+    for source, p in pool[:NOT_EGGPLANT_IMAGES]:
+        items.append(('not_eggplant', p, None, f'{source}:{os.path.basename(p)}'))
+    print('not_eggplant:', min(len(pool), NOT_EGGPLANT_IMAGES), 'of', len(pool), 'available')
+
+
+collect_not_eggplant()
+
 counts = Counter(c for c, *_ in items)
 print('Images per PestWatch class:')
 for c in PESTWATCH_CLASSES:
@@ -417,14 +498,14 @@ from ultralytics import YOLO
 
 # Naka-save sa Drive ang progress: kapag na-disconnect ang Colab, ituloy mula sa huling epoch
 # (Run all ulit; pareho ang hati ng dataset dahil pareho ang SEED).
-RUN_DIR = f'{DRIVE_DIR}/runs/pestwatch'
+RUN_DIR = f'{DRIVE_DIR}/runs/{RUN_NAME}'
 last_path = f'{RUN_DIR}/weights/last.pt'
 
 if os.path.isfile(last_path):
     print('Itinutuloy ang training mula sa', last_path)
     results = YOLO(last_path).train(resume=True)
 else:
-    model = YOLO('yolov8n-cls.pt')
+    model = YOLO(MODEL)
     results = model.train(
         data=DATA,
         epochs=EPOCHS,
@@ -433,7 +514,7 @@ else:
         patience=8,
         seed=SEED,
         project=f'{DRIVE_DIR}/runs',
-        name='pestwatch',
+        name=RUN_NAME,
         exist_ok=True,
     )
 best_path = f'{RUN_DIR}/weights/best.pt'

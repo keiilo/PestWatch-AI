@@ -1,0 +1,97 @@
+[
+  {
+    "index": 0,
+    "name": "aphids",
+    "type": "pest"
+  },
+  {
+    "index": 1,
+    "name": "bacterial_blight",
+    "type": "disease"
+  },
+  {
+    "index": 2,
+    "name": "bacterial_leaf_spot",
+    "type": "disease"
+  },
+  {
+    "index": 3,
+    "name": "epilachna_beetle",
+    "type": "pest"
+  },
+  {
+    "index": 4,
+    "name": "flea_beetle",
+    "type": "pest"
+  },
+  {
+    "index": 5,
+    "name": "fruit_rot",
+    "type": "disease"
+  },
+  {
+    "index": 6,
+    "name": "fruit_shoot_borer",
+    "type": "pest"
+  },
+  {
+    "index": 7,
+    "name": "healthy",
+    "type": "healthy"
+  },
+  {
+    "index": 8,
+    "name": "leaf_spot",
+    "type": "disease"
+  },
+  {
+    "index": 9,
+    "name": "leafhopper",
+    "type": "pest"
+  },
+  {
+    "index": 10,
+    "name": "little_leaf",
+    "type": "disease"
+  },
+  {
+    "index": 11,
+    "name": "melon_thrips",
+    "type": "pest"
+  },
+  {
+    "index": 12,
+    "name": "mosaic_virus",
+    "type": "disease"
+  },
+  {
+    "index": 13,
+    "name": "phomopsis_blight",
+    "type": "disease"
+  },
+  {
+    "index": 14,
+    "name": "powdery_mildew",
+    "type": "disease"
+  },
+  {
+    "index": 15,
+    "name": "spider_mite",
+    "type": "pest"
+  },
+  {
+    "index": 16,
+    "name": "tobacco_caterpillar",
+    "type": "pest"
+  },
+  {
+    "index": 17,
+    "name": "whiteflies",
+    "type": "pest"
+  },
+  {
+    "index": 18,
+    "name": "wilt",
+    "type": "disease"
+  }
+]
