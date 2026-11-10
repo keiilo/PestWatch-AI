@@ -118,6 +118,18 @@ export const pam: Dict = {
   'pest.flea_beetle': 'Flea Beetle',
   'pest.leaf_spot': 'Leaf Spot (Mantsa ning bulung)',
   'pest.other_defect': 'Aliwang Depektu',
+  'pest.epilachna_beetle': 'Epilachna Beetle',
+  'pest.melon_thrips': 'Thrips',
+  'pest.spider_mite': 'Spider Mite',
+  'pest.tobacco_caterpillar': 'Tobacco Caterpillar',
+  'pest.fruit_rot': 'Fruit Rot',
+  'pest.mosaic_virus': 'Mosaic Virus',
+  'pest.phomopsis_blight': 'Phomopsis Blight',
+  'pest.wilt': 'Wilt',
+  'pest.little_leaf': 'Little Leaf',
+  'pest.powdery_mildew': 'Powdery Mildew',
+  'pest.bacterial_leaf_spot': 'Bacterial Leaf Spot',
+  'pest.bacterial_blight': 'Bacterial Blight',
 
   'photo.label': 'Eggplant · Talung',
 

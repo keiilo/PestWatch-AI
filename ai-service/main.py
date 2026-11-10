@@ -4,8 +4,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageFilter, ImageOps
 import onnxruntime as ort
 import numpy as np
+import ast
 import io
 import os
+import re
 
 app = FastAPI(title="PestWatch AI API")
 
@@ -18,9 +20,8 @@ app.add_middleware(
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "best.onnx")
 
-# Ang order ay dapat tugma sa output index ng model - huwag itong baguhin.
-# Ang mga pangalan ay dapat tugma sa `pests.name` sa Laravel DB, kaya snake_case.
-CLASSES = [
+# Ginagamit lang kapag walang "names" sa metadata ng model.
+FALLBACK_CLASSES = [
     "aphids",
     "fruit_shoot_borer",
     "healthy",
@@ -29,6 +30,12 @@ CLASSES = [
     "other_defect",
     "whiteflies"
 ]
+
+# Mga lumang pangalan sa model -> pangalan sa `pests.name` ng Laravel DB.
+LABEL_ALIASES = {
+    "fruitshootborer": "fruit_shoot_borer",
+    "leafspot": "leaf_spot",
+}
 
 # Hangganan para sa "masyadong madilim o malabo" na babala sa app.
 MIN_BRIGHTNESS = 40.0
@@ -40,6 +47,28 @@ session = ort.InferenceSession(
 )
 
 input_name = session.get_inputs()[0].name
+
+
+def to_db_name(label: str) -> str:
+    """Gawing snake_case na tugma sa `pests.name` (hal. "other defect" -> other_defect)."""
+    slug = re.sub(r"[^a-z0-9]+", "_", label.strip().lower()).strip("_")
+    return LABEL_ALIASES.get(slug, slug)
+
+
+def load_classes() -> list:
+    """
+    Basahin ang mga class mula mismo sa model (Ultralytics "names" metadata), para laging
+    tugma ang pagkakasunod sa output ng model kahit palitan ang best.onnx.
+    """
+    names = session.get_modelmeta().custom_metadata_map.get("names")
+    if not names:
+        return FALLBACK_CLASSES
+    mapping = ast.literal_eval(names)  # hal. "{0: 'aphids', 1: 'fruit_rot', ...}"
+    return [to_db_name(mapping[i]) for i in sorted(mapping)]
+
+
+# Ang index ng bawat pangalan ay ang output index ng model.
+CLASSES = load_classes()
 
 
 def assess_quality(image: Image.Image):

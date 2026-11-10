@@ -83,7 +83,13 @@ class ScanAnalyzer
 
     private function mock(UploadedFile $file): array
     {
-        $labels = ['fruit_shoot_borer', 'aphids', 'whiteflies', 'leafhopper', 'flea_beetle', 'leaf_spot', 'other_defect'];
+        // Ang mga class ng bagong model (walang 'healthy' dito para laging may maipakitang peste o sakit)
+        $labels = [
+            'aphids', 'fruit_shoot_borer', 'whiteflies', 'leafhopper', 'flea_beetle', 'epilachna_beetle',
+            'melon_thrips', 'spider_mite', 'tobacco_caterpillar',
+            'leaf_spot', 'fruit_rot', 'mosaic_virus', 'phomopsis_blight', 'wilt', 'little_leaf',
+            'powdery_mildew', 'bacterial_leaf_spot', 'bacterial_blight',
+        ];
         $severities = ['low', 'moderate', 'high'];
 
         // Para ma-test ang "photo too dark or blurry": maliit na larawan = bagsak sa quality check.

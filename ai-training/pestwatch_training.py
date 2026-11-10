@@ -1,0 +1,468 @@
+# %% [markdown]
+# # PestWatch AI — Model Training (YOLOv8n-cls)
+#
+# Trains the eggplant pest and disease classifier used by `ai-service/main.py`.
+#
+# **What this notebook does**
+# 1. Mounts Google Drive, reads the original PestWatch dataset, and gets the two Roboflow datasets
+#    (from Drive if uploaded, otherwise downloaded with a free Roboflow API key in Colab Secrets).
+# 2. Downloads three public CC BY 4.0 datasets from Mendeley Data.
+# 3. Builds one classification dataset: crops Roboflow bounding boxes, maps every source class to a
+#    PestWatch class, drops classes that are out of scope, and splits 80/10/10 **by source image**
+#    so augmented copies of one photo never land in both train and test.
+# 4. Trains YOLOv8n-cls (224×224, same architecture the app already uses).
+# 5. Writes a classification report and confusion matrix (accuracy and F1 per class).
+# 6. Exports `best.onnx` and `classes.json` to Drive.
+#
+# **Before running:** Runtime → Change runtime type → **T4 GPU**. Then Runtime → **Run all**.
+
+# %% [markdown]
+# ## 1. Settings — edit these two lines if your Drive folder is different
+
+# %%
+# Folder in Google Drive that holds the original dataset and the two Roboflow zips.
+DRIVE_DIR = '/content/drive/MyDrive/PestWatch'
+
+# Name of the original dataset inside DRIVE_DIR (a .zip file or a folder).
+ORIGINAL_DATASET = 'PestWatch_Classification'
+
+# Roboflow datasets (YOLOv8 detection format). If the zip is in DRIVE_DIR it is used;
+# otherwise it is downloaded from Roboflow with the API key saved in Colab Secrets
+# (key icon on the left → add ROBOFLOW_API_KEY → turn on "Notebook access").
+ROBOFLOW_DATASETS = [
+    {
+        'zip': 'Eggplant fruit disease detection using YOLOv7.v8i.yolov8.zip',
+        'workspace': 'bohol-island-state-university-svkjx',
+        'project': 'eggplant-fruit-disease-detection-using-yolov7',
+        'version': 8,
+    },
+    {
+        'zip': 'eggplant-pest-detection.v3-ai-pest-detector-v3.yolov8.zip',
+        'workspace': 'eggplant-pest-detection-and-classification',
+        'project': 'eggplant-pest-detection-a0hnb',
+        'version': 3,
+    },
+]
+
+EPOCHS = 40
+IMG_SIZE = 224
+SEED = 42
+MIN_TRAIN_PER_CLASS = 300   # small classes are oversampled in TRAIN only, up to this many images
+MAX_TRAIN_PER_CLASS = 1500  # very large classes are capped in TRAIN to keep the classes balanced
+
+# %% [markdown]
+# ## 2. Install and mount Drive
+
+# %%
+!pip -q install ultralytics==8.3.* scikit-learn matplotlib
+
+from google.colab import drive
+drive.mount('/content/drive')
+
+import os
+assert os.path.isdir(DRIVE_DIR), f'Drive folder not found: {DRIVE_DIR}'
+print(sorted(os.listdir(DRIVE_DIR)))
+
+# %% [markdown]
+# ## 3. PestWatch classes and the mapping from every source dataset
+#
+# Keys are normalised source folder / class names (lowercase, letters and digits only).
+# `None` means the class is intentionally left out.
+
+# %%
+import re
+
+# Final classes and their type (used by the backend PestSeeder and the app).
+PESTWATCH_CLASSES = {
+    # pests
+    'aphids': 'pest',
+    'fruit_shoot_borer': 'pest',
+    'whiteflies': 'pest',
+    'leafhopper': 'pest',
+    'flea_beetle': 'pest',
+    'epilachna_beetle': 'pest',
+    'melon_thrips': 'pest',
+    'spider_mite': 'pest',
+    'tobacco_caterpillar': 'pest',
+    # diseases
+    'leaf_spot': 'disease',
+    'fruit_rot': 'disease',
+    'mosaic_virus': 'disease',
+    'phomopsis_blight': 'disease',
+    'wilt': 'disease',
+    'little_leaf': 'disease',
+    'powdery_mildew': 'disease',
+    'bacterial_leaf_spot': 'disease',
+    'bacterial_blight': 'disease',
+    # healthy
+    'healthy': 'healthy',
+}
+
+CLASS_MAP = {
+    # original PestWatch dataset (names from the current best.onnx metadata)
+    'aphids': 'aphids',
+    'fruitshootborer': 'fruit_shoot_borer',
+    'healthy': 'healthy',
+    'leafhopper': 'leafhopper',
+    'leafspot': 'leaf_spot',
+    'whiteflies': 'whiteflies',
+    'otherdefect': None,          # removed on the professor's request
+    # Roboflow: eggplant fruit disease
+    'fruitrot': 'fruit_rot',
+    'fruitborer': 'fruit_shoot_borer',
+    'melonthrips': 'melon_thrips',
+    # Roboflow: eggplant pest detection v3
+    'greenpeachaphids': 'aphids',
+    'mexicanbeanbeetles': None,   # American species; Hadda beetle is used for Epilachna instead
+    'oxyopesjavanus': None,       # lynx spider, a beneficial predator, not a pest
+    # Mendeley pvsv534ccg (Eggplant Leaf Disease Classification)
+    'cercospora': 'leaf_spot',
+    'curl': None,                 # symptom with many causes
+    'fleabeetles': 'flea_beetle',
+    'haddabeetles': 'epilachna_beetle',
+    'leafhopperjassids': 'leafhopper',
+    'magnesiumdeficiency': None,  # nutrient deficiency, not a pest or disease
+    'phomopsisblight': 'phomopsis_blight',
+    'tmv': 'mosaic_virus',
+    'tubacoocaterpillar': 'tobacco_caterpillar',
+    'tobaccocaterpillar': 'tobacco_caterpillar',
+    'verticilliumwilt': 'wilt',
+    # Mendeley 6yg6vktrc2 (SLIF-Brinjal)
+    'bacterialblight': 'bacterial_blight',
+    'bacterialleafspot': 'bacterial_leaf_spot',
+    'bacterialwilt': 'wilt',
+    'cercosporaleafspot': 'leaf_spot',
+    'littleleaf': 'little_leaf',
+    'mosaicvirus': 'mosaic_virus',
+    'powderymildew': 'powdery_mildew',
+    # Mendeley pwvpb658rm (real-field eggplant leaves)
+    'spidermite': 'spider_mite',
+}
+
+
+def norm(name):
+    return re.sub(r'[^a-z0-9]', '', name.lower())
+
+
+def map_class(name):
+    """Return the PestWatch class, None to skip, or raise for an unknown name."""
+    key = norm(name)
+    if key not in CLASS_MAP:
+        raise KeyError(f'Unknown source class "{name}" — add it to CLASS_MAP')
+    return CLASS_MAP[key]
+
+# %% [markdown]
+# ## 4. Download the Mendeley datasets (public, no login)
+#
+# Only the parts listed in `keep` are used: the augmented copies are skipped so the test set stays honest.
+
+# %%
+import urllib.request
+import zipfile
+
+RAW = '/content/raw'
+os.makedirs(RAW, exist_ok=True)
+
+MENDELEY = [
+    {
+        'name': 'mendeley_pvsv534ccg',
+        'url': 'https://data.mendeley.com/public-files/datasets/pvsv534ccg/files/f9d02209-1d9d-4aca-9fd9-23bbbe5717fa/file_downloaded',
+        'keep': 'Dataset (Original BG)/',
+    },
+    {
+        'name': 'mendeley_slif_brinjal',
+        'url': 'https://data.mendeley.com/public-files/datasets/6yg6vktrc2/files/dffbcc2f-04aa-482e-9860-646db0c35f4f/file_downloaded',
+        'keep': 'SLIF-Brinjal/Raw_Dataset/',
+    },
+    {
+        'name': 'mendeley_spider_mite',
+        'url': 'https://data.mendeley.com/public-files/datasets/pwvpb658rm/files/831323b6-d1b1-42d7-b78e-12eb57aff831/file_downloaded',
+        'keep': 'Spider_mite/',
+    },
+]
+
+IMG_EXT = ('.jpg', '.jpeg', '.png', '.bmp', '.webp')
+
+for ds in MENDELEY:
+    zip_path = f'{RAW}/{ds["name"]}.zip'
+    out_dir = f'{RAW}/{ds["name"]}'
+    if not os.path.exists(zip_path):
+        print('Downloading', ds['name'], '...')
+        urllib.request.urlretrieve(ds['url'], zip_path)
+    if not os.path.isdir(out_dir):
+        with zipfile.ZipFile(zip_path) as zf:
+            members = [
+                m for m in zf.namelist()
+                if ds['keep'] in m and '__MACOSX' not in m and m.lower().endswith(IMG_EXT)
+            ]
+            zf.extractall(out_dir, members)
+        print(ds['name'], '->', len(members), 'images')
+
+# %% [markdown]
+# ## 5. Collect images from every source
+#
+# Each item is `(pestwatch_class, image_path, crop_box_or_None, group_id)`.
+# `group_id` ties augmented Roboflow copies of one photo together for the split.
+
+# %%
+import glob
+import shutil
+from collections import Counter, defaultdict
+
+items = []
+skipped = Counter()
+
+
+def add_folder_dataset(root, source):
+    """Folder-per-class datasets: the image's parent folder is its class."""
+    for path in glob.glob(f'{root}/**/*', recursive=True):
+        if not path.lower().endswith(IMG_EXT):
+            continue
+        src_class = os.path.basename(os.path.dirname(path))
+        target = map_class(src_class)
+        if target is None:
+            skipped[f'{source}:{src_class}'] += 1
+            continue
+        group = f'{source}:{os.path.splitext(os.path.basename(path))[0]}'
+        items.append((target, path, None, group))
+
+
+def roboflow_group(filename):
+    # "IMG_123_jpg.rf.abcdef.jpg" -> "IMG_123": all augmented copies share it
+    return filename.split('.rf.')[0]
+
+
+def fetch_roboflow(ds, out_dir):
+    """Use the zip from Drive if it is there, otherwise download it from Roboflow."""
+    zip_path = f'{DRIVE_DIR}/{ds["zip"]}'
+    if os.path.isfile(zip_path):
+        with zipfile.ZipFile(zip_path) as zf:
+            zf.extractall(out_dir)
+        return
+    from google.colab import userdata
+    try:
+        api_key = userdata.get('ROBOFLOW_API_KEY')
+    except Exception:
+        raise RuntimeError(
+            f'"{ds["zip"]}" is not in {DRIVE_DIR} and no ROBOFLOW_API_KEY is saved in Colab Secrets.'
+        )
+    import subprocess
+    import sys
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'roboflow'], check=True)
+    from roboflow import Roboflow
+    project = Roboflow(api_key=api_key).workspace(ds['workspace']).project(ds['project'])
+    project.version(ds['version']).download('yolov8', location=out_dir, overwrite=True)
+
+
+def add_roboflow_detection(ds):
+    """YOLOv8 detection export: every bounding box becomes one classification crop."""
+    zip_name = ds['zip']
+    out_dir = f'{RAW}/{norm(zip_name)}'
+    if not os.path.isfile(f'{out_dir}/data.yaml'):
+        fetch_roboflow(ds, out_dir)
+    import yaml
+    with open(f'{out_dir}/data.yaml') as f:
+        names = yaml.safe_load(f)['names']
+    if isinstance(names, dict):
+        names = [names[i] for i in sorted(names)]
+    for label_path in glob.glob(f'{out_dir}/*/labels/*.txt'):
+        stem = os.path.splitext(os.path.basename(label_path))[0]
+        image_dir = os.path.dirname(os.path.dirname(label_path)) + '/images'
+        image_path = next((p for p in glob.glob(f'{image_dir}/{glob.escape(stem)}.*')), None)
+        if image_path is None:
+            continue
+        per_class = Counter()  # at most 3 crops per class per photo (crops of one photo overlap)
+        with open(label_path) as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) < 5:
+                    continue
+                src_class = names[int(parts[0])]
+                target = map_class(src_class)
+                if target is None:
+                    skipped[f'{zip_name}:{src_class}'] += 1
+                    continue
+                if per_class[target] >= 3:
+                    continue
+                per_class[target] += 1
+                box = tuple(float(v) for v in parts[1:5])  # cx, cy, w, h (normalised)
+                items.append((target, image_path, box, f'{zip_name}:{roboflow_group(stem)}'))
+
+
+# original dataset: zip or folder in Drive
+original = f'{DRIVE_DIR}/{ORIGINAL_DATASET}'
+if os.path.isfile(original + '.zip'):
+    original = original + '.zip'
+if original.endswith('.zip'):
+    out_dir = f'{RAW}/original'
+    if not os.path.isdir(out_dir):
+        with zipfile.ZipFile(original) as zf:
+            zf.extractall(out_dir)
+    original = out_dir
+assert os.path.isdir(original), f'Original dataset not found: {original}'
+add_folder_dataset(original, 'original')
+
+for ds in ROBOFLOW_DATASETS:
+    add_roboflow_detection(ds)
+
+for ds in MENDELEY:
+    add_folder_dataset(f'{RAW}/{ds["name"]}', ds['name'])
+
+counts = Counter(c for c, *_ in items)
+print('Images per PestWatch class:')
+for c in PESTWATCH_CLASSES:
+    print(f'  {c:22s} {counts.get(c, 0):6d}')
+print('\nLeft out on purpose:', dict(skipped))
+missing = [c for c in PESTWATCH_CLASSES if counts.get(c, 0) == 0]
+assert not missing, f'No images found for: {missing}'
+
+# %% [markdown]
+# ## 6. Split 80/10/10 by source photo, then write the dataset folders
+
+# %%
+import random
+from PIL import Image, ImageOps
+
+random.seed(SEED)
+DATA = '/content/pestwatch_cls'
+shutil.rmtree(DATA, ignore_errors=True)
+
+by_class_group = defaultdict(lambda: defaultdict(list))
+for cls, path, box, group in items:
+    by_class_group[cls][group].append((path, box))
+
+
+def save_image(path, box, dest):
+    img = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
+    if box is not None:
+        # Context crop: a square around the box, big enough to show the leaf or fruit
+        # (like a farmer's close-up photo), not just the tiny lesion or insect.
+        cx, cy, w, h = box
+        W, H = img.size
+        side = max(3 * max(w * W, h * H), 0.4 * min(W, H))
+        side = min(side, W, H)
+        x1 = min(max(0, cx * W - side / 2), W - side)
+        y1 = min(max(0, cy * H - side / 2), H - side)
+        img = img.crop((x1, y1, x1 + side, y1 + side))
+    img.thumbnail((448, 448))
+    img.save(dest, quality=92)
+    return True
+
+
+split_counts = defaultdict(Counter)
+for cls, groups in by_class_group.items():
+    keys = sorted(groups)
+    random.shuffle(keys)
+    n = len(keys)
+    n_val = max(1, round(n * 0.1))
+    n_test = max(1, round(n * 0.1))
+    splits = {
+        'test': keys[:n_test],
+        'val': keys[n_test:n_test + n_val],
+        'train': keys[n_test + n_val:],
+    }
+    for split, split_keys in splits.items():
+        os.makedirs(f'{DATA}/{split}/{cls}', exist_ok=True)
+        files = [f for k in split_keys for f in groups[k]]
+        if split == 'train' and len(files) > MAX_TRAIN_PER_CLASS:
+            files = random.sample(files, MAX_TRAIN_PER_CLASS)
+        written = []
+        for i, (path, box) in enumerate(files):
+            dest = f'{DATA}/{split}/{cls}/{i:05d}.jpg'
+            try:
+                if save_image(path, box, dest):
+                    written.append(dest)
+            except Exception as e:
+                print('skip broken image', path, e)
+        # oversample small classes in TRAIN only (duplicates are augmented during training)
+        if split == 'train' and written and len(written) < MIN_TRAIN_PER_CLASS:
+            extra = MIN_TRAIN_PER_CLASS - len(written)
+            for j in range(extra):
+                shutil.copy(written[j % len(written)], f'{DATA}/{split}/{cls}/dup{j:05d}.jpg')
+            split_counts[split][cls] = MIN_TRAIN_PER_CLASS
+        else:
+            split_counts[split][cls] = len(written)
+
+print(f'{"class":22s} {"train":>6s} {"val":>5s} {"test":>5s}')
+for c in PESTWATCH_CLASSES:
+    print(f'{c:22s} {split_counts["train"][c]:6d} {split_counts["val"][c]:5d} {split_counts["test"][c]:5d}')
+
+# %% [markdown]
+# ## 7. Train YOLOv8n-cls
+
+# %%
+from ultralytics import YOLO
+
+model = YOLO('yolov8n-cls.pt')
+results = model.train(
+    data=DATA,
+    epochs=EPOCHS,
+    imgsz=IMG_SIZE,
+    batch=64,
+    patience=8,
+    seed=SEED,
+    project='/content/runs',
+    name='pestwatch',
+    exist_ok=True,
+)
+best_path = '/content/runs/pestwatch/weights/best.pt'
+
+# %% [markdown]
+# ## 8. Evaluate on the held-out TEST set (accuracy, F1, confusion matrix)
+
+# %%
+import json
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay
+
+best = YOLO(best_path)
+names = best.names  # index -> class name, same order as the exported ONNX
+y_true, y_pred = [], []
+for cls in sorted(os.listdir(f'{DATA}/test')):
+    for path in glob.glob(f'{DATA}/test/{cls}/*.jpg'):
+        r = best.predict(path, imgsz=IMG_SIZE, verbose=False)[0]
+        y_true.append(cls)
+        y_pred.append(names[int(r.probs.top1)])
+
+labels = [names[i] for i in sorted(names)]
+report = classification_report(y_true, y_pred, labels=labels, digits=3, zero_division=0)
+print(report)
+
+cm = confusion_matrix(y_true, y_pred, labels=labels)
+fig, ax = plt.subplots(figsize=(14, 12))
+ConfusionMatrixDisplay(cm, display_labels=labels).plot(ax=ax, xticks_rotation=90, colorbar=False)
+plt.title('PestWatch AI — confusion matrix (test set)')
+plt.tight_layout()
+plt.savefig('/content/confusion_matrix.png', dpi=150)
+plt.show()
+
+acc = float(np.mean(np.array(y_true) == np.array(y_pred)))
+macro_f1 = classification_report(y_true, y_pred, labels=labels, output_dict=True, zero_division=0)['macro avg']['f1-score']
+print(f'Test accuracy: {acc:.3f}   Macro F1: {macro_f1:.3f}   (capstone target: 0.85)')
+
+# %% [markdown]
+# ## 9. Export ONNX and save everything to Drive
+
+# %%
+onnx_path = best.export(format='onnx', imgsz=IMG_SIZE, simplify=True)
+
+OUT = f'{DRIVE_DIR}/model_output'
+os.makedirs(OUT, exist_ok=True)
+shutil.copy(onnx_path, f'{OUT}/best.onnx')
+shutil.copy(best_path, f'{OUT}/best.pt')
+shutil.copy('/content/confusion_matrix.png', f'{OUT}/confusion_matrix.png')
+with open(f'{OUT}/classification_report.txt', 'w') as f:
+    f.write(report)
+    f.write(f'\nTest accuracy: {acc:.4f}\nMacro F1: {macro_f1:.4f}\n')
+with open(f'{OUT}/classes.json', 'w') as f:
+    json.dump(
+        [{'index': i, 'name': names[i], 'type': PESTWATCH_CLASSES[names[i]]} for i in sorted(names)],
+        f,
+        indent=2,
+    )
+with open(f'{OUT}/dataset_counts.json', 'w') as f:
+    json.dump({s: dict(c) for s, c in split_counts.items()}, f, indent=2)
+
+print('Saved to', OUT)
+print(sorted(os.listdir(OUT)))
