@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\AppNotification;
 use App\Support\Abilities;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -39,6 +40,8 @@ class AuthController extends Controller
             'barangay' => $data['barangay'] ?? null,
             'phone'    => $data['phone'] ?? null,
         ]);
+
+        $user->notify(new AppNotification('welcome'));
 
         return $this->ok($this->tokenPayload($user, Abilities::forUser($user)), 'Registered successfully.', 201);
     }

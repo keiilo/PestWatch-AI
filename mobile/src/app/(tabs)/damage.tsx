@@ -15,12 +15,14 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { partLabel } from '@/labels';
 import { centered } from '@/layout';
-import { card, colors, radius, screenPadding, text, TOUCH_TARGET } from '@/theme';
+import { card, colors, makeStyles, radius, screenPadding, text, TOUCH_TARGET, useColors } from '@/theme';
 import { Scan, Severity } from '@/types';
 
 const LEVELS: Severity[] = ['low', 'moderate', 'high'];
 
 export default function DamageScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { t } = useLanguage();
@@ -172,7 +174,7 @@ export default function DamageScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   pad: { padding: 20, gap: 14 },
   container: screenPadding,
@@ -187,7 +189,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -197,4 +199,4 @@ const styles = StyleSheet.create({
   note: text.caption,
   affectedRow: { ...card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   affectedValue: { fontSize: 14, fontWeight: '600', color: colors.accent },
-});
+}));

@@ -24,7 +24,7 @@ import { IS_MOCK_AI } from '@/constants';
 import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors, radius, text, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, radius, text, TOUCH_TARGET, useColors } from '@/theme';
 import { Scan } from '@/types';
 
 function isoDaysAgo(days: number): string {
@@ -32,6 +32,8 @@ function isoDaysAgo(days: number): string {
 }
 
 export default function HistoryScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useLanguage();
   const [search, setSearch] = useState('');
@@ -300,7 +302,7 @@ export default function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { padding: 20, paddingBottom: 40, gap: 12 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -331,7 +333,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -349,4 +351,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

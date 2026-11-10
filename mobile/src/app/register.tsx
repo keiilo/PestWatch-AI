@@ -9,10 +9,11 @@ import { TextField } from '@/components/TextField';
 import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors } from '@/theme';
+import { colors, makeStyles } from '@/theme';
 import { isValidEmail } from '@/validation';
 
 export default function RegisterScreen() {
+  const styles = useStyles();
   const { register } = useAuth();
   const { t } = useLanguage();
   const [name, setName] = useState('');
@@ -143,7 +144,7 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   container: { padding: 24, paddingBottom: 32, flexGrow: 1 },
@@ -151,4 +152,4 @@ const styles = StyleSheet.create({
   link: { color: colors.accent, fontSize: 14, fontWeight: '600', paddingVertical: 12 },
   muted: { color: colors.textMuted, fontSize: 14 },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 16 },
-});
+}));

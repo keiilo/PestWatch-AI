@@ -393,19 +393,28 @@ for c in PESTWATCH_CLASSES:
 # %%
 from ultralytics import YOLO
 
-model = YOLO('yolov8n-cls.pt')
-results = model.train(
-    data=DATA,
-    epochs=EPOCHS,
-    imgsz=IMG_SIZE,
-    batch=64,
-    patience=8,
-    seed=SEED,
-    project='/content/runs',
-    name='pestwatch',
-    exist_ok=True,
-)
-best_path = '/content/runs/pestwatch/weights/best.pt'
+# Naka-save sa Drive ang progress: kapag na-disconnect ang Colab, ituloy mula sa huling epoch
+# (Run all ulit; pareho ang hati ng dataset dahil pareho ang SEED).
+RUN_DIR = f'{DRIVE_DIR}/runs/pestwatch'
+last_path = f'{RUN_DIR}/weights/last.pt'
+
+if os.path.isfile(last_path):
+    print('Itinutuloy ang training mula sa', last_path)
+    results = YOLO(last_path).train(resume=True)
+else:
+    model = YOLO('yolov8n-cls.pt')
+    results = model.train(
+        data=DATA,
+        epochs=EPOCHS,
+        imgsz=IMG_SIZE,
+        batch=64,
+        patience=8,
+        seed=SEED,
+        project=f'{DRIVE_DIR}/runs',
+        name='pestwatch',
+        exist_ok=True,
+    )
+best_path = f'{RUN_DIR}/weights/best.pt'
 
 # %% [markdown]
 # ## 8. Evaluate on the held-out TEST set (accuracy, F1, confusion matrix)

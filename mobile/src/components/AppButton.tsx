@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { colors, makeStyles, radius, useColors } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -28,6 +28,8 @@ export function AppButton({
   style,
   hint,
 }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const isPrimary = variant === 'primary';
   const inactive = disabled || loading;
   const isDanger = variant === 'danger';
@@ -62,7 +64,7 @@ export function AppButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -73,9 +75,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   primary: { backgroundColor: colors.primary },
-  outline: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   danger: { borderColor: colors.dangerText },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.5 },
   text: { fontSize: 16, fontWeight: '600' },
-});
+}));

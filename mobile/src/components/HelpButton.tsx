@@ -3,7 +3,7 @@ import React from 'react';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 
 import { translate } from '@/i18n/LanguageContext';
-import { colors, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, TOUCH_TARGET, useColors } from '@/theme';
 
 type Props = {
   // Ang paliwanag na lalabas kapag pinindot, at babasahin ng screen reader.
@@ -14,6 +14,8 @@ type Props = {
 // Maliit na "?" button. Para sa mga hindi sanay sa app, may simpleng
 // paliwanag dito; para naman sa TalkBack/VoiceOver, binabasa ang text.
 export function HelpButton({ text, title }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const heading = title ?? translate('help.title');
 
   return (
@@ -30,15 +32,15 @@ export function HelpButton({ text, title }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   button: {
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
     borderRadius: TOUCH_TARGET / 2,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

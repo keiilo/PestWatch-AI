@@ -3,7 +3,6 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -19,6 +18,7 @@ import { AppButton } from '@/components/AppButton';
 import { EggplantHero } from '@/components/EggplantHero';
 import { HelpButton } from '@/components/HelpButton';
 import { LanguageSheet } from '@/components/LanguageSheet';
+import { NotificationSheet } from '@/components/NotificationSheet';
 import { Logo } from '@/components/Logo';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
@@ -26,10 +26,12 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { firstName, formatRelative, greeting, partLabel } from '@/labels';
 import { centered } from '@/layout';
 import { scanStatus } from '@/status';
-import { colors, radius, text, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, radius, text, TOUCH_TARGET, useColors } from '@/theme';
 import { Scan } from '@/types';
 
 function ScanRow({ scan, onPress }: { scan: Scan; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLanguage();
   const status = scanStatus(scan);
 
@@ -53,6 +55,8 @@ function ScanRow({ scan, onPress }: { scan: Scan; onPress: () => void }) {
 }
 
 export default function HomeScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useLanguage();
   const { user } = useAuth();
@@ -62,6 +66,8 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [scans, setScans] = useState<Scan[]>([]);
   const [langOpen, setLangOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -72,6 +78,11 @@ export default function HomeScreen() {
     } finally {
       setLoading(false);
     }
+    // Bilang ng hindi pa nababasang notification (para sa pulang badge sa 🔔)
+    api
+      .get('/notifications')
+      .then((res) => setUnread(res.data.data.unread_count))
+      .catch(() => undefined);
   }, []);
 
   useFocusEffect(
@@ -97,12 +108,17 @@ export default function HomeScreen() {
             </Pressable>
             <Pressable
               style={styles.bellButton}
-              onPress={() => Alert.alert(t('home.notifTitle'), t('home.notifBody'))}
+              onPress={() => setNotifOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={t('home.notifTitle')}
+              accessibilityLabel={unread > 0 ? `${t('home.notifTitle')} (${unread})` : t('home.notifTitle')}
               hitSlop={6}
             >
-              <Ionicons name="notifications-outline" size={20} color={colors.text} />
+              <Ionicons name={unread > 0 ? 'notifications' : 'notifications-outline'} size={20} color={colors.text} />
+              {unread > 0 ? (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{unread > 9 ? '9+' : unread}</Text>
+                </View>
+              ) : null}
             </Pressable>
             <HelpButton text={t('help.home')} />
           </View>
@@ -186,11 +202,12 @@ export default function HomeScreen() {
       </ScrollView>
 
       <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
+      <NotificationSheet visible={notifOpen} onClose={() => setNotifOpen(false)} onUnreadChange={setUnread} />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { padding: 20, paddingBottom: 32 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -209,10 +226,26 @@ const styles = StyleSheet.create({
     borderRadius: TOUCH_TARGET / 2,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Pulang bilang ng hindi pa nababasang notification
+  badge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: colors.dangerText,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.background,
+  },
+  badgeText: { color: colors.white, fontSize: 10, fontWeight: '800' },
   hello: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 20 },
   helloSub: { fontSize: 14, color: colors.textMuted, marginTop: 4, marginBottom: 16 },
   hero: {
@@ -229,7 +262,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 110,
-    backgroundColor: '#E4D8EF',
+    backgroundColor: colors.heroCircle,
   },
   heroArt: { position: 'absolute', right: 6, top: 8 },
   heroText: { gap: 8 },
@@ -255,7 +288,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
@@ -282,11 +315,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   guideBody: { flex: 1 },
   guideTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   guideText: { fontSize: 13, color: colors.textMuted, marginTop: 2, lineHeight: 18 },
-});
+}));

@@ -4,9 +4,11 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
-import { colors, radius } from '@/theme';
+import { colors, makeStyles, radius, useColors } from '@/theme';
 
 export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { language, setLanguage, t } = useLanguage();
 
   return (
@@ -44,10 +46,10 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 28 },
+const useStyles = makeStyles(() => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', padding: 28 },
   sheet: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: 18,
     gap: 8,
@@ -74,4 +76,4 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '600', color: colors.text },
   nameSelected: { color: colors.accent },
   sub: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
-});
+}));

@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateScanRequest;
 use App\Http\Resources\ScanResource;
 use App\Models\Pest;
 use App\Models\Scan;
+use App\Notifications\AppNotification;
 use App\Services\ScanAnalyzer;
 use App\Traits\ShapesScans;
 use Illuminate\Http\Request;
@@ -85,6 +86,22 @@ class ScanController extends Controller
 
             return $scan;
         });
+
+        // Notification: tapos na ang scan (kasama ang pinakamalamang na peste)
+        $top = $scan->detections()->with('pest')->orderByDesc('confidence')->first();
+        $request->user()->notify(new AppNotification('scan_ready', [
+            'scan_id' => $scan->id,
+            'pest' => $top?->pest?->name,
+            'confidence' => $top ? round((float) $top->confidence, 4) : null,
+        ]));
+
+        // Babala agad kung HIGH na ang severity mula sa AI
+        if ($scan->severity === 'high') {
+            $request->user()->notify(new AppNotification('high_severity', [
+                'scan_id' => $scan->id,
+                'pest' => $top?->pest?->name,
+            ]));
+        }
 
         return $this->ok(
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
@@ -189,7 +206,16 @@ class ScanController extends Controller
             'severity' => ['required', 'in:none,low,moderate,high'],
         ]);
 
+        $wasHigh = $scan->severity === 'high';
         $scan->update(['severity' => $data['severity']]);
+
+        // Notification: babala kapag naging HIGH ang severity
+        if ($data['severity'] === 'high' && ! $wasHigh) {
+            $request->user()->notify(new AppNotification('high_severity', [
+                'scan_id' => $scan->id,
+                'pest' => $this->topPestName($scan),
+            ]));
+        }
 
         return $this->ok(
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
@@ -249,11 +275,26 @@ class ScanController extends Controller
     {
         $this->authorize('update', $scan);
 
+        $alreadySaved = $scan->recommendations_saved_at !== null;
         $scan->update(['recommendations_saved_at' => now()]);
+
+        // Notification: na-save ang IPM recommendations (isang beses lang bawat scan)
+        if (! $alreadySaved) {
+            $scan->user->notify(new AppNotification('recommendations_saved', [
+                'scan_id' => $scan->id,
+                'pest' => $this->topPestName($scan),
+            ]));
+        }
 
         return $this->ok(
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
             'Recommendations saved.'
         );
+    }
+
+    // Pangalan ng pinakamalamang na peste o sakit sa scan (para sa notification)
+    private function topPestName(Scan $scan): ?string
+    {
+        return $scan->detections()->with('pest')->orderByDesc('confidence')->first()?->pest?->name;
     }
 }

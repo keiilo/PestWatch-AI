@@ -12,7 +12,7 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { pestLabel, typeLabel } from '@/labels';
 import { centered } from '@/layout';
-import { colors, radius, text, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, radius, text, TOUCH_TARGET, useColors } from '@/theme';
 import { Pest } from '@/types';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -24,6 +24,8 @@ const TYPE_ICONS: Record<string, IconName> = {
 };
 
 export default function GuideScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useLanguage();
   const [search, setSearch] = useState('');
@@ -138,7 +140,7 @@ export default function GuideScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { padding: 20, paddingBottom: 40, gap: 12 },
   subtitle: { fontSize: 14, color: colors.textMuted },
@@ -157,7 +159,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
@@ -187,4 +189,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

@@ -3,11 +3,12 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { IS_MOCK_AI } from '@/constants';
 import { translate } from '@/i18n/LanguageContext';
-import { colors, PHOTO_HEIGHT, radius } from '@/theme';
+import { colors, makeStyles, PHOTO_HEIGHT, radius } from '@/theme';
 
 type Props = { uri: string; label?: string; mock?: boolean; height?: number };
 
 export function PhotoCard({ uri, label, mock = false, height = PHOTO_HEIGHT }: Props) {
+  const styles = useStyles();
   const text = label ?? translate('photo.label');
 
   return (
@@ -32,14 +33,14 @@ export function PhotoCard({ uri, label, mock = false, height = PHOTO_HEIGHT }: P
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.field },
   image: { width: '100%', height: '100%' },
   label: {
     position: 'absolute',
     top: 10,
     left: 10,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   mockText: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -62,4 +63,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     overflow: 'hidden',
   },
-});
+}));

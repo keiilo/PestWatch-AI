@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PestController;
 use App\Http\Controllers\PestRecommendationController;
@@ -28,6 +29,13 @@ Route::get('/pests/{pest}/recommendations', [PestRecommendationController::class
 Route::middleware('auth:api')->group(function () {
     Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Notifications (sariling notifications lang)
+    Route::middleware('ability:profile:read')->group(function () {
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::patch('/notifications/{id}/read', [NotificationController::class, 'read']);
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+    });
 
     // Profile
     Route::get('/me', [AuthController::class, 'me'])

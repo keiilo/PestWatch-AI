@@ -15,11 +15,14 @@ import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
 import { centered } from '@/layout';
-import { card, colors, radius, TOUCH_TARGET } from '@/theme';
+import { card, colors, makeStyles, radius, TOUCH_TARGET, useColors, useTheme } from '@/theme';
 
 export default function ProfileScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { user, updateUser, logout } = useAuth();
   const { t, language } = useLanguage();
+  const { appearance, setAppearance } = useTheme();
   const router = useRouter();
 
   const [name, setName] = useState(user?.name ?? '');
@@ -210,6 +213,37 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Pressable>
 
+          {/* Appearance: sundan ang phone, o piliin ang Light/Dark */}
+          <View style={styles.appearanceCard}>
+            <View style={styles.appearanceHead}>
+              <View style={styles.languageIcon}>
+                <Ionicons name="contrast-outline" size={18} color={colors.primary} />
+              </View>
+              <Text style={styles.languageLabel}>{t('profile.appearance')}</Text>
+            </View>
+            <View style={styles.segment} accessibilityRole="radiogroup">
+              {(['system', 'light', 'dark'] as const).map((option) => {
+                const active = appearance === option;
+                const icon = option === 'system' ? 'phone-portrait-outline' : option === 'light' ? 'sunny-outline' : 'moon-outline';
+                return (
+                  <Pressable
+                    key={option}
+                    style={[styles.segmentItem, active && styles.segmentActive]}
+                    onPress={() => setAppearance(option)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active, selected: active }}
+                    accessibilityLabel={t(`appearance.${option}`)}
+                  >
+                    <Ionicons name={icon} size={16} color={active ? colors.white : colors.text} />
+                    <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
+                      {t(`appearance.${option}`)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
           <AppButton title={t('profile.save')} onPress={save} loading={saving} disabled={!dirty} />
           <View style={styles.gap} />
           <AppButton title={t('profile.logout')} variant="danger" icon="log-out-outline" onPress={confirmLogout} />
@@ -221,7 +255,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   container: { padding: 20, paddingBottom: 40 },
@@ -271,8 +305,29 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     minHeight: 56,
-    marginBottom: 20,
+    marginBottom: 12,
   },
+  appearanceCard: { ...card, marginBottom: 20 },
+  appearanceHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  segment: {
+    flexDirection: 'row',
+    gap: 6,
+    padding: 4,
+    borderRadius: radius.md,
+    backgroundColor: colors.field,
+  },
+  segmentItem: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    minHeight: TOUCH_TARGET,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentActive: { backgroundColor: colors.primary },
+  segmentText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  segmentTextActive: { color: colors.white },
   languageIcon: {
     width: 32,
     height: 32,
@@ -284,4 +339,4 @@ const styles = StyleSheet.create({
   languageLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
   languageValue: { fontSize: 14, color: colors.accent, fontWeight: '600' },
   gap: { height: 12 },
-});
+}));

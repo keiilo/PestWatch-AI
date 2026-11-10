@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { card, colors, text } from '@/theme';
+import { card, colors, makeStyles, text, useColors } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -12,6 +12,8 @@ type Props = { title: string; text: string; icon: IconName; tone?: 'green' | 'pu
 // Ang chemical (purple) lang ang may kulay na background, dahil babala ito na dapat
 // may gabay ng technician.
 export function IpmSection({ title, text: body, icon, tone = 'green' }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const purple = tone === 'purple';
   const fg = purple ? colors.accent : colors.primary;
 
@@ -40,11 +42,11 @@ export const IPM_ICONS = {
   safety: 'shield-checkmark-outline',
 } as const;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   section: card,
   caution: { backgroundColor: colors.accentTint, borderColor: colors.accentTint },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   title: { ...text.section, flex: 1 },
   body: { ...text.body, flexShrink: 1 },
-});
+}));

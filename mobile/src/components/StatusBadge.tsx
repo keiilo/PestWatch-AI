@@ -2,22 +2,20 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { Colors, makeStyles, radius, useColors } from '@/theme';
 
-const TONES = {
-  warning: { bg: colors.warningBg, fg: colors.warningText, icon: 'warning-outline' },
-  success: { bg: colors.successBg, fg: colors.successText, icon: 'checkmark-circle-outline' },
-  neutral: { bg: colors.accentTint, fg: colors.accent, icon: 'help-circle-outline' },
-} as const;
+type Tone = 'warning' | 'success' | 'neutral';
 
-export const StatusBadge = React.memo(function StatusBadge({
-  label,
-  tone,
-}: {
-  label: string;
-  tone: keyof typeof TONES;
-}) {
-  const t = TONES[tone];
+// Kinukuha sa kasalukuyang tema (light/dark)
+function toneLook(c: Colors, tone: Tone) {
+  if (tone === 'warning') return { bg: c.warningBg, fg: c.warningText, icon: 'warning-outline' as const };
+  if (tone === 'success') return { bg: c.successBg, fg: c.successText, icon: 'checkmark-circle-outline' as const };
+  return { bg: c.accentTint, fg: c.accent, icon: 'help-circle-outline' as const };
+}
+
+export const StatusBadge = React.memo(function StatusBadge({ label, tone }: { label: string; tone: Tone }) {
+  const styles = useStyles();
+  const t = toneLook(useColors(), tone);
 
   return (
     <View style={[styles.badge, { backgroundColor: t.bg }]}>
@@ -27,16 +25,18 @@ export const StatusBadge = React.memo(function StatusBadge({
   );
 });
 
-const styles = StyleSheet.create({
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    alignSelf: 'flex-start',
-    borderRadius: radius.sm,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginTop: 6,
-  },
-  text: { fontSize: 12, fontWeight: '600' },
-});
+const useStyles = makeStyles(() =>
+  StyleSheet.create({
+    badge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      alignSelf: 'flex-start',
+      borderRadius: radius.sm,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      marginTop: 6,
+    },
+    text: { fontSize: 12, fontWeight: '600' },
+  })
+);

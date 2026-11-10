@@ -14,10 +14,12 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { partLabel, pestLabel } from '@/labels';
 import { centered } from '@/layout';
-import { card, colors, radius, screenPadding, text } from '@/theme';
+import { card, colors, makeStyles, radius, screenPadding, text, useColors } from '@/theme';
 import { Scan } from '@/types';
 
 export default function RecommendationsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { t } = useLanguage();
@@ -189,7 +191,7 @@ export default function RecommendationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   pad: { padding: 20, gap: 14 },
   container: screenPadding,
@@ -217,4 +219,4 @@ const styles = StyleSheet.create({
   checklist: { ...card, gap: 8 },
   checkTitle: { ...text.section, marginBottom: 4 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-});
+}));

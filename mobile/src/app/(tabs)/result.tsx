@@ -23,10 +23,12 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { partLabel, pestLabel } from '@/labels';
 import { centered } from '@/layout';
-import { card, colors, radius, screenPadding, text, TOUCH_TARGET } from '@/theme';
+import { card, colors, makeStyles, radius, screenPadding, text, TOUCH_TARGET, useColors } from '@/theme';
 import { Scan } from '@/types';
 
 export default function ResultScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { id, aiPrediction, aiConfidence } =
     useLocalSearchParams<{
       id: string;
@@ -411,7 +413,7 @@ export default function ResultScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   pad: { padding: 20, gap: 14 },
   container: screenPadding,
@@ -448,4 +450,4 @@ const styles = StyleSheet.create({
   linkWrap: { alignSelf: 'center', minHeight: TOUCH_TARGET, justifyContent: 'center', paddingHorizontal: 12 },
   link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
   disclaimer: { ...text.caption, textAlign: 'center' },
-});
+}));

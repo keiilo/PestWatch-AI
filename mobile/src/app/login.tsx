@@ -10,10 +10,12 @@ import { TextField } from '@/components/TextField';
 import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, TOUCH_TARGET, useColors } from '@/theme';
 import { isValidEmail } from '@/validation';
 
 export default function LoginScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { login } = useAuth();
   const { t } = useLanguage();
   const router = useRouter();
@@ -129,7 +131,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   container: { padding: 24, paddingBottom: 32, flexGrow: 1 },
@@ -147,7 +149,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1.5,
     borderColor: colors.textMuted,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -158,4 +160,4 @@ const styles = StyleSheet.create({
   link: { color: colors.accent, fontSize: 14, fontWeight: '600', paddingVertical: 12 },
   muted: { color: colors.textMuted, fontSize: 14 },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 16 },
-});
+}));

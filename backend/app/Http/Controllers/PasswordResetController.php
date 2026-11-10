@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\AppNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -105,6 +106,8 @@ class PasswordResetController extends Controller
         $user->update(['password' => $data['password']]); // hashed cast ng model
         DB::table('password_reset_tokens')->where('email', $email)->delete();
         Cache::forget($this->attemptsKey($email));
+
+        $user->notify(new AppNotification('password_changed'));
 
         return $this->ok([], 'Password updated. You can now log in.');
     }

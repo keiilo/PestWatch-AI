@@ -2,11 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { colors, makeStyles, radius, useColors } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 export function Tip({ text, icon = 'shield-checkmark-outline' }: { text: string; icon?: IconName }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.box}>
       <Ionicons name={icon} size={16} color={colors.primary} />
@@ -15,7 +17,7 @@ export function Tip({ text, icon = 'shield-checkmark-outline' }: { text: string;
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -27,4 +29,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   text: { fontSize: 13, color: colors.text, flexShrink: 1 },
-});
+}));

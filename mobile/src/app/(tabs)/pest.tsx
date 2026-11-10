@@ -13,7 +13,7 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { pestLabel, typeLabel } from '@/labels';
 import { centered } from '@/layout';
-import { colors, radius, screenPadding, text, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, radius, screenPadding, text, TOUCH_TARGET, useColors } from '@/theme';
 import { Pest, Recommendation } from '@/types';
 
 type PestDetail = Pest & { recommendations?: Recommendation[] };
@@ -21,6 +21,8 @@ type PestDetail = Pest & { recommendations?: Recommendation[] };
 const LEVELS = ['low', 'moderate', 'high'];
 
 export default function PestScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { t } = useLanguage();
@@ -145,7 +147,7 @@ export default function PestScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   pad: { padding: 20, gap: 14 },
   loader: { marginTop: 40 },
@@ -173,10 +175,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   levelActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   levelText: { fontSize: 13, color: colors.text },
   levelTextActive: { color: colors.white, fontWeight: '700' },
   consult: { fontSize: 13, fontWeight: '700', color: colors.primary },
-});
+}));

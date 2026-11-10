@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors, radius } from '@/theme';
+import { colors, makeStyles, radius, useColors } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -38,6 +38,8 @@ function tabForPath(pathname: string): string | null {
 // Sariling tab bar. Hindi ito umaasa sa tab bar ng library, kaya laging
 // nakikita ang mga icon at laging nasa ilalim ng lahat ng screen.
 export function AppTabBar() {
+  const colors = useColors();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const pathname = usePathname();
@@ -94,9 +96,9 @@ export function AppTabBar() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   bar: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: 8,
@@ -113,4 +115,4 @@ const styles = StyleSheet.create({
   pillActive: { backgroundColor: colors.accentTint },
   label: { fontSize: 12, fontWeight: '500', maxWidth: '100%' },
   labelActive: { fontWeight: '700' },
-});
+}));

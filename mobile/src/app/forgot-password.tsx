@@ -12,11 +12,13 @@ import { TextField } from '@/components/TextField';
 import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, TOUCH_TARGET, useColors } from '@/theme';
 import { isValidEmail } from '@/validation';
 
 // Dalawang hakbang: (1) email → ipadala ang code, (2) code + bagong password → palitan.
 export default function ForgotPasswordScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useLanguage();
   const [step, setStep] = useState<'email' | 'reset'>('email');
@@ -179,7 +181,7 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   container: { padding: 24, paddingBottom: 32, flexGrow: 1 },
@@ -187,7 +189,7 @@ const styles = StyleSheet.create({
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
     borderRadius: TOUCH_TARGET / 2,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -196,4 +198,4 @@ const styles = StyleSheet.create({
   gap: { height: 16 },
   resend: { alignSelf: 'center', minHeight: TOUCH_TARGET, justifyContent: 'center', marginTop: 8 },
   link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
-});
+}));

@@ -1,13 +1,15 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/theme';
+import { colors, makeStyles, useColors } from '@/theme';
 
 // Ang talong na may sombrero (mula sa app icon), walang background.
 export const MASCOT = require('../../assets/images/mascot.png');
 export const MASCOT_RATIO = 374 / 534; // lapad / taas
 
 export function Logo({ size = 20 }: { size?: number }) {
+  const colors = useColors();
+  const styles = useStyles();
   const height = Math.round(size * 1.6);
 
   return (
@@ -20,7 +22,7 @@ export function Logo({ size = 20 }: { size?: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   text: { fontWeight: '700', color: colors.primary },
-});
+}));

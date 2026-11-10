@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { translate } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, TOUCH_TARGET, useColors } from '@/theme';
 
 import { HelpButton } from './HelpButton';
 
@@ -18,6 +18,8 @@ export function ScreenHeader({
   onBack?: () => void;
   help?: string;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const router = useRouter();
 
   function goBack() {
@@ -49,7 +51,7 @@ export function ScreenHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 20 },
   back: {
     width: TOUCH_TARGET,
@@ -59,7 +61,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   title: { flex: 1, fontSize: 20, fontWeight: '700', color: colors.text },
-});
+}));

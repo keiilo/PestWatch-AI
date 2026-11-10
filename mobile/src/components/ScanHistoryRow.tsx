@@ -7,7 +7,7 @@ import { SeverityBadge } from '@/components/SeverityBadge';
 import { IS_MOCK_AI } from '@/constants';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { formatDate, formatTime, pestLabel } from '@/labels';
-import { colors, radius } from '@/theme';
+import { colors, makeStyles, radius, useColors } from '@/theme';
 import { Scan } from '@/types';
 
 type Props = {
@@ -25,6 +25,8 @@ const ACTION_WIDTH = 84;
 // - Swipe pa-kaliwa: Archive (o Unarchive) at Delete
 // - Long-press: parehong mga action sa isang menu (mas madali para sa hindi sanay mag-swipe)
 export function ScanHistoryRow({ scan, onOpen, onToggleArchive, onDelete }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLanguage();
   const swipeRef = useRef<SwipeableMethods>(null);
 
@@ -122,13 +124,13 @@ export function ScanHistoryRow({ scan, onOpen, onToggleArchive, onDelete }: Prop
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   swipe: { borderRadius: radius.md },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
@@ -150,4 +152,4 @@ const styles = StyleSheet.create({
   archive: { backgroundColor: colors.textMuted },
   delete: { backgroundColor: colors.dangerText },
   actionText: { color: colors.white, fontSize: 12, fontWeight: '700' },
-});
+}));

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { colors, makeStyles, radius, useColors } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -19,6 +19,8 @@ type Props = TextInputProps & {
 };
 
 export function TextField({ label, icon, secure = false, error, hideLabel = false, plain = false, ...rest }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const [hidden, setHidden] = useState(secure);
   const hasError = Boolean(error);
 
@@ -58,7 +60,7 @@ export function TextField({ label, icon, secure = false, error, hideLabel = fals
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   wrap: { marginBottom: 16 },
   label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 6 },
   field: {
@@ -72,7 +74,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     minHeight: 52,
   },
-  fieldPlain: { backgroundColor: colors.white, minHeight: 56, borderRadius: 14 },
+  fieldPlain: { backgroundColor: colors.surface, minHeight: 56, borderRadius: 14 },
   fieldError: { borderColor: colors.dangerText, borderWidth: 1.5 },
   input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 12 },
   errorBox: {
@@ -88,4 +90,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   errorText: { flex: 1, color: colors.dangerText, fontSize: 13, fontWeight: '600' },
-});
+}));

@@ -26,11 +26,13 @@ import { Tip } from '@/components/Tip';
 import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { card, colors, radius, screenPadding, text } from '@/theme';
+import { card, colors, makeStyles, radius, screenPadding, text, useColors } from '@/theme';
 
 type Mode = 'camera' | 'selected' | 'warning' | 'analyzing';
 
 export default function ScanScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useLanguage();
   const cameraRef = useRef<CameraView>(null);
@@ -250,7 +252,7 @@ export default function ScanScreen() {
 
 const CORNER = 28;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: screenPadding,
   subtitle: { ...text.body, color: colors.textMuted },
@@ -270,7 +272,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     left: 10,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -334,4 +336,4 @@ const styles = StyleSheet.create({
   },
   analyzingTitle: { ...text.section, textAlign: 'center' },
   analyzingText: { ...text.caption, textAlign: 'center' },
-});
+}));

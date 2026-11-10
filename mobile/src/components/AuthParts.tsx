@@ -6,10 +6,11 @@ import { LanguageSheet } from '@/components/LanguageSheet';
 import { Logo, MASCOT, MASCOT_RATIO } from '@/components/Logo';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
-import { colors, radius, TOUCH_TARGET } from '@/theme';
+import { colors, makeStyles, radius, TOUCH_TARGET, useColors } from '@/theme';
 
 // Mapusyaw na lila na background sa itaas ng Login at Register.
 export function AuthBackdrop() {
+  const styles = useStyles();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <View style={styles.blobTop} />
@@ -20,6 +21,8 @@ export function AuthBackdrop() {
 
 // Logo sa kaliwa, pagpili ng wika sa kanan.
 export function AuthTopBar() {
+  const colors = useColors();
+  const styles = useStyles();
   const { language, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const current = LANGUAGES.find((l) => l.code === language)?.name ?? '';
@@ -53,6 +56,7 @@ function splitHighlight(title: string): [string, string, string] {
 
 // Malaking title at subtitle sa kaliwa, mascot sa kanan.
 export function AuthHero({ title, subtitle }: { title: string; subtitle: string }) {
+  const styles = useStyles();
   const [before, highlight, after] = splitHighlight(title);
 
   return (
@@ -75,6 +79,7 @@ export function AuthHero({ title, subtitle }: { title: string; subtitle: string 
 
 // Guhit na may "or continue with" sa gitna.
 export function OrDivider() {
+  const styles = useStyles();
   const { t } = useLanguage();
   return (
     <View style={styles.divider}>
@@ -89,6 +94,8 @@ type Provider = 'google' | 'github';
 
 // Mga button ng Google at GitHub.
 export function SocialButtons({ onPress }: { onPress: (provider: Provider) => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.socialRow}>
       <Pressable
@@ -115,6 +122,8 @@ export function SocialButtons({ onPress }: { onPress: (provider: Provider) => vo
 
 // "Your data is safe with us" na card.
 export function SafeNote() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLanguage();
   return (
     <View style={styles.safeCard} accessible>
@@ -129,7 +138,7 @@ export function SafeNote() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => StyleSheet.create({
   blobTop: {
     position: 'absolute',
     top: -160,
@@ -138,7 +147,7 @@ const styles = StyleSheet.create({
     height: 420,
     borderBottomLeftRadius: 260,
     borderBottomRightRadius: 260,
-    backgroundColor: '#F3EDF9',
+    backgroundColor: colors.lavender,
   },
   blobSide: {
     position: 'absolute',
@@ -159,7 +168,7 @@ const styles = StyleSheet.create({
     maxWidth: 170,
     paddingHorizontal: 14,
     borderRadius: radius.pill,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     shadowColor: '#000',
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -193,7 +202,7 @@ const styles = StyleSheet.create({
     gap: 8,
     minHeight: 52,
     borderRadius: 14,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -206,17 +215,17 @@ const styles = StyleSheet.create({
     marginTop: 24,
     padding: 16,
     borderRadius: radius.lg,
-    backgroundColor: '#F3EDF9',
+    backgroundColor: colors.lavender,
   },
   safeIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   safeBody: { flex: 1 },
   safeTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   safeText: { fontSize: 13, color: colors.textMuted, marginTop: 2, lineHeight: 18 },
-});
+}));
