@@ -18,6 +18,7 @@ class ScanResource extends JsonResource
             'damage_percent'        => $this->damage_percent,
             'scanned_at'            => $this->scanned_at,
             'recommendations_saved' => $this->recommendations_saved_at !== null,
+            'archived'              => $this->archived_at !== null,
             'detections'            => DetectionResource::collection($this->whenLoaded('detections')),
             'recommendations'       => RecommendationResource::collection($this->whenLoaded('advice')),
         ];

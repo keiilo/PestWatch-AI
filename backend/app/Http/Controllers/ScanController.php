@@ -108,6 +108,7 @@ class ScanController extends Controller
      * @queryParam filter[date_from] string Petsa (Y-m-d). Example: 2026-10-01
      * @queryParam filter[date_to] string Petsa (Y-m-d). Example: 2026-10-31
      * @queryParam sort string scanned_at, damage_percent, severity o created_at. Lagyan ng - para pababa. Example: -scanned_at
+     * @queryParam filter[archived] string true (naka-archive lang), false, o all. Default: nakatago ang naka-archive. Example: true
      * @queryParam include string detections, recommendations. Example: detections
      * @queryParam page integer Page number. Example: 1
      */
@@ -194,6 +195,34 @@ class ScanController extends Controller
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
             'Severity updated.'
         );
+    }
+
+    /**
+     * Archive a scan
+     *
+     * Itinatago ang scan sa Scan History (hindi binubura). Kailangan ang scans:update.
+     */
+    public function archive(Scan $scan)
+    {
+        $this->authorize('update', $scan);
+
+        $scan->update(['archived_at' => now()]);
+
+        return $this->ok((new ScanResource($scan))->resolve(), 'Scan archived.');
+    }
+
+    /**
+     * Unarchive a scan
+     *
+     * Ibinabalik ang naka-archive na scan sa Scan History. Kailangan ang scans:update.
+     */
+    public function unarchive(Scan $scan)
+    {
+        $this->authorize('update', $scan);
+
+        $scan->update(['archived_at' => null]);
+
+        return $this->ok((new ScanResource($scan))->resolve(), 'Scan unarchived.');
     }
 
     /**

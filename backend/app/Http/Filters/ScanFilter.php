@@ -2,6 +2,8 @@
 
 namespace App\Http\Filters;
 
+use Illuminate\Database\Eloquent\Builder;
+
 class ScanFilter extends QueryFilter
 {
     protected array $filters = [
@@ -14,7 +16,41 @@ class ScanFilter extends QueryFilter
         'min_damage',
         'date_from',
         'date_to',
+        'archived',
     ];
+
+    // Kung may ?filter[archived] sa request. Kapag wala, nakatago ang mga naka-archive.
+    private bool $archivedFilterUsed = false;
+
+    public function apply(Builder $builder): Builder
+    {
+        $this->archivedFilterUsed = false;
+        $builder = parent::apply($builder);
+
+        if (! $this->archivedFilterUsed) {
+            $builder->whereNull('archived_at');
+        }
+
+        return $builder;
+    }
+
+    // ?filter[archived]=true (naka-archive lang), false (hindi naka-archive), o all (lahat)
+    protected function archived(string $value): void
+    {
+        $this->archivedFilterUsed = true;
+
+        if ($value === 'all') {
+            return;
+        }
+
+        $flag = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        if ($flag === true) {
+            $this->builder->whereNotNull('archived_at');
+        } else {
+            $this->builder->whereNull('archived_at');
+        }
+    }
 
     protected array $sortable = ['scanned_at', 'damage_percent', 'severity', 'created_at'];
 

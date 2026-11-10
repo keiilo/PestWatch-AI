@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,13 +17,12 @@ import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
 import { MockBanner } from '@/components/MockBanner';
+import { ScanHistoryRow } from '@/components/ScanHistoryRow';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SelectPill } from '@/components/SelectPill';
-import { SeverityBadge } from '@/components/SeverityBadge';
 import { IS_MOCK_AI } from '@/constants';
 import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { formatDate, formatTime, pestLabel } from '@/labels';
 import { centered } from '@/layout';
 import { colors, radius, text, TOUCH_TARGET } from '@/theme';
 import { Scan } from '@/types';
@@ -39,6 +38,8 @@ export default function HistoryScreen() {
   const [query, setQuery] = useState('');
   const [days, setDays] = useState('all');
   const [severity, setSeverity] = useState('all');
+  // 'active' = mga hindi naka-archive (default), 'archived' = mga naka-archive lang
+  const [status, setStatus] = useState('active');
   const [items, setItems] = useState<Scan[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,13 +64,22 @@ export default function HistoryScreen() {
     [t]
   );
 
+  const statusOptions = useMemo(
+    () => [
+      { label: t('hist.active'), value: 'active' },
+      { label: t('hist.archived'), value: 'archived' },
+    ],
+    [t]
+  );
+
   // Hintayin muna ang 0.4 segundo pagkatapos mag-type bago mag-search.
   useEffect(() => {
     const timer = setTimeout(() => setQuery(search.trim()), 400);
     return () => clearTimeout(timer);
   }, [search]);
 
-  const filtersApplied = (severity !== 'all' ? 1 : 0) + (days !== 'all' ? 1 : 0) + (query ? 1 : 0);
+  const filtersApplied =
+    (severity !== 'all' ? 1 : 0) + (days !== 'all' ? 1 : 0) + (query ? 1 : 0) + (status !== 'active' ? 1 : 0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -85,6 +95,9 @@ export default function HistoryScreen() {
       if (query) {
         params['filter[search]'] = query;
       }
+      if (status === 'archived') {
+        params['filter[archived]'] = 'true';
+      }
       const res = await api.get('/scans', { params });
       setItems(res.data.data.items as Scan[]);
       setTotal(res.data.data.pagination.total);
@@ -93,7 +106,41 @@ export default function HistoryScreen() {
     } finally {
       setLoading(false);
     }
-  }, [severity, days, query]);
+  }, [severity, days, query, status]);
+
+  // Alisin agad sa listahan (hindi na kailangang mag-reload ang buong screen).
+  function removeFromList(id: number) {
+    setItems((list) => list.filter((s) => s.id !== id));
+    setTotal((n) => Math.max(0, n - 1));
+  }
+
+  async function toggleArchive(scan: Scan) {
+    try {
+      await api.patch(`/scans/${scan.id}/${scan.archived ? 'unarchive' : 'archive'}`);
+      removeFromList(scan.id);
+    } catch (e) {
+      Alert.alert(t('hist.actionFailed'), errorMessage(e));
+    }
+  }
+
+  // Magtanong muna bago burahin: permanente ito.
+  function confirmDelete(scan: Scan) {
+    Alert.alert(t('hist.deleteTitle'), t('hist.deleteBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('hist.delete'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.delete(`/scans/${scan.id}`);
+            removeFromList(scan.id);
+          } catch (e) {
+            Alert.alert(t('hist.actionFailed'), errorMessage(e));
+          }
+        },
+      },
+    ]);
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -106,6 +153,7 @@ export default function HistoryScreen() {
     setQuery('');
     setDays('all');
     setSeverity('all');
+    setStatus('active');
   }
 
   function goBack() {
@@ -119,6 +167,7 @@ export default function HistoryScreen() {
   const dateLabel = dateOptions.find((o) => o.value === days)?.label;
   const sevLabel = severityOptions.find((o) => o.value === severity)?.label;
   const appliedText = [
+    status !== 'active' ? t('hist.archived') : null,
     days !== 'all' ? dateLabel : null,
     severity !== 'all' ? sevLabel : null,
     query ? `"${query}"` : null,
@@ -171,6 +220,7 @@ export default function HistoryScreen() {
         <View style={styles.filters}>
           <SelectPill options={dateOptions} value={days} onChange={setDays} />
           <SelectPill options={severityOptions} value={severity} onChange={setSeverity} />
+          <SelectPill options={statusOptions} value={status} onChange={setStatus} />
         </View>
 
         <MockBanner />
@@ -223,36 +273,15 @@ export default function HistoryScreen() {
               </Text>
             </View>
 
-            {items.map((scan) => {
-              const top = [...(scan.detections ?? [])].sort((a, b) => b.confidence - a.confidence)[0];
-              const pct = top ? Math.round(top.confidence * 100) : 0;
-
-              return (
-                <Pressable
-                  key={scan.id}
-                  style={styles.row}
-                  onPress={() => router.push({ pathname: '/result', params: { id: String(scan.id) } })}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${top ? pestLabel(top.pest?.name) : t('hist.noPest')}, ${formatDate(scan.scanned_at)}`}
-                  accessibilityHint={t('rec.viewDetails')}
-                >
-                  <Image source={{ uri: scan.image_url }} style={styles.thumb} />
-                  <View style={styles.rowBody}>
-                    <Text style={styles.rowTitle}>{top ? pestLabel(top.pest?.name) : t('hist.noPest')}</Text>
-                    <Text style={styles.rowMeta}>
-                      {formatDate(scan.scanned_at)} · {formatTime(scan.scanned_at)}
-                    </Text>
-                    {top ? (
-                      <Text style={styles.rowMeta}>
-                        {IS_MOCK_AI ? t('hist.confMock', { pct }) : t('hist.conf', { pct })}
-                      </Text>
-                    ) : null}
-                    <SeverityBadge severity={scan.severity} suffix={IS_MOCK_AI ? t('hist.mockSev') : ''} />
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-                </Pressable>
-              );
-            })}
+            {items.map((scan) => (
+              <ScanHistoryRow
+                key={scan.id}
+                scan={scan}
+                onOpen={() => router.push({ pathname: '/result', params: { id: String(scan.id) } })}
+                onToggleArchive={() => toggleArchive(scan)}
+                onDelete={() => confirmDelete(scan)}
+              />
+            ))}
 
             {filtersApplied ? (
               <>
@@ -287,24 +316,10 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   searchInput: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 10 },
-  filters: { flexDirection: 'row', gap: 10 },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   loader: { marginTop: 24 },
   countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   count: { fontSize: 13, fontWeight: '600', color: colors.text, flexShrink: 1 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 10,
-  },
-  thumb: { width: 68, height: 68, borderRadius: radius.sm, backgroundColor: colors.field },
-  rowBody: { flex: 1 },
-  rowTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
-  rowMeta: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   emptyCard: {
     backgroundColor: colors.primaryTint,
     borderRadius: radius.lg,

@@ -52,6 +52,8 @@ Route::middleware('auth:api')->group(function () {
         Route::patch('/scans/{scan}', [ScanController::class, 'update']);
         Route::patch('/scans/{scan}/severity', [ScanController::class, 'updateSeverity']);
         Route::post('/scans/{scan}/save-recommendations', [ScanController::class, 'saveRecommendations']);
+        Route::patch('/scans/{scan}/archive', [ScanController::class, 'archive']);
+        Route::patch('/scans/{scan}/unarchive', [ScanController::class, 'unarchive']);
     });
 
     // Pagbura ng scan

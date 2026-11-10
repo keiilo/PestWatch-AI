@@ -18,6 +18,7 @@ class Scan extends Model
         'location',
         'scanned_at',
         'recommendations_saved_at',
+        'archived_at',
     ];
 
     protected function casts(): array
@@ -25,6 +26,7 @@ class Scan extends Model
         return [
             'scanned_at' => 'datetime',
             'recommendations_saved_at' => 'datetime',
+            'archived_at' => 'datetime',
             'damage_percent' => 'float',
         ];
     }

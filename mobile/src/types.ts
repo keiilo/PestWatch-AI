@@ -36,6 +36,7 @@ export type Scan = {
   damage_percent: number;
   scanned_at: string;
   recommendations_saved?: boolean;
+  archived?: boolean;
   detections?: Detection[];
   recommendations?: Recommendation[];
 };
