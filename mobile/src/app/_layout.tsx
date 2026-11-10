@@ -22,6 +22,7 @@ function RootNavigator() {
       <Stack.Protected guard={!token}>
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
+        <Stack.Screen name="forgot-password" />
       </Stack.Protected>
     </Stack>
   );

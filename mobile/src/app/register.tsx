@@ -4,9 +4,8 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, Vi
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
-import { Logo } from '@/components/Logo';
+import { AuthBackdrop, AuthHero, AuthTopBar, OrDivider, SafeNote, SocialButtons } from '@/components/AuthParts';
 import { TextField } from '@/components/TextField';
-import { Tip } from '@/components/Tip';
 import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
@@ -62,20 +61,19 @@ export default function RegisterScreen() {
     }
   }
 
+  // Google at GitHub: hindi pa naka-set up (kailangan ng OAuth client ID).
+  function socialLogin(provider: 'google' | 'github') {
+    const name = provider === 'google' ? 'Google' : 'GitHub';
+    Alert.alert(name, t('auth.socialSoon', { provider: name }));
+  }
+
   return (
     <SafeAreaView style={styles.safe}>
+      <AuthBackdrop />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[styles.container, centered]} keyboardShouldPersistTaps="handled">
-          <Logo />
-
-          <View style={styles.hero}>
-            <View style={styles.heroCircle}>
-              <Text style={styles.heroEmoji}>🍆</Text>
-            </View>
-          </View>
-
-          <Text style={styles.title}>{t('register.title')}</Text>
-          <Text style={styles.subtitle}>{t('register.subtitle')}</Text>
+          <AuthTopBar />
+          <AuthHero title={t('register.title')} subtitle={t('register.subtitle')} />
 
           <TextField
             label={t('field.fullName')}
@@ -84,6 +82,9 @@ export default function RegisterScreen() {
             onChangeText={setName}
             placeholder={t('field.fullNamePh')}
             autoCapitalize="words"
+            autoComplete="name"
+            hideLabel
+            plain
           />
 
           <TextField
@@ -93,7 +94,10 @@ export default function RegisterScreen() {
             onChangeText={onEmailChange}
             placeholder={t('field.emailPh')}
             keyboardType="email-address"
+            autoComplete="email"
             error={emailError}
+            hideLabel
+            plain
           />
 
           <TextField
@@ -103,6 +107,9 @@ export default function RegisterScreen() {
             value={password}
             onChangeText={setPassword}
             placeholder={t('field.createPasswordPh')}
+            autoComplete="new-password"
+            hideLabel
+            plain
           />
 
           <TextField
@@ -112,19 +119,23 @@ export default function RegisterScreen() {
             value={confirm}
             onChangeText={setConfirm}
             placeholder={t('field.confirmPh')}
+            autoComplete="new-password"
+            hideLabel
+            plain
           />
 
           <AppButton title={t('register.button')} onPress={onSubmit} loading={busy} />
+
+          <OrDivider />
+          <SocialButtons onPress={socialLogin} />
+
+          <SafeNote />
 
           <View style={styles.footer}>
             <Text style={styles.muted}>{t('register.haveAccount')} </Text>
             <Link href="/login" style={styles.link}>
               {t('register.login')}
             </Link>
-          </View>
-
-          <View style={styles.tip}>
-            <Tip text={t('tip.care')} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -135,22 +146,9 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  container: { padding: 24, flexGrow: 1 },
-  hero: { alignItems: 'center', marginTop: 16, marginBottom: 12 },
-  heroCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.accentTint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroEmoji: { fontSize: 38 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.primary, textAlign: 'center', marginBottom: 6 },
-  subtitle: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 20 },
-  // paddingVertical: 44px na tap area para sa mga link ("Forgot password?", Register/Login)
+  container: { padding: 24, paddingBottom: 32, flexGrow: 1 },
+  // paddingVertical: 44px na tap area para sa mga link
   link: { color: colors.accent, fontSize: 14, fontWeight: '600', paddingVertical: 12 },
   muted: { color: colors.textMuted, fontSize: 14 },
-  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 8 },
-  tip: { marginTop: 24 },
+  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 16 },
 });

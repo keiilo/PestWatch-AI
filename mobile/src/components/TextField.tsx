@@ -12,26 +12,38 @@ type Props = TextInputProps & {
   secure?: boolean;
   // Kapag may laman, pula ang field at may pulang error box sa ilalim.
   error?: string | null;
+  // Itago ang label sa itaas (placeholder na lang ang makikita), hal. sa Login at Register
+  hideLabel?: boolean;
+  // Puting background sa halip na abo
+  plain?: boolean;
 };
 
-export function TextField({ label, icon, secure = false, error, ...rest }: Props) {
+export function TextField({ label, icon, secure = false, error, hideLabel = false, plain = false, ...rest }: Props) {
   const [hidden, setHidden] = useState(secure);
   const hasError = Boolean(error);
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={[styles.field, hasError && styles.fieldError]}>
+      {hideLabel ? null : <Text style={styles.label}>{label}</Text>}
+      <View style={[styles.field, plain && styles.fieldPlain, hasError && styles.fieldError]}>
         <Ionicons name={icon} size={20} color={hasError ? colors.dangerText : colors.textMuted} />
         <TextInput
           style={styles.input}
           placeholderTextColor={colors.textMuted}
           secureTextEntry={hidden}
           autoCapitalize="none"
+          // Kahit nakatago ang label, binabasa pa rin ito ng screen reader
+          accessibilityLabel={label}
           {...rest}
         />
         {secure ? (
-          <Pressable onPress={() => setHidden((h) => !h)} hitSlop={8}>
+          <Pressable
+            onPress={() => setHidden((h) => !h)}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityState={{ checked: !hidden }}
+          >
             <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={20} color={colors.textMuted} />
           </Pressable>
         ) : null}
@@ -60,6 +72,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     minHeight: 52,
   },
+  fieldPlain: { backgroundColor: colors.white, minHeight: 56, borderRadius: 14 },
   fieldError: { borderColor: colors.dangerText, borderWidth: 1.5 },
   input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 12 },
   errorBox: {

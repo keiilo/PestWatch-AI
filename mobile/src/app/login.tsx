@@ -1,23 +1,25 @@
-import { Link } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Link, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
-import { Logo } from '@/components/Logo';
+import { AuthBackdrop, AuthHero, AuthTopBar, OrDivider, SafeNote, SocialButtons } from '@/components/AuthParts';
 import { TextField } from '@/components/TextField';
-import { Tip } from '@/components/Tip';
 import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
-import { colors } from '@/theme';
+import { colors, TOUCH_TARGET } from '@/theme';
 import { isValidEmail } from '@/validation';
 
 export default function LoginScreen() {
   const { login } = useAuth();
   const { t } = useLanguage();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
   // Lalabas lang ang error kapag pinindot ang Login; mawawala kapag binago ang email.
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export default function LoginScreen() {
     }
     setBusy(true);
     try {
-      await login(email.trim(), password);
+      await login(email.trim(), password, remember);
     } catch (e) {
       Alert.alert(t('login.failed'), errorMessage(e));
     } finally {
@@ -46,20 +48,19 @@ export default function LoginScreen() {
     }
   }
 
+  // Google at GitHub: hindi pa naka-set up (kailangan ng OAuth client ID).
+  function socialLogin(provider: 'google' | 'github') {
+    const name = provider === 'google' ? 'Google' : 'GitHub';
+    Alert.alert(name, t('auth.socialSoon', { provider: name }));
+  }
+
   return (
     <SafeAreaView style={styles.safe}>
+      <AuthBackdrop />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[styles.container, centered]} keyboardShouldPersistTaps="handled">
-          <Logo />
-
-          <View style={styles.hero}>
-            <View style={styles.heroCircle}>
-              <Text style={styles.heroEmoji}>🍆</Text>
-            </View>
-          </View>
-
-          <Text style={styles.title}>{t('login.title')}</Text>
-          <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
+          <AuthTopBar />
+          <AuthHero title={t('login.title')} subtitle={t('login.subtitle')} />
 
           <TextField
             label={t('field.email')}
@@ -68,7 +69,10 @@ export default function LoginScreen() {
             onChangeText={onEmailChange}
             placeholder={t('field.emailPh')}
             keyboardType="email-address"
+            autoComplete="email"
             error={emailError}
+            hideLabel
+            plain
           />
 
           <TextField
@@ -78,25 +82,46 @@ export default function LoginScreen() {
             value={password}
             onChangeText={setPassword}
             placeholder={t('field.passwordPh')}
+            autoComplete="password"
+            hideLabel
+            plain
           />
 
-          <Pressable onPress={() => Alert.alert(t('login.forgot'), t('login.forgotMsg'))} style={styles.forgot}
-            accessibilityRole="button"
-          >
-            <Text style={styles.link}>{t('login.forgot')}</Text>
-          </Pressable>
+          <View style={styles.optionsRow}>
+            <Pressable
+              style={styles.remember}
+              onPress={() => setRemember((r) => !r)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: remember }}
+              accessibilityLabel={t('auth.remember')}
+            >
+              <View style={[styles.checkbox, remember && styles.checkboxOn]}>
+                {remember ? <Ionicons name="checkmark" size={14} color={colors.white} /> : null}
+              </View>
+              <Text style={styles.rememberText}>{t('auth.remember')}</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push('/forgot-password')}
+              style={styles.forgot}
+              accessibilityRole="button"
+            >
+              <Text style={styles.link}>{t('login.forgot')}</Text>
+            </Pressable>
+          </View>
 
           <AppButton title={t('login.button')} onPress={onSubmit} loading={busy} />
+
+          <OrDivider />
+          <SocialButtons onPress={socialLogin} />
+
+          <SafeNote />
 
           <View style={styles.footer}>
             <Text style={styles.muted}>{t('login.noAccount')} </Text>
             <Link href="/register" style={styles.link}>
               {t('login.register')}
             </Link>
-          </View>
-
-          <View style={styles.tip}>
-            <Tip text={t('tip.care')} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -107,23 +132,30 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  container: { padding: 24, flexGrow: 1 },
-  hero: { alignItems: 'center', marginTop: 24, marginBottom: 16 },
-  heroCircle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: colors.accentTint,
+  container: { padding: 24, paddingBottom: 32, flexGrow: 1 },
+  optionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: -4,
+    marginBottom: 12,
+  },
+  remember: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_TARGET },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: colors.textMuted,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroEmoji: { fontSize: 64 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.primary, textAlign: 'center', marginBottom: 6 },
-  subtitle: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 24 },
-  forgot: { alignSelf: 'flex-end', marginBottom: 4 },
-  // paddingVertical: 44px na tap area para sa mga link ("Forgot password?", Register/Login)
+  checkboxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  rememberText: { fontSize: 14, color: colors.text },
+  forgot: { minHeight: TOUCH_TARGET, justifyContent: 'center' },
+  // paddingVertical: 44px na tap area para sa mga link
   link: { color: colors.accent, fontSize: 14, fontWeight: '600', paddingVertical: 12 },
   muted: { color: colors.textMuted, fontSize: 14 },
-  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 8 },
-  tip: { marginTop: 32 },
+  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 16 },
 });

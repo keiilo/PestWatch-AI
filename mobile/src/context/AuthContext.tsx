@@ -26,7 +26,7 @@ type AuthContextValue = {
   user: User | null;
   token: string | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, remember?: boolean) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (user: User) => void;
@@ -79,16 +79,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
   }, []);
 
-  async function applySession(newToken: string, newUser: User) {
-    await saveToken(newToken);
+  // remember = false: gagana ang login habang bukas ang app, pero hindi ito ise-save sa phone.
+  async function applySession(newToken: string, newUser: User, remember = true) {
+    if (remember) {
+      await saveToken(newToken);
+    } else {
+      await clearToken();
+    }
     setAuthToken(newToken);
     setUser(newUser);
     setToken(newToken);
   }
 
-  async function login(email: string, password: string) {
+  async function login(email: string, password: string, remember = true) {
     const res = await api.post('/login', { email, password });
-    await applySession(res.data.data.token, res.data.data.user);
+    await applySession(res.data.data.token, res.data.data.user, remember);
   }
 
   async function register(data: RegisterData) {
