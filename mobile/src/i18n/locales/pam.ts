@@ -7,6 +7,7 @@ export const pam: Dict = {
   'common.missing': 'Kulang ing detalye',
   'common.back': 'Mibalik',
   'common.unknown': 'Ali balu',
+  'common.clearSearch': 'Ikkatan ing panintun',
   'error.network': 'Ali makakonekta king server. Siguraduan mung pareu ing Wi-Fi ning telepono at laptop, at gagana ing backend.',
   'error.generic': 'Atin meging mali. Subukan pasibayu.',
 

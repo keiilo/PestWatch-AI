@@ -25,7 +25,7 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { formatDate, formatTime, pestLabel } from '@/labels';
 import { centered } from '@/layout';
-import { colors, radius } from '@/theme';
+import { colors, radius, text, TOUCH_TARGET } from '@/theme';
 import { Scan } from '@/types';
 
 function isoDaysAgo(days: number): string {
@@ -157,7 +157,12 @@ export default function HistoryScreen() {
             autoCapitalize="none"
           />
           {search ? (
-            <Pressable onPress={() => setSearch('')} hitSlop={8}>
+            <Pressable
+              onPress={() => setSearch('')}
+              style={styles.clearButton}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.clearSearch')}
+            >
               <Ionicons name="close" size={18} color={colors.textMuted} />
             </Pressable>
           ) : null}
@@ -316,8 +321,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyEmoji: { fontSize: 34 },
-  emptyTitle: { fontSize: 20, fontWeight: '700', color: colors.primary, textAlign: 'center' },
-  emptyText: { fontSize: 13, color: colors.textMuted, textAlign: 'center', lineHeight: 19 },
+  // Iisang istilo ng empty state (History at Pest Guide)
+  emptyTitle: { ...text.section, fontSize: 18, color: colors.primary, textAlign: 'center' },
+  emptyText: { ...text.caption, fontSize: 13, lineHeight: 19, textAlign: 'center' },
   emptyButton: { alignSelf: 'stretch', marginTop: 8 },
-  footnote: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
+  footnote: { ...text.caption, textAlign: 'center' },
+  // 44px na tap area para sa × ng search
+  clearButton: {
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    marginRight: -10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

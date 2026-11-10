@@ -7,6 +7,7 @@ export const bcl: Dict = {
   'common.missing': 'Kulang an detalye',
   'common.back': 'Balik',
   'common.unknown': 'Dai aram',
+  'common.clearSearch': 'Halion an hinahanap',
   'error.network': 'Dai makakonekta sa server. Siguraduhon na parehas an Wi-Fi kan telepono asin laptop, asin nagdadalagan an backend.',
   'error.generic': 'Igwa nin sala. Probaran giraray.',
 

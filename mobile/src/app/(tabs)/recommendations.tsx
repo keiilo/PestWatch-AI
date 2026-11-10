@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
+import { IPM_ICONS, IpmSection as Section } from '@/components/IpmSection';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { IS_MOCK_AI } from '@/constants';
 import { errorMessage } from '@/context/AuthContext';
@@ -15,31 +16,6 @@ import { partLabel, pestLabel } from '@/labels';
 import { centered } from '@/layout';
 import { card, colors, radius, screenPadding, text } from '@/theme';
 import { Scan } from '@/types';
-
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
-
-type SectionProps = { title: string; text: string; icon: IconName; tone?: 'green' | 'purple' };
-
-// Iisang card para sa bawat uri ng control. Ang chemical (purple) lang ang may kulay na
-// background, dahil babala ito na dapat may gabay ng technician.
-function Section({ title, text: body, icon, tone = 'green' }: SectionProps) {
-  const purple = tone === 'purple';
-  const fg = purple ? colors.accent : colors.primary;
-
-  return (
-    <View style={[styles.section, purple && styles.sectionCaution]}>
-      <View style={styles.sectionHead}>
-        <View style={[styles.sectionIcon, { backgroundColor: purple ? colors.white : colors.primaryTint }]}>
-          <Ionicons name={icon} size={18} color={fg} />
-        </View>
-        <Text style={[styles.sectionTitle, { color: fg }]} accessibilityRole="header">
-          {title}
-        </Text>
-      </View>
-      <Text style={styles.sectionText}>{body}</Text>
-    </View>
-  );
-}
 
 export default function RecommendationsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -179,19 +155,19 @@ export default function RecommendationsScreen() {
             {rec ? (
               <>
                 {rec.cultural_control ? (
-                  <Section icon="leaf-outline" title={t('rec.cultural')} text={rec.cultural_control} />
+                  <Section icon={IPM_ICONS.cultural} title={t('rec.cultural')} text={rec.cultural_control} />
                 ) : null}
                 {rec.physical_control ? (
-                  <Section icon="hand-left-outline" title={t('rec.physical')} text={rec.physical_control} />
+                  <Section icon={IPM_ICONS.physical} title={t('rec.physical')} text={rec.physical_control} />
                 ) : null}
                 {rec.biological_control ? (
-                  <Section icon="bug-outline" title={t('rec.biological')} text={rec.biological_control} />
+                  <Section icon={IPM_ICONS.biological} title={t('rec.biological')} text={rec.biological_control} />
                 ) : null}
                 {rec.chemical_option ? (
-                  <Section icon="flask-outline" title={t('rec.chemical')} text={rec.chemical_option} tone="purple" />
+                  <Section icon={IPM_ICONS.chemical} title={t('rec.chemical')} text={rec.chemical_option} tone="purple" />
                 ) : null}
                 {rec.safety_notes ? (
-                  <Section icon="shield-checkmark-outline" title={t('rec.safety')} text={rec.safety_notes} />
+                  <Section icon={IPM_ICONS.safety} title={t('rec.safety')} text={rec.safety_notes} />
                 ) : null}
               </>
             ) : (
@@ -225,11 +201,6 @@ const styles = StyleSheet.create({
   summaryTitle: text.section,
   summarySev: { fontSize: 13, fontWeight: '600', color: colors.primary, marginTop: 2 },
   summaryNote: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  section: card,
-  sectionCaution: { backgroundColor: colors.accentTint, borderColor: colors.accentTint },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  sectionIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  sectionTitle: { ...text.section, flex: 1 },
   sectionText: { ...text.body, flexShrink: 1 },
   consult: { fontSize: 13, fontWeight: '700', color: colors.primary },
   // Status card (tagumpay): may kulay pero pareho ang hugis ng ibang card

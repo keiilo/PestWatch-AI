@@ -7,6 +7,7 @@ export const war: Dict = {
   'common.missing': 'Kulang an detalye',
   'common.back': 'Balik',
   'common.unknown': 'Diri maaram',
+  'common.clearSearch': 'Panasa an ginbibilng',
   'error.network': 'Diri makakonektar ha server. Siguroha nga parehas an Wi-Fi han telepono ngan laptop, ngan nagdadalagan an backend.',
   'error.generic': 'May sayop nga nahitabo. Testingi utro.',
 

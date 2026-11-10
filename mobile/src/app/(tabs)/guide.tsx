@@ -12,7 +12,7 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { pestLabel, typeLabel } from '@/labels';
 import { centered } from '@/layout';
-import { colors, radius } from '@/theme';
+import { colors, radius, text, TOUCH_TARGET } from '@/theme';
 import { Pest } from '@/types';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -84,7 +84,12 @@ export default function GuideScreen() {
             autoCapitalize="none"
           />
           {search ? (
-            <Pressable onPress={() => setSearch('')} hitSlop={8}>
+            <Pressable
+              onPress={() => setSearch('')}
+              style={styles.clearButton}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.clearSearch')}
+            >
               <Ionicons name="close" size={18} color={colors.textMuted} />
             </Pressable>
           ) : null}
@@ -171,6 +176,15 @@ const styles = StyleSheet.create({
   rowType: { fontSize: 12, fontWeight: '600', color: colors.accent, marginTop: 1 },
   rowText: { fontSize: 13, color: colors.textMuted, marginTop: 4, lineHeight: 18 },
   empty: { backgroundColor: colors.primaryTint, borderRadius: radius.lg, padding: 24, alignItems: 'center' },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.primary },
-  emptyText: { fontSize: 13, color: colors.textMuted, marginTop: 4 },
+  // Iisang istilo ng empty state (History at Pest Guide)
+  emptyTitle: { ...text.section, fontSize: 18, color: colors.primary, textAlign: 'center' },
+  emptyText: { ...text.caption, fontSize: 13, lineHeight: 19, textAlign: 'center', marginTop: 4 },
+  // 44px na tap area para sa × ng search
+  clearButton: {
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    marginRight: -10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

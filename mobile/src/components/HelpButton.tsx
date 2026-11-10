@@ -3,7 +3,7 @@ import React from 'react';
 import { Alert, Pressable, StyleSheet } from 'react-native';
 
 import { translate } from '@/i18n/LanguageContext';
-import { colors } from '@/theme';
+import { colors, TOUCH_TARGET } from '@/theme';
 
 type Props = {
   // Ang paliwanag na lalabas kapag pinindot, at babasahin ng screen reader.
@@ -32,9 +32,9 @@ export function HelpButton({ text, title }: Props) {
 
 const styles = StyleSheet.create({
   button: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    borderRadius: TOUCH_TARGET / 2,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,

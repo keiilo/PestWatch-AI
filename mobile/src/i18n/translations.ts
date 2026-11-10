@@ -31,6 +31,7 @@ const en: Dict = {
   'common.missing': 'Missing details',
   'common.back': 'Back',
   'common.unknown': 'Unknown',
+  'common.clearSearch': 'Clear search',
   'error.network': 'Cannot connect to the server. Make sure your phone and laptop are on the same Wi-Fi and the backend is running.',
   'error.generic': 'Something went wrong. Please try again.',
 
@@ -305,6 +306,7 @@ const fil: Dict = {
   'common.missing': 'Kulang ang detalye',
   'common.back': 'Bumalik',
   'common.unknown': 'Hindi alam',
+  'common.clearSearch': 'Burahin ang hinahanap',
   'error.network': 'Hindi makakonekta sa server. Siguraduhing parehong Wi-Fi ang phone at laptop, at tumatakbo ang backend.',
   'error.generic': 'May nangyaring mali. Subukan muli.',
 
@@ -579,6 +581,7 @@ const ceb: Dict = {
   'common.missing': 'Kulang ang detalye',
   'common.back': 'Balik',
   'common.unknown': 'Wala mahibaloi',
+  'common.clearSearch': 'Panas-a ang gipangita',
   'error.network': 'Dili makakonekta sa server. Siguroha nga parehas ang Wi-Fi sa phone ug laptop, ug nagdagan ang backend.',
   'error.generic': 'Naay nasayop. Sulayi pag-usab.',
 

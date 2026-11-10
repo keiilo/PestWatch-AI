@@ -7,6 +7,7 @@ export const pag: Dict = {
   'common.missing': 'Kulang so detalye',
   'common.back': 'Ompawil',
   'common.unknown': 'Agnabidbiran',
+  'common.clearSearch': 'Ekalen so panaganap',
   'error.network': 'Ag-makakonekta ed server. Siguraduen ya pareho so Wi-Fi na telepono tan laptop, tan ontatakbo so backend.',
   'error.generic': 'Wala so ag-asabi. Padasen lamet.',
 

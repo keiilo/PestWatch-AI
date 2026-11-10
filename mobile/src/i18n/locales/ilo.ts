@@ -7,6 +7,7 @@ export const ilo: Dict = {
   'common.missing': 'Kurang ti detalye',
   'common.back': 'Agsubli',
   'common.unknown': 'Saan nga ammo',
+  'common.clearSearch': 'Ikkaten ti biruken',
   'error.network': 'Saan a makakonektar iti server. Siguraduen nga agpada ti Wi-Fi ti telepono ken laptop, ken umandar ti backend.',
   'error.generic': 'Adda biddut. Padasen manen.',
 

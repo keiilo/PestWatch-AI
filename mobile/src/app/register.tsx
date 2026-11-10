@@ -148,8 +148,9 @@ const styles = StyleSheet.create({
   heroEmoji: { fontSize: 38 },
   title: { fontSize: 24, fontWeight: '700', color: colors.primary, textAlign: 'center', marginBottom: 6 },
   subtitle: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 20 },
-  link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  // paddingVertical: 44px na tap area para sa mga link ("Forgot password?", Register/Login)
+  link: { color: colors.accent, fontSize: 14, fontWeight: '600', paddingVertical: 12 },
   muted: { color: colors.textMuted, fontSize: 14 },
-  footer: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 },
+  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 8 },
   tip: { marginTop: 24 },
 });

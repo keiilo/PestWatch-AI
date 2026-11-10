@@ -26,7 +26,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { firstName, formatRelative, greeting, partLabel } from '@/labels';
 import { centered } from '@/layout';
 import { scanStatus } from '@/status';
-import { colors, radius } from '@/theme';
+import { colors, radius, text, TOUCH_TARGET } from '@/theme';
 import { Scan } from '@/types';
 
 function ScanRow({ scan, onPress }: { scan: Scan; onPress: () => void }) {
@@ -137,11 +137,14 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.sectionHead}>
-          <Text style={styles.section}>{t('home.recent')}</Text>
+          <Text style={styles.section} accessibilityRole="header">
+            {t('home.recent')}
+          </Text>
           <Pressable
             onPress={() => router.push('/history')}
             accessibilityRole="button"
             accessibilityLabel={t('home.viewAll')}
+            style={styles.linkButton}
           >
             <Text style={styles.link}>{t('home.viewAll')}</Text>
           </Pressable>
@@ -193,17 +196,17 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   langButton: {
-    width: 40,
-    height: 40,
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
     borderRadius: 12,
     backgroundColor: colors.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   bellButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    borderRadius: TOUCH_TARGET / 2,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
@@ -243,8 +246,10 @@ const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 10,
   },
-  section: { fontSize: 18, fontWeight: '700', color: colors.text },
+  section: { ...text.section, fontSize: 18 },
   link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  // 44px na tap area para sa "View all"
+  linkButton: { minHeight: TOUCH_TARGET, justifyContent: 'center', paddingLeft: 12 },
   loader: { marginTop: 24 },
   row: {
     flexDirection: 'row',

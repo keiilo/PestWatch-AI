@@ -7,6 +7,7 @@ export const hil: Dict = {
   'common.missing': 'Kulang ang detalye',
   'common.back': 'Balik',
   'common.unknown': 'Wala nahibaluan',
+  'common.clearSearch': 'Panason ang ginapangita',
   'error.network': 'Indi makakonektar sa server. Siguraduha nga pareho ang Wi-Fi sang telepono kag laptop, kag nagadalagan ang backend.',
   'error.generic': 'May sala nga natabo. Tilawi liwat.',
 

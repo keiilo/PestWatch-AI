@@ -80,7 +80,9 @@ export default function LoginScreen() {
             placeholder={t('field.passwordPh')}
           />
 
-          <Pressable onPress={() => Alert.alert(t('login.forgot'), t('login.forgotMsg'))} style={styles.forgot}>
+          <Pressable onPress={() => Alert.alert(t('login.forgot'), t('login.forgotMsg'))} style={styles.forgot}
+            accessibilityRole="button"
+          >
             <Text style={styles.link}>{t('login.forgot')}</Text>
           </Pressable>
 
@@ -116,11 +118,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroEmoji: { fontSize: 64 },
-  title: { fontSize: 26, fontWeight: '700', color: colors.primary, textAlign: 'center', marginBottom: 6 },
+  title: { fontSize: 24, fontWeight: '700', color: colors.primary, textAlign: 'center', marginBottom: 6 },
   subtitle: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 24 },
-  forgot: { alignSelf: 'flex-end', marginBottom: 16 },
-  link: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  forgot: { alignSelf: 'flex-end', marginBottom: 4 },
+  // paddingVertical: 44px na tap area para sa mga link ("Forgot password?", Register/Login)
+  link: { color: colors.accent, fontSize: 14, fontWeight: '600', paddingVertical: 12 },
   muted: { color: colors.textMuted, fontSize: 14 },
-  footer: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 },
+  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 8 },
   tip: { marginTop: 32 },
 });
