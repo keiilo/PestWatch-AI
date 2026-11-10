@@ -31,7 +31,7 @@
 
 PestWatch AI is a mobile application that helps eggplant farmers in Roxas, Oriental Mindoro identify pests and diseases from a photo. The farmer takes a picture of a leaf, fruit, or shoot. The AI identifies the problem, the farmer rates the damage, and the app gives Integrated Pest Management (IPM) recommendations.
 
-> **Project status:** Capstone project in active development. The AI model is still being trained, so its results should be confirmed by an agricultural technician.
+> **Project status:** System project in active development. The AI model is still being trained, so its results are not totally accurate.
 
 ## Features
 
