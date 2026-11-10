@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { appAlert } from '@/components/AppDialog';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
@@ -89,7 +90,7 @@ export default function DamageScreen() {
         params: { id: String(id) },
       });
     } catch (e) {
-      Alert.alert(t('damage.couldNotSave'), errorMessage(e));
+      appAlert(t('damage.couldNotSave'), errorMessage(e));
     } finally {
       setSaving(false);
     }

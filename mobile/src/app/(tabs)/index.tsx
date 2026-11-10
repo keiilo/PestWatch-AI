@@ -23,9 +23,9 @@ import { Logo } from '@/components/Logo';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { firstName, formatRelative, greeting, partLabel } from '@/labels';
+import { firstName, formatRelative, greeting, partLabel, pestLabel } from '@/labels';
 import { centered } from '@/layout';
-import { scanStatus } from '@/status';
+import { confirmedPestName, scanStatus } from '@/status';
 import { colors, makeStyles, radius, text, TOUCH_TARGET, useColors } from '@/theme';
 import { Scan } from '@/types';
 
@@ -34,18 +34,23 @@ function ScanRow({ scan, onPress }: { scan: Scan; onPress: () => void }) {
   const styles = useStyles();
   const { t } = useLanguage();
   const status = scanStatus(scan);
+  // Pangalan ng natukoy na peste o sakit; "Eggplant" lang kapag walang nakumpirma
+  const pest = confirmedPestName(scan);
+  const title = pest ? pestLabel(pest) : partLabel(scan.plant_part);
 
   return (
     <Pressable
       style={styles.row}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${partLabel(scan.plant_part)}, ${formatRelative(scan.scanned_at)}`}
+      accessibilityLabel={`${title}, ${formatRelative(scan.scanned_at)}`}
       accessibilityHint={t('rec.viewDetails')}
     >
       <Image source={{ uri: scan.image_url }} style={styles.thumb} />
       <View style={styles.rowBody}>
-        <Text style={styles.rowTitle}>{partLabel(scan.plant_part)}</Text>
+        <Text style={styles.rowTitle} numberOfLines={1}>
+          {title}
+        </Text>
         <Text style={styles.rowMeta}>{formatRelative(scan.scanned_at)}</Text>
         <StatusBadge label={t(status.labelKey)} tone={status.tone} />
       </View>
@@ -125,7 +130,9 @@ export default function HomeScreen() {
         </View>
 
         <Text style={styles.hello}>
-          {greeting()}, {user?.name ? firstName(user.name) : t('home.grower')}
+          {greeting()},{' '}
+          {/* Purple ang pangalan, gaya ng "farmer" sa Login */}
+          <Text style={styles.helloName}>{user?.name ? firstName(user.name) : t('home.grower')}</Text>
         </Text>
         <Text style={styles.helloSub}>{t('home.subtitle')}</Text>
 
@@ -247,6 +254,7 @@ const useStyles = makeStyles(() => StyleSheet.create({
   },
   badgeText: { color: colors.white, fontSize: 10, fontWeight: '800' },
   hello: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 20 },
+  helloName: { color: colors.accent },
   helloSub: { fontSize: 14, color: colors.textMuted, marginTop: 4, marginBottom: 16 },
   hero: {
     backgroundColor: colors.accentTint,

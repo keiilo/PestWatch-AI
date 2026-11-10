@@ -1,10 +1,18 @@
 import { Link } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { appAlert } from '@/components/AppDialog';
 import { AppButton } from '@/components/AppButton';
-import { AuthBackdrop, AuthHero, AuthTopBar, OrDivider, SafeNote, SocialButtons } from '@/components/AuthParts';
+import {
+  AuthBackdrop,
+  AuthHero,
+  AuthTopBar,
+  OrDivider,
+  SafeNote,
+  SocialButtons,
+} from '@/components/AuthParts';
 import { TextField } from '@/components/TextField';
 import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -31,7 +39,7 @@ export default function RegisterScreen() {
 
   async function onSubmit() {
     if (!name.trim() || !email.trim() || !password) {
-      Alert.alert(t('common.missing'), t('register.missingMsg'));
+      appAlert(t('common.missing'), t('register.missingMsg'));
       return;
     }
     if (!isValidEmail(email)) {
@@ -39,11 +47,11 @@ export default function RegisterScreen() {
       return;
     }
     if (password.length < 6) {
-      Alert.alert(t('register.shortTitle'), t('register.shortMsg'));
+      appAlert(t('register.shortTitle'), t('register.shortMsg'));
       return;
     }
     if (password !== confirm) {
-      Alert.alert(t('register.mismatchTitle'), t('register.mismatchMsg'));
+      appAlert(t('register.mismatchTitle'), t('register.mismatchMsg'));
       return;
     }
     setBusy(true);
@@ -56,16 +64,16 @@ export default function RegisterScreen() {
         password_confirmation: confirm,
       });
     } catch (e) {
-      Alert.alert(t('register.failed'), errorMessage(e));
+      appAlert(t('register.failed'), errorMessage(e));
     } finally {
       setBusy(false);
     }
   }
 
-  // Google at GitHub: hindi pa naka-set up (kailangan ng OAuth client ID).
-  function socialLogin(provider: 'google' | 'github') {
-    const name = provider === 'google' ? 'Google' : 'GitHub';
-    Alert.alert(name, t('auth.socialSoon', { provider: name }));
+  // Google at Facebook: hindi pa naka-set up (kailangan ng OAuth client ID).
+  function socialLogin(provider: 'google' | 'facebook') {
+    const name = provider === 'google' ? 'Google' : 'Facebook';
+    appAlert(name, t('auth.socialSoon', { provider: name }));
   }
 
   return (

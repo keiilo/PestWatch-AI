@@ -97,6 +97,10 @@ export const pag: Dict = {
   'home.notifTitle': 'Pabitar',
   'home.notifBody': 'Anggapo so balon pabitar.',
   'notif.markAll': 'Markaan ya abasa amin',
+
+  'notif.clearAll': 'Ekalen amin',
+
+  'notif.clearConfirm': 'Ekalen so amin ya notification?',
   'notif.welcome.title': 'Maabig ya isabi ed PestWatch AI!',
   'notif.welcome.body': 'Mangala na litrato na talong mo pian nasukimat so peste tan sakit.',
   'notif.scan_ready.title': 'Akaparaan la so resulta na scan',
@@ -197,11 +201,16 @@ export const pag: Dict = {
   'result.disclaimer': 'Inmunan resulta ni so AI tan nayarin kaukolan ya kumpirmaen na agricultural technician.',
   'result.unknownTitle': 'Ag-Abidbiran so Peste',
   'result.unknownBody': 'Ag-sigurado iyan resulta pian abidbiran so peste. Anggapo so peste ya akumpirma.',
+  'result.notEggplant': 'Singa aliwan talong so walad litrato. Mangala na asingger tan malinew a litrato na bulong, bunga, odino sanga na talong.',
   'result.unknownBadge': '{pct}% ya kasiguraduan · Leksab na {min}%',
   'result.noPestFound': 'Anggapo so peste ya anap',
   'result.tryClearer': 'Padasen so mas malinew a litrato',
   'result.tryClearerBody': 'Usaren so maong a liwawa. Iturong ya asingger ed naapektaan a bunga, bulong, odino sanga na talong.',
   'result.retake': 'Mangala Lamet',
+
+  'result.saved': 'Nai-save la ed scan history mo.',
+
+  'result.viewHistory': 'Nengneng ed History',
   'result.askOffice': 'Itepet ed Municipal Agriculture Office',
   'result.requestTech': 'Mangiyerel na Tulong ed Technician',
   'result.noResult': 'Anggapo so resulta ya ipanengneng.',
@@ -301,6 +310,12 @@ export const pag: Dict = {
   'profile.phonePh': 'Iyan so numero na telepono mo',
   'profile.save': 'I-save ray panangsalat',
   'profile.logout': 'Mag-log out',
+
+  'profile.account': 'Account Ko',
+
+  'profile.help': 'Tulong',
+
+  'profile.contact': 'Kontak ed Agriculture Office',
   'profile.language': 'Salita',
   'profile.appearance': 'Itsura',
   'appearance.system': 'Sistema',

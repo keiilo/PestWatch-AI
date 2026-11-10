@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Alert, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
+import { appAlert } from '@/components/AppDialog';
 import { translate } from '@/i18n/LanguageContext';
 import { colors, makeStyles, TOUCH_TARGET, useColors } from '@/theme';
 
@@ -20,7 +21,7 @@ export function HelpButton({ text, title }: Props) {
 
   return (
     <Pressable
-      onPress={() => Alert.alert(heading, text)}
+      onPress={() => appAlert(heading, text)}
       style={styles.button}
       hitSlop={10}
       accessibilityRole="button"

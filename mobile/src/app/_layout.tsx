@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { DialogHost } from '@/components/AppDialog';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { ThemeProvider, useColors, useTheme } from '@/theme';
@@ -43,6 +44,8 @@ export default function RootLayout() {
         <LanguageProvider>
           <AuthProvider>
             <RootNavigator />
+            {/* Lahat ng pop-up (hal. Log out?) ay dito ipinapakita, sa loob ng app */}
+            <DialogHost />
           </AuthProvider>
         </LanguageProvider>
       </ThemeProvider>

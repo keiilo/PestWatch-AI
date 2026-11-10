@@ -89,9 +89,11 @@ class ScanController extends Controller
 
         // Notification: tapos na ang scan (kasama ang pinakamalamang na peste)
         $top = $scan->detections()->with('pest')->orderByDesc('confidence')->first();
+        // Kapag mababa sa 60% (pareho ng threshold sa app), "walang nakumpirmang peste" ang mensahe
+        $confirmed = $top && (float) $top->confidence >= 0.6;
         $request->user()->notify(new AppNotification('scan_ready', [
             'scan_id' => $scan->id,
-            'pest' => $top?->pest?->name,
+            'pest' => $confirmed ? $top->pest?->name : null,
             'confidence' => $top ? round((float) $top->confidence, 4) : null,
         ]));
 

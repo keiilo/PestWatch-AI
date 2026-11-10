@@ -1,7 +1,7 @@
 import { isAxiosError } from 'axios';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-import { api, setAuthToken } from '@/api';
+import { api, setAuthToken, setUnauthorizedHandler } from '@/api';
 import { translate } from '@/i18n/LanguageContext';
 import { clearToken, getToken, saveToken } from '@/storage';
 
@@ -77,6 +77,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setLoading(false);
       }
     })();
+  }, []);
+
+  // Expired ang token habang gamit ang app: burahin ang session para bumalik sa Login
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setAuthToken(null);
+      clearToken().catch(() => undefined);
+      setUser(null);
+      setToken(null);
+    });
+    return () => setUnauthorizedHandler(null);
   }, []);
 
   // remember = false: gagana ang login habang bukas ang app, pero hindi ito ise-save sa phone.

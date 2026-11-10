@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { appAlert } from '@/components/AppDialog';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
@@ -71,7 +72,7 @@ export default function RecommendationsScreen() {
       await api.post(`/scans/${id}/save-recommendations`);
       setSaved(true);
     } catch (e) {
-      Alert.alert(t('rec.couldNotSave'), errorMessage(e));
+      appAlert(t('rec.couldNotSave'), errorMessage(e));
     } finally {
       setSaving(false);
     }

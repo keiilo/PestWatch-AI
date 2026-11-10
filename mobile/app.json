@@ -1,20 +1,27 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "PestWatch AI",
+    "slug": "pestwatch-ai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "pestwatch",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/icon.png"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "ph.edu.minsu.pestwatch",
+      "buildNumber": "1",
+      "supportsTablet": true
     },
     "android": {
+      "package": "ph.edu.minsu.pestwatch",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#A9D69F",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
+      "permissions": ["CAMERA"],
+      "blockedPermissions": ["RECORD_AUDIO"],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -31,11 +38,33 @@
           "imageWidth": 180
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "PestWatch AI uses the camera to take photos of your eggplant to check for pests and diseases.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PestWatch AI uses your photos so you can upload a picture of your eggplant or a profile photo.",
+          "cameraPermission": "PestWatch AI uses the camera to take photos of your eggplant or a profile photo."
+        }
+      ],
       "expo-secure-store",
       "expo-font",
       "expo-image",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

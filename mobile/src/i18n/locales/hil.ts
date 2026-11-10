@@ -97,6 +97,10 @@ export const hil: Dict = {
   'home.notifTitle': 'Mga pahibalo',
   'home.notifBody': 'Wala sang bag-o nga pahibalo.',
   'notif.markAll': 'Markahi nga nabasa tanan',
+
+  'notif.clearAll': 'Panasa tanan',
+
+  'notif.clearConfirm': 'Panason ang tanan nga notification?',
   'notif.welcome.title': 'Maayong pag-abot sa PestWatch AI!',
   'notif.welcome.body': 'Magkuha sang litrato sang imo talong para masusi ang peste kag balatian.',
   'notif.scan_ready.title': 'Handa na ang resulta sang scan',
@@ -197,11 +201,16 @@ export const hil: Dict = {
   'result.disclaimer': 'Inisyal pa lang ang resulta sang AI kag mahimo nga kinahanglan pa kumpirmahon sang agricultural technician.',
   'result.unknownTitle': 'Wala Makilala ang Peste',
   'result.unknownBody': 'Indi gid sigurado ini nga resulta para makilala ang peste. Wala sang peste nga nakumpirma.',
+  'result.notEggplant': 'Daw indi talong ang yara sa litrato. Magkuha sang malapit kag klaro nga litrato sang dahon, bunga, ukon sanga sang talong.',
   'result.unknownBadge': '{pct}% nga kasiguraduhan · Nubo sa {min}%',
   'result.noPestFound': 'Wala sang peste nga nakita',
   'result.tryClearer': 'Tilawi ang mas klaro nga litrato',
   'result.tryClearerBody': 'Gamita ang maayo nga suga. Itudlo sing malapit sa naapektuhan nga bunga, dahon, ukon sanga sang talong.',
   'result.retake': 'Magkuha Liwat',
+
+  'result.saved': 'Na-save na sa imo scan history.',
+
+  'result.viewHistory': 'Tan-awa sa History',
   'result.askOffice': 'Pamangkuta ang Municipal Agriculture Office',
   'result.requestTech': 'Magpangayo sang Bulig sa Technician',
   'result.noResult': 'Wala sang resulta nga ipakita.',
@@ -301,6 +310,12 @@ export const hil: Dict = {
   'profile.phonePh': 'Ibutang ang imo numero sang telepono',
   'profile.save': 'Tipigi ang mga pagbag-o',
   'profile.logout': 'Mag-log out',
+
+  'profile.account': 'Akon Account',
+
+  'profile.help': 'Bulig',
+
+  'profile.contact': 'Kontaka ang Agriculture Office',
   'profile.language': 'Lenguahe',
   'profile.appearance': 'Itsura',
   'appearance.system': 'Sistema',

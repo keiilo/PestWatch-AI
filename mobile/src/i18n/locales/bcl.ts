@@ -97,6 +97,10 @@ export const bcl: Dict = {
   'home.notifTitle': 'Mga pabaroon',
   'home.notifBody': 'Mayo nin bagong pabaroon.',
   'notif.markAll': 'Markahan na nabasa gabos',
+
+  'notif.clearAll': 'Puraon gabos',
+
+  'notif.clearConfirm': 'Puraon an gabos na notification?',
   'notif.welcome.title': 'Maogmang pag-abot sa PestWatch AI!',
   'notif.welcome.body': 'Magkua nin litrato kan saimong talong tanganing masuri an peste asin helang.',
   'notif.scan_ready.title': 'Andam na an resulta kan scan',
@@ -197,11 +201,16 @@ export const bcl: Dict = {
   'result.disclaimer': 'Inisyal pa sana an resulta kan AI asin pwedeng kaipuhan pang kumpirmaron kan agricultural technician.',
   'result.unknownTitle': 'Dai Nabistohan an Peste',
   'result.unknownBody': 'Dai siguradong marhay ining resulta tanganing mabistohan an peste. Mayong peste na nakumpirma.',
+  'result.notEggplant': 'Garo bako talong an yaon sa litrato. Magkua nin harani asin malinaw na litrato kan dahon, bunga, o sanga kan talong.',
   'result.unknownBadge': '{pct}% na kasiguraduhan · Ibaba sa {min}%',
   'result.noPestFound': 'Mayong peste na nahanap',
   'result.tryClearer': 'Probaran an mas malinaw na litrato',
   'result.tryClearerBody': 'Gumamit nin marhay na liwanag. Itutok nin harani sa naapektaran na bunga, dahon, o sanga kan talong.',
   'result.retake': 'Magkua Giraray',
+
+  'result.saved': 'Na-save na sa saimong scan history.',
+
+  'result.viewHistory': 'Hilingon sa History',
   'result.askOffice': 'Maghapot sa Municipal Agriculture Office',
   'result.requestTech': 'Maghagad nin Tabang sa Technician',
   'result.noResult': 'Mayong resulta na ipapahiling.',
@@ -301,6 +310,12 @@ export const bcl: Dict = {
   'profile.phonePh': 'Ilaag an saimong numero nin telepono',
   'profile.save': 'Itago an mga pagbago',
   'profile.logout': 'Mag-log out',
+
+  'profile.account': 'Sakong Account',
+
+  'profile.help': 'Tabang',
+
+  'profile.contact': 'Kontakon an Agriculture Office',
   'profile.language': 'Tataramon',
   'profile.appearance': 'Itsura',
   'appearance.system': 'Sistema',

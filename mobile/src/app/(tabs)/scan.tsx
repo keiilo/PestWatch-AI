@@ -1,21 +1,13 @@
-
 import { Ionicons } from '@expo/vector-icons';
 import { isAxiosError } from 'axios';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { appAlert } from '@/components/AppDialog';
 import { api } from '@/api';
 import { predictImage } from '@/aiApi';
 import { AppButton } from '@/components/AppButton';
@@ -74,7 +66,7 @@ export default function ScanScreen() {
         setMode('selected');
       }
     } catch {
-      Alert.alert(t('scan.cameraError'), t('scan.cameraErrorMsg'));
+      appAlert(t('scan.cameraError'), t('scan.cameraErrorMsg'));
     }
   }
 
@@ -105,7 +97,7 @@ export default function ScanScreen() {
       aiPrediction = aiResult.prediction;
       aiConfidence = String(aiResult.confidence_percent);
     } catch (e) {
-      Alert.alert(
+      appAlert(
         'AI Prediction Failed',
         errorMessage(e),
       );
@@ -148,7 +140,7 @@ export default function ScanScreen() {
 
       setMode('selected');
 
-      Alert.alert(
+      appAlert(
         t('scan.couldNot'),
         errorMessage(e),
       );

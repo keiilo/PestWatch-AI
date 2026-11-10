@@ -1,18 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { appAlert } from '@/components/AppDialog';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
@@ -121,13 +113,13 @@ export default function HistoryScreen() {
       await api.patch(`/scans/${scan.id}/${scan.archived ? 'unarchive' : 'archive'}`);
       removeFromList(scan.id);
     } catch (e) {
-      Alert.alert(t('hist.actionFailed'), errorMessage(e));
+      appAlert(t('hist.actionFailed'), errorMessage(e));
     }
   }
 
   // Magtanong muna bago burahin: permanente ito.
   function confirmDelete(scan: Scan) {
-    Alert.alert(t('hist.deleteTitle'), t('hist.deleteBody'), [
+    appAlert(t('hist.deleteTitle'), t('hist.deleteBody'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('hist.delete'),
@@ -137,7 +129,7 @@ export default function HistoryScreen() {
             await api.delete(`/scans/${scan.id}`);
             removeFromList(scan.id);
           } catch (e) {
-            Alert.alert(t('hist.actionFailed'), errorMessage(e));
+            appAlert(t('hist.actionFailed'), errorMessage(e));
           }
         },
       },

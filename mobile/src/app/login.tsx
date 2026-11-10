@@ -1,11 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { appAlert } from '@/components/AppDialog';
 import { AppButton } from '@/components/AppButton';
-import { AuthBackdrop, AuthHero, AuthTopBar, OrDivider, SafeNote, SocialButtons } from '@/components/AuthParts';
+import {
+  AuthBackdrop,
+  AuthHero,
+  AuthTopBar,
+  OrDivider,
+  SafeNote,
+  SocialButtons,
+} from '@/components/AuthParts';
 import { TextField } from '@/components/TextField';
 import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -33,7 +41,7 @@ export default function LoginScreen() {
 
   async function onSubmit() {
     if (!email.trim() || !password) {
-      Alert.alert(t('common.missing'), t('login.missingMsg'));
+      appAlert(t('common.missing'), t('login.missingMsg'));
       return;
     }
     if (!isValidEmail(email)) {
@@ -44,16 +52,16 @@ export default function LoginScreen() {
     try {
       await login(email.trim(), password, remember);
     } catch (e) {
-      Alert.alert(t('login.failed'), errorMessage(e));
+      appAlert(t('login.failed'), errorMessage(e));
     } finally {
       setBusy(false);
     }
   }
 
-  // Google at GitHub: hindi pa naka-set up (kailangan ng OAuth client ID).
-  function socialLogin(provider: 'google' | 'github') {
-    const name = provider === 'google' ? 'Google' : 'GitHub';
-    Alert.alert(name, t('auth.socialSoon', { provider: name }));
+  // Google at Facebook: hindi pa naka-set up (kailangan ng OAuth client ID).
+  function socialLogin(provider: 'google' | 'facebook') {
+    const name = provider === 'google' ? 'Google' : 'Facebook';
+    appAlert(name, t('auth.socialSoon', { provider: name }));
   }
 
   return (

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { appAlert } from '@/components/AppDialog';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { AuthBackdrop, AuthHero } from '@/components/AuthParts';
@@ -50,7 +51,7 @@ export default function ForgotPasswordScreen() {
       setCode('');
       setStep('reset');
     } catch (e) {
-      Alert.alert(t('forgot.failed'), errorMessage(e));
+      appAlert(t('forgot.failed'), errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -58,15 +59,15 @@ export default function ForgotPasswordScreen() {
 
   async function resetPassword() {
     if (!/^\d{6}$/.test(code.trim())) {
-      Alert.alert(t('common.missing'), t('forgot.codeMissing'));
+      appAlert(t('common.missing'), t('forgot.codeMissing'));
       return;
     }
     if (password.length < 6) {
-      Alert.alert(t('register.shortTitle'), t('register.shortMsg'));
+      appAlert(t('register.shortTitle'), t('register.shortMsg'));
       return;
     }
     if (password !== confirm) {
-      Alert.alert(t('register.mismatchTitle'), t('register.mismatchMsg'));
+      appAlert(t('register.mismatchTitle'), t('register.mismatchMsg'));
       return;
     }
     setBusy(true);
@@ -77,11 +78,11 @@ export default function ForgotPasswordScreen() {
         password,
         password_confirmation: confirm,
       });
-      Alert.alert(t('forgot.doneTitle'), t('forgot.doneBody'), [
+      appAlert(t('forgot.doneTitle'), t('forgot.doneBody'), [
         { text: 'OK', onPress: () => router.replace('/login') },
       ]);
     } catch (e) {
-      Alert.alert(t('forgot.failed'), errorMessage(e));
+      appAlert(t('forgot.failed'), errorMessage(e));
     } finally {
       setBusy(false);
     }

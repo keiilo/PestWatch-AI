@@ -58,6 +58,29 @@ class NotificationController extends Controller
         return $this->ok(['unread_count' => 0], 'All notifications read.');
     }
 
+    /**
+     * Delete one notification
+     */
+    public function destroy(Request $request, string $id)
+    {
+        // Sariling notification lang ang mabubura (404 kung sa iba)
+        $request->user()->notifications()->findOrFail($id)->delete();
+
+        return $this->ok([
+            'unread_count' => $request->user()->unreadNotifications()->count(),
+        ], 'Notification deleted.');
+    }
+
+    /**
+     * Delete all notifications
+     */
+    public function destroyAll(Request $request)
+    {
+        $request->user()->notifications()->delete();
+
+        return $this->ok(['unread_count' => 0], 'All notifications deleted.');
+    }
+
     private function format(DatabaseNotification $n): array
     {
         return [

@@ -97,6 +97,10 @@ export const war: Dict = {
   'home.notifTitle': 'Mga pahibaro',
   'home.notifBody': 'Waray bag-o nga pahibaro.',
   'notif.markAll': 'Markahi nga nabasa ngatanan',
+
+  'notif.clearAll': 'Panasa ngatanan',
+
+  'notif.clearConfirm': 'Panason an ngatanan nga notification?',
   'notif.welcome.title': 'Maupay nga pag-abot ha PestWatch AI!',
   'notif.welcome.body': 'Kuhai hin litrato an imo talong basi masuri an peste ngan sakit.',
   'notif.scan_ready.title': 'Andam na an resulta han scan',
@@ -197,11 +201,16 @@ export const war: Dict = {
   'result.disclaimer': 'Inisyal pa la an resulta han AI ngan bangin kinahanglan pa kumpirmahon han agricultural technician.',
   'result.unknownTitle': 'Diri Nakilala an Peste',
   'result.unknownBody': 'Diri sigurado hin duro ini nga resulta basi makilala an peste. Waray peste nga nakumpirma.',
+  'result.notEggplant': 'Baga diri talong an aada ha litrato. Kumuha hin hirani ngan klaro nga litrato han dahon, bunga, o sanga han talong.',
   'result.unknownBadge': '{pct}% nga kasigurohan · Ubos han {min}%',
   'result.noPestFound': 'Waray peste nga nakita',
   'result.tryClearer': 'Testingi an mas klaro nga litrato',
   'result.tryClearerBody': 'Gamita an maupay nga sanag. Itutok hin hirani ha naapektuhan nga bunga, dahon, o sanga han talong.',
   'result.retake': 'Kumuha Utro',
+
+  'result.saved': 'Na-save na ha imo scan history.',
+
+  'result.viewHistory': 'Kitaa ha History',
   'result.askOffice': 'Pakianha an Municipal Agriculture Office',
   'result.requestTech': 'Pangayo hin Bulig ha Technician',
   'result.noResult': 'Waray resulta nga ipapakita.',
@@ -301,6 +310,12 @@ export const war: Dict = {
   'profile.phonePh': 'Ibutang an imo numero han telepono',
   'profile.save': 'Tipiga an mga pagbag-o',
   'profile.logout': 'Mag-log out',
+
+  'profile.account': 'Akon Account',
+
+  'profile.help': 'Bulig',
+
+  'profile.contact': 'Kontaka an Agriculture Office',
   'profile.language': 'Yinaknan',
   'profile.appearance': 'Hitsura',
   'appearance.system': 'Sistema',

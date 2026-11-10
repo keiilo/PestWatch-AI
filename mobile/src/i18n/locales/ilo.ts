@@ -97,6 +97,10 @@ export const ilo: Dict = {
   'home.notifTitle': 'Pakaammo',
   'home.notifBody': 'Awan ti baro a pakaammo.',
   'notif.markAll': 'Markaan a nabasa amin',
+
+  'notif.clearAll': 'Punasen amin',
+
+  'notif.clearConfirm': 'Punasen amin a notification?',
   'notif.welcome.title': 'Naimbag nga isasangbay iti PestWatch AI!',
   'notif.welcome.body': 'Mangala iti ladawan ti tarongmo tapno masukimat ti peste ken sakit.',
   'notif.scan_ready.title': 'Nakasagana ti resulta ti scan',
@@ -197,11 +201,16 @@ export const ilo: Dict = {
   'result.disclaimer': 'Umuna pay laeng dagiti resulta ti AI ken mabalin a masapul a kumpirmaren ti agricultural technician.',
   'result.unknownTitle': 'Saan a Nailasin ti Peste',
   'result.unknownBody': 'Saan unay a nasigurado daytoy a resulta tapno mailasin ti peste. Awan ti peste a nakumpirma.',
+  'result.notEggplant': 'Kasla saan a tarong ti adda iti ladawan. Mangala iti nasinged ken nalawag a ladawan ti bulong, bunga, wenno saringit ti tarong.',
   'result.unknownBadge': '{pct}% a kasigurado · Baba ti {min}%',
   'result.noPestFound': 'Awan ti peste a nasarakan',
   'result.tryClearer': 'Padasen ti nalawlawag a ladawan',
   'result.tryClearerBody': 'Agusar iti nasayaat a silaw. Iturong a nasinged iti naapektaran a bunga, bulong wenno saringit ti tarong.',
   'result.retake': 'Mangala Manen',
+
+  'result.saved': 'Naidulin iti scan history mo.',
+
+  'result.viewHistory': 'Kitaen iti History',
   'result.askOffice': 'Agsaludsod iti Municipal Agriculture Office',
   'result.requestTech': 'Dumawat iti Tulong ti Technician',
   'result.noResult': 'Awan ti resulta a maipakita.',
@@ -301,6 +310,12 @@ export const ilo: Dict = {
   'profile.phonePh': 'Ikabil ti numero ti teleponom',
   'profile.save': 'Idulin dagiti panagbaliw',
   'profile.logout': 'Rumuar',
+
+  'profile.account': 'Account Ko',
+
+  'profile.help': 'Tulong',
+
+  'profile.contact': 'Kontaken ti Agriculture Office',
   'profile.language': 'Pagsasao',
   'profile.appearance': 'Langa',
   'appearance.system': 'Sistema',

@@ -97,6 +97,10 @@ export const pam: Dict = {
   'home.notifTitle': 'Pabalu',
   'home.notifBody': 'Ala kang bayung pabalu.',
   'notif.markAll': 'Markan dang mebasa ngan',
+
+  'notif.clearAll': 'Buran ngan',
+
+  'notif.clearConfirm': 'Buran ngan ing notification?',
   'notif.welcome.title': 'Malaus kayu king PestWatch AI!',
   'notif.welcome.body': 'Kuang kang litratu ning talung mu ban asuryan ing peste at saking.',
   'notif.scan_ready.title': 'Handa ne ing resulta ning scan',
@@ -197,11 +201,16 @@ export const pam: Dict = {
   'result.disclaimer': 'Paunang resulta pamu ing AI at malyaring kailangan neng kumpirman ning agricultural technician.',
   'result.unknownTitle': 'Ali Meyakilala ing Peste',
   'result.unknownBody': 'Ali sigurado ing resulta a iti ban akilala ing peste. Ala kang peste a mekumpirma.',
+  'result.notEggplant': 'Anti mung e talung ing atiu king litratu. Kuang kang malapit at malinong litratu ning bulung, bunga, o sanga ning talung.',
   'result.unknownBadge': '{pct}% kasiguraduan · Lalam ning {min}%',
   'result.noPestFound': 'Ala kang peste a akit',
   'result.tryClearer': 'Subukan ing mas malinong litratu',
   'result.tryClearerBody': 'Gamitan me ing mayap a sala. Itutok me malapit king apektadung bunga, bulung, o sanga ning talung.',
   'result.retake': 'Kuang Pasibayu',
+
+  'result.saved': 'Me-save ne king scan history mu.',
+
+  'result.viewHistory': 'Lawan king History',
   'result.askOffice': 'Kutnan me ing Municipal Agriculture Office',
   'result.requestTech': 'Mangayu Saup king Technician',
   'result.noResult': 'Ala kang resulta a ipakit.',
@@ -301,6 +310,12 @@ export const pam: Dict = {
   'profile.phonePh': 'Ibie me ing numeru ning telepono mu',
   'profile.save': 'I-save ding pamanyalili',
   'profile.logout': 'Mag-log out',
+
+  'profile.account': 'Account Ku',
+
+  'profile.help': 'Saup',
+
+  'profile.contact': 'Kontakan ing Agriculture Office',
   'profile.language': 'Amanu',
   'profile.appearance': 'Itsura',
   'appearance.system': 'Sistema',

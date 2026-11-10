@@ -90,11 +90,10 @@ export function OrDivider() {
   );
 }
 
-type Provider = 'google' | 'github';
+type Provider = 'google' | 'facebook';
 
-// Mga button ng Google at GitHub.
+// Mga button ng Google at Facebook.
 export function SocialButtons({ onPress }: { onPress: (provider: Provider) => void }) {
-  const colors = useColors();
   const styles = useStyles();
   return (
     <View style={styles.socialRow}>
@@ -109,12 +108,12 @@ export function SocialButtons({ onPress }: { onPress: (provider: Provider) => vo
       </Pressable>
       <Pressable
         style={({ pressed }) => [styles.social, pressed && styles.pressed]}
-        onPress={() => onPress('github')}
+        onPress={() => onPress('facebook')}
         accessibilityRole="button"
-        accessibilityLabel="GitHub"
+        accessibilityLabel="Facebook"
       >
-        <Ionicons name="logo-github" size={22} color={colors.text} />
-        <Text style={styles.socialText}>GitHub</Text>
+        <Ionicons name="logo-facebook" size={22} color="#1877F2" />
+        <Text style={styles.socialText}>Facebook</Text>
       </Pressable>
     </View>
   );

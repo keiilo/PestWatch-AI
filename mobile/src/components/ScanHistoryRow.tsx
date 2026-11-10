@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useRef } from 'react';
-import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import ReanimatedSwipeable, { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
+import { appAlert } from '@/components/AppDialog';
 import { SeverityBadge } from '@/components/SeverityBadge';
 import { IS_MOCK_AI } from '@/constants';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { formatDate, formatTime, pestLabel } from '@/labels';
+import { confirmedPestName } from '@/status';
 import { colors, makeStyles, radius, useColors } from '@/theme';
 import { Scan } from '@/types';
 
@@ -32,7 +34,9 @@ export function ScanHistoryRow({ scan, onOpen, onToggleArchive, onDelete }: Prop
 
   const top = [...(scan.detections ?? [])].sort((a, b) => b.confidence - a.confidence)[0];
   const pct = top ? Math.round(top.confidence * 100) : 0;
-  const title = top ? pestLabel(top.pest?.name) : t('hist.noPest');
+  // Walang nakumpirma (wala o mababa sa 60%) = "Not recognized", pareho sa Home
+  const pest = confirmedPestName(scan);
+  const title = pest ? pestLabel(pest) : t('status.notRecognized');
   const archiveLabel = scan.archived ? t('hist.unarchive') : t('hist.archive');
 
   function run(action: () => void) {
@@ -41,7 +45,7 @@ export function ScanHistoryRow({ scan, onOpen, onToggleArchive, onDelete }: Prop
   }
 
   function showMenu() {
-    Alert.alert(title, t('hist.actionsTitle'), [
+    appAlert(title, t('hist.actionsTitle'), [
       { text: archiveLabel, onPress: () => run(onToggleArchive) },
       { text: t('hist.delete'), style: 'destructive', onPress: () => run(onDelete) },
       { text: t('common.cancel'), style: 'cancel' },

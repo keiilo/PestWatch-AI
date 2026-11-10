@@ -1,17 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { appAlert } from '@/components/AppDialog';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
@@ -88,11 +81,11 @@ export default function ResultScreen() {
   }
 
   function askOffice() {
-    Alert.alert(t('office.title'), t('office.body'));
+    appAlert(t('office.title'), t('office.body'));
   }
 
   function notCorrect() {
-    Alert.alert(t('notCorrect.title'), t('notCorrect.body'));
+    appAlert(t('notCorrect.title'), t('notCorrect.body'));
   }
 
   const aiPct = Number(aiConfidence);
@@ -110,6 +103,8 @@ export default function ResultScreen() {
 
   const isHealthy = normalizedPrediction === 'healthy';
   const isOtherDefect = normalizedPrediction === 'other defect';
+  // Hindi talong ang litrato (hal. screen, tao, hayop): "Not recognized" na may sariling payo
+  const isNotEggplant = normalizedPrediction === 'not eggplant';
 
   const aiRecognized =
     aiAvailable &&
@@ -249,9 +244,16 @@ export default function ResultScreen() {
             </Text>
           </View>
 
+          {/* Naka-save na ang scan sa server; ipaalam ito sa farmer */}
+          <Callout
+            tone="success"
+            icon="checkmark-circle-outline"
+            text={t('result.saved')}
+          />
+
           <AppButton
-            title={t('result.retake')}
-            onPress={() => router.replace('/scan')}
+            title={t('result.viewHistory')}
+            onPress={() => router.replace('/history')}
           />
 
           <AppButton
@@ -287,7 +289,9 @@ export default function ResultScreen() {
 
           <View style={styles.unknown}>
             <Text style={styles.unknownBadge}>
-              {aiAvailable
+              {isNotEggplant
+                ? t('result.noPestFound')
+                : aiAvailable
                 ? t('result.unknownBadge', {
                     pct: Math.round(aiPct),
                     min: Math.round(CONFIDENCE_THRESHOLD * 100),
@@ -307,7 +311,7 @@ export default function ResultScreen() {
             </Text>
 
             <Text style={styles.body}>
-              {t('result.unknownBody')}
+              {isNotEggplant ? t('result.notEggplant') : t('result.unknownBody')}
             </Text>
           </View>
 
