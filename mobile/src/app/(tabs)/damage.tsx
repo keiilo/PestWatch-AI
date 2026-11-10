@@ -34,11 +34,9 @@ export default function DamageScreen() {
   const [severity, setSeverity] = useState<Severity>('moderate');
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
     try {
       const res = await api.get(`/scans/${id}`);
+      setError(null);
       const data = res.data.data as Scan;
 
       setScan(data);
@@ -50,8 +48,16 @@ export default function DamageScreen() {
     }
   }, [id]);
 
-  useEffect(() => {
+  // "Try again": ipakita ang loading, tapos subukan ulit
+  function retry() {
+    setLoading(true);
+    setError(null);
     load();
+  }
+
+  // Kinukuha ang datos pagkatapos ng render (hindi nagse-setState nang sabay sa effect)
+  useEffect(() => {
+    Promise.resolve().then(load);
   }, [load]);
 
   const top = useMemo(() => {
@@ -104,7 +110,7 @@ export default function DamageScreen() {
         <ScreenHeader title={t('result.assessTitle')} onBack={goBack} />
         <View style={[styles.pad, centered]}>
           <Callout tone="warning" icon="warning-outline" text={error ?? t('result.noResult')} />
-          <AppButton title={t('common.tryAgain')} onPress={load} />
+          <AppButton title={t('common.tryAgain')} onPress={retry} />
         </View>
       </SafeAreaView>
     );

@@ -1,8 +1,8 @@
-import axios from 'axios';
+import { create } from 'axios';
 
 import { API_URL } from './config';
 
-export const api = axios.create({
+export const api = create({
   baseURL: API_URL,
   timeout: 30000,
   headers: { Accept: 'application/json' },

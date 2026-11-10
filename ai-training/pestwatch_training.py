@@ -183,12 +183,34 @@ MENDELEY = [
 
 IMG_EXT = ('.jpg', '.jpeg', '.png', '.bmp', '.webp')
 
+
+def download(url, dest):
+    """I-download na may User-Agent (403 Forbidden ang Mendeley sa default na Python download)."""
+    import shutil
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (PestWatch AI dataset download)'})
+    tmp = dest + '.part'
+    with urllib.request.urlopen(req, timeout=120) as r, open(tmp, 'wb') as f:
+        total = int(r.headers.get('Content-Length') or 0)
+        done = 0
+        while True:
+            chunk = r.read(8 * 1024 * 1024)
+            if not chunk:
+                break
+            f.write(chunk)
+            done += len(chunk)
+            if total:
+                print(f'\r  {done / 1e9:.2f} / {total / 1e9:.2f} GB', end='')
+    print()
+    os.replace(tmp, dest)
+
+
 for ds in MENDELEY:
     zip_path = f'{RAW}/{ds["name"]}.zip'
     out_dir = f'{RAW}/{ds["name"]}'
-    if not os.path.exists(zip_path):
+    # I-download ulit kung wala pa o sira ang zip (hal. naputol ang dating download)
+    if not (os.path.exists(zip_path) and zipfile.is_zipfile(zip_path)):
         print('Downloading', ds['name'], '...')
-        urllib.request.urlretrieve(ds['url'], zip_path)
+        download(ds['url'], zip_path)
     if not os.path.isdir(out_dir):
         with zipfile.ZipFile(zip_path) as zf:
             members = [

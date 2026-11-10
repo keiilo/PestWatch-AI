@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter } from 'expo-router';
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -44,14 +44,15 @@ export function AppTabBar() {
   const router = useRouter();
   const pathname = usePathname();
   const { t } = useLanguage();
-  const lastTab = useRef('index');
+  const [lastTab, setLastTab] = useState('index');
 
   const current = tabForPath(pathname);
-  if (current) {
-    lastTab.current = current;
+  // Tandaan ang huling tab (ina-update habang nagre-render, paraang inirerekomenda ng React)
+  if (current && current !== lastTab) {
+    setLastTab(current);
   }
   // Sa mga screen na hindi tab (result, guide, at iba pa), naka-highlight ang huling tab.
-  const active = current ?? lastTab.current;
+  const active = current ?? lastTab;
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>

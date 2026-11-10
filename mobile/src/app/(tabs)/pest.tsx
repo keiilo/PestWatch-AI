@@ -32,10 +32,9 @@ export default function PestScreen() {
   const [level, setLevel] = useState('moderate');
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
       const res = await api.get(`/pests/${id}`, { params: { include: 'recommendations' } });
+      setError(null);
       setPest(res.data.data as PestDetail);
     } catch (e) {
       setError(errorMessage(e));
@@ -44,8 +43,16 @@ export default function PestScreen() {
     }
   }, [id]);
 
-  useEffect(() => {
+  // "Try again": ipakita ang loading, tapos subukan ulit
+  function retry() {
+    setLoading(true);
+    setError(null);
     load();
+  }
+
+  // Kinukuha ang datos pagkatapos ng render (hindi nagse-setState nang sabay sa effect)
+  useEffect(() => {
+    Promise.resolve().then(load);
   }, [load]);
 
   function goBack() {
@@ -71,7 +78,7 @@ export default function PestScreen() {
         <ScreenHeader title={t('guide.title')} onBack={goBack} />
         <View style={[styles.pad, centered]}>
           <Callout tone="warning" icon="warning-outline" text={error ?? t('rec.nothing')} />
-          <AppButton title={t('common.tryAgain')} onPress={load} />
+          <AppButton title={t('common.tryAgain')} onPress={retry} />
         </View>
       </SafeAreaView>
     );

@@ -64,8 +64,8 @@ export function NotificationSheet({ visible, onClose, onUnreadChange }: Props) {
   const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(true);
 
+  // Kinukuha ulit tuwing bubuksan; nananatili ang dating laman habang naglo-load
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const res = await api.get('/notifications');
       setItems(res.data.data.items);
@@ -78,9 +78,10 @@ export function NotificationSheet({ visible, onClose, onUnreadChange }: Props) {
     }
   }, [onUnreadChange]);
 
+  // Kinukuha ulit tuwing bubuksan (pagkatapos ng render)
   useEffect(() => {
     if (visible) {
-      load();
+      Promise.resolve().then(load);
     }
   }, [visible, load]);
 

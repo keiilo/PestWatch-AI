@@ -1,8 +1,8 @@
 
-import axios from 'axios';
+import { create } from 'axios';
 import { AI_URL } from './config';
 
-export const aiApi = axios.create({
+export const aiApi = create({
   baseURL: AI_URL,
   timeout: 60000,
   headers: {

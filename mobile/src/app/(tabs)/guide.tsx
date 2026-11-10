@@ -41,14 +41,13 @@ export default function GuideScreen() {
   }, [search]);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
       const params: Record<string, string> = { 'filter[type]': 'pest,disease,defect' };
       if (query) {
         params['filter[name]'] = query;
       }
       const res = await api.get('/pests', { params });
+      setError(null);
       setItems(res.data.data as Pest[]);
     } catch (e) {
       setError(errorMessage(e));
@@ -57,8 +56,16 @@ export default function GuideScreen() {
     }
   }, [query]);
 
-  useEffect(() => {
+  // "Try again": ipakita ang loading, tapos subukan ulit
+  function retry() {
+    setLoading(true);
+    setError(null);
     load();
+  }
+
+  // Kinukuha ang datos pagkatapos ng render (hindi nagse-setState nang sabay sa effect)
+  useEffect(() => {
+    Promise.resolve().then(load);
   }, [load]);
 
   function goBack() {
@@ -102,7 +109,7 @@ export default function GuideScreen() {
         ) : error ? (
           <>
             <Callout tone="warning" icon="warning-outline" text={error} />
-            <AppButton title={t('common.tryAgain')} onPress={load} />
+            <AppButton title={t('common.tryAgain')} onPress={retry} />
           </>
         ) : items.length === 0 ? (
           <View style={styles.empty}>

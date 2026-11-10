@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -33,11 +33,14 @@ export default function ProfileScreen() {
   const [langOpen, setLangOpen] = useState(false);
 
   // Kapag nagbago ang user (halimbawa pagkatapos mag-save), i-update ang mga field.
-  useEffect(() => {
+  // Ginagawa habang nagre-render (paraang inirerekomenda ng React), hindi sa useEffect.
+  const [shownUser, setShownUser] = useState(user);
+  if (user !== shownUser) {
+    setShownUser(user);
     setName(user?.name ?? '');
     setBarangay(user?.barangay ?? '');
     setPhone(user?.phone ?? '');
-  }, [user]);
+  }
 
   const dirty =
     photoUri !== null ||
