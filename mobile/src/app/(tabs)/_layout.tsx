@@ -3,6 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { AppTabBar } from '@/components/AppTabBar';
+import { ChatBubble } from '@/components/ChatBubble';
 import { NotificationToast } from '@/components/NotificationToast';
 import { useColors } from '@/theme';
 
@@ -16,6 +17,8 @@ export default function TabsLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
       </View>
       <AppTabBar />
+      {/* Lumulutang na bubble ng PestWatch Assistant (puwedeng i-drag) */}
+      <ChatBubble />
       {/* Pop-up sa itaas kapag may bagong notification (saanmang screen) */}
       <NotificationToast />
     </View>
