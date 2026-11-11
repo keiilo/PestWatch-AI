@@ -72,7 +72,7 @@ export const pag: Dict = {
   'register.failed': 'Ag-akaparehistro',
   'register.missingMsg': 'Iyan so ngaran, email, tan password mo.',
   'register.shortTitle': 'Antikey so password',
-  'register.shortMsg': 'Usaren so ag-mababa ed 6 a letra.',
+  'register.shortMsg': 'Usaren so ag-mababa ed 8 a letra ya walay baleg a letra, melag a letra, numero tan simbolo (singa Juan@1234).',
   'register.mismatchTitle': 'Ag-parehoy password',
   'register.mismatchMsg': 'Iyan lamet so password mo.',
 

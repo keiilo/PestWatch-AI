@@ -72,7 +72,7 @@ export const bcl: Dict = {
   'register.failed': 'Dai nakarehistro',
   'register.missingMsg': 'Ilaag an saimong pangaran, email, asin password.',
   'register.shortTitle': 'Halipot an password',
-  'register.shortMsg': 'Gumamit nin dai magkulang sa 6 na letra.',
+  'register.shortMsg': 'Gumamit nin dai magkulang sa 8 na letra na may dakulang letra, sadit na letra, numero asin simbolo (halimbawa Juan@1234).',
   'register.mismatchTitle': 'Dai parehas an mga password',
   'register.mismatchMsg': 'Ilaag giraray an saimong password.',
 

@@ -27,6 +27,13 @@ export function TextField({ label, icon, secure = false, error, hideLabel = fals
   return (
     <View style={styles.wrap}>
       {hideLabel ? null : <Text style={styles.label}>{label}</Text>}
+      {/* Nasa itaas ng field ang error para kita agad kahit nakabukas ang keyboard */}
+      {hasError ? (
+        <View style={styles.errorBox} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <Ionicons name="alert-circle" size={18} color={colors.dangerText} />
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      ) : null}
       <View style={[styles.field, plain && styles.fieldPlain, hasError && styles.fieldError]}>
         <Ionicons name={icon} size={20} color={hasError ? colors.dangerText : colors.textMuted} />
         <TextInput
@@ -50,12 +57,6 @@ export function TextField({ label, icon, secure = false, error, hideLabel = fals
           </Pressable>
         ) : null}
       </View>
-      {hasError ? (
-        <View style={styles.errorBox} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Ionicons name="alert-circle" size={18} color={colors.dangerText} />
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -81,7 +82,7 @@ const useStyles = makeStyles(() => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 8,
+    marginBottom: 8,
     paddingVertical: 10,
     paddingHorizontal: 12,
     backgroundColor: colors.dangerBg,

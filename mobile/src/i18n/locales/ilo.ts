@@ -72,7 +72,7 @@ export const ilo: Dict = {
   'register.failed': 'Saan a nakarehistro',
   'register.missingMsg': 'Ikabil ti nagan, email ken passwordmo.',
   'register.shortTitle': 'Nakaab-ab-ab unay ti password',
-  'register.shortMsg': 'Agusar iti saan a basbassit ngem 6 a letra.',
+  'register.shortMsg': 'Agusar iti saan a basbassit ngem 8 a letra nga addaan iti dakkel a letra, bassit a letra, numero ken simbolo (kas iti Juan@1234).',
   'register.mismatchTitle': 'Saan nga agpada dagiti password',
   'register.mismatchMsg': 'Ikabil manen ti passwordmo.',
 

@@ -10,13 +10,13 @@ import Constants from 'expo-constants';
 // ---------------------------------------------------------------------------------------
 
 // Palitan ng IPv4 address ng laptop (galing sa `ipconfig`) kung kailangan.
-const FALLBACK_HOST = '192.168.1.28';
+const FALLBACK_HOST = '10.173.8.167';
 
 const API_PORT = 8000;
 const AI_PORT = 8001;
 
 function resolveHost(): string {
-  // Halimbawa: "192.168.1.28:8081"
+  // Halimbawa: "10.173.8.167:8081"
   const hostUri = Constants.expoConfig?.hostUri;
 
   if (hostUri) {

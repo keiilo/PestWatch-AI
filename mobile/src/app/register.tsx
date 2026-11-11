@@ -18,7 +18,7 @@ import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors, makeStyles } from '@/theme';
-import { isValidEmail } from '@/validation';
+import { isStrongPassword, isValidEmail } from '@/validation';
 
 export default function RegisterScreen() {
   const styles = useStyles();
@@ -46,7 +46,7 @@ export default function RegisterScreen() {
       setEmailError(t('field.emailInvalid'));
       return;
     }
-    if (password.length < 6) {
+    if (!isStrongPassword(password)) {
       appAlert(t('register.shortTitle'), t('register.shortMsg'));
       return;
     }

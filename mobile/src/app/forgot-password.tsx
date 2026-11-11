@@ -14,7 +14,7 @@ import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors, makeStyles, TOUCH_TARGET, useColors } from '@/theme';
-import { isValidEmail } from '@/validation';
+import { isStrongPassword, isValidEmail } from '@/validation';
 
 // Dalawang hakbang: (1) email → ipadala ang code, (2) code + bagong password → palitan.
 export default function ForgotPasswordScreen() {
@@ -62,7 +62,7 @@ export default function ForgotPasswordScreen() {
       appAlert(t('common.missing'), t('forgot.codeMissing'));
       return;
     }
-    if (password.length < 6) {
+    if (!isStrongPassword(password)) {
       appAlert(t('register.shortTitle'), t('register.shortMsg'));
       return;
     }

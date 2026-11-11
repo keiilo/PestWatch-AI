@@ -72,7 +72,7 @@ export const pam: Dict = {
   'register.failed': 'Ali ka mekaparehistru',
   'register.missingMsg': 'Ibie me ing lagyu, email, at password mu.',
   'register.shortTitle': 'Makuyad ya ing password',
-  'register.shortMsg': 'Gamitan me ing ali kulang king 6 a letra.',
+  'register.shortMsg': 'Gamitan me ing ali kulang king 8 a letra a atin maragul a letra, malati a letra, numero at simbolu (alimbawa Juan@1234).',
   'register.mismatchTitle': 'Ali la pareu ding password',
   'register.mismatchMsg': 'Ibie me pasibayu ing password mu.',
 

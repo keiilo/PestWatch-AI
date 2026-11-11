@@ -72,7 +72,7 @@ export const war: Dict = {
   'register.failed': 'Diri nakarehistro',
   'register.missingMsg': 'Ibutang an imo ngaran, email, ngan password.',
   'register.shortTitle': 'Halipot hin duro an password',
-  'register.shortMsg': 'Gamita an diri maubos han 6 nga letra.',
+  'register.shortMsg': 'Gamita an diri maubos han 8 nga letra nga may dako nga letra, gutiay nga letra, numero ngan simbolo (pariho han Juan@1234).',
   'register.mismatchTitle': 'Diri parehas an mga password',
   'register.mismatchMsg': 'Ibutang utro an imo password.',
 

@@ -72,7 +72,7 @@ export const hil: Dict = {
   'register.failed': 'Wala nakarehistro',
   'register.missingMsg': 'Ibutang ang imo ngalan, email, kag password.',
   'register.shortTitle': 'Malip-ot gid ang password',
-  'register.shortMsg': 'Gamita ang indi magnubo sa 6 ka letra.',
+  'register.shortMsg': 'Gamita ang indi magnubo sa 8 ka letra nga may daku nga letra, gamay nga letra, numero kag simbolo (pareho sang Juan@1234).',
   'register.mismatchTitle': 'Indi pareho ang mga password',
   'register.mismatchMsg': 'Ibutang liwat ang imo password.',
 

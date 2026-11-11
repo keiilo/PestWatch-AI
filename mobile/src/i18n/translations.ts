@@ -95,8 +95,8 @@ const en: Dict = {
   'register.login': 'Login',
   'register.failed': 'Registration failed',
   'register.missingMsg': 'Please enter your name, email, and password.',
-  'register.shortTitle': 'Password too short',
-  'register.shortMsg': 'Use at least 6 characters.',
+  'register.shortTitle': 'Weak password',
+  'register.shortMsg': 'Use at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol (e.g. Juan@1234).',
   'register.mismatchTitle': 'Passwords do not match',
   'register.mismatchMsg': 'Please re-enter your password.',
 
@@ -449,8 +449,8 @@ const fil: Dict = {
   'register.login': 'Mag-login',
   'register.failed': 'Hindi nakapag-register',
   'register.missingMsg': 'Ilagay ang iyong pangalan, email, at password.',
-  'register.shortTitle': 'Masyadong maikli ang password',
-  'register.shortMsg': 'Gumamit ng hindi bababa sa 6 na character.',
+  'register.shortTitle': 'Mahina ang password',
+  'register.shortMsg': 'Gumamit ng hindi bababa sa 8 character na may malaking titik, maliit na titik, numero at simbolo (hal. Juan@1234).',
   'register.mismatchTitle': 'Hindi magkatugma ang password',
   'register.mismatchMsg': 'Pakiulit ang iyong password.',
 
@@ -803,8 +803,8 @@ const ceb: Dict = {
   'register.login': 'Mag-login',
   'register.failed': 'Wala makarehistro',
   'register.missingMsg': 'Ibutang ang imong ngalan, email, ug password.',
-  'register.shortTitle': 'Mubo ra ang password',
-  'register.shortMsg': 'Gamita ang labing menos 6 ka character.',
+  'register.shortTitle': 'Huyang ang password',
+  'register.shortMsg': 'Gamita ang labing menos 8 ka character nga adunay dakong letra, gamay nga letra, numero ug simbolo (pananglitan Juan@1234).',
   'register.mismatchTitle': 'Dili parehas ang password',
   'register.mismatchMsg': 'Palihug balika ang imong password.',
 
