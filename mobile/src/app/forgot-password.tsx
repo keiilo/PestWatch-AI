@@ -9,6 +9,7 @@ import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { AuthBackdrop, AuthHero } from '@/components/AuthParts';
 import { Callout } from '@/components/Callout';
+import { PasswordChecklist } from '@/components/PasswordChecklist';
 import { TextField } from '@/components/TextField';
 import { errorMessage } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -29,6 +30,8 @@ export default function ForgotPasswordScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
+  // true kapag pinindot ang button pero mahina pa ang password: pula ang kulang na rule
+  const [pwTried, setPwTried] = useState(false);
 
   function goBack() {
     if (step === 'reset') {
@@ -63,7 +66,8 @@ export default function ForgotPasswordScreen() {
       return;
     }
     if (!isStrongPassword(password)) {
-      appAlert(t('register.shortTitle'), t('register.shortMsg'));
+      // Walang pop-up: ang checklist sa ilalim ng password ang nagpapakita ng kulang
+      setPwTried(true);
       return;
     }
     if (password !== confirm) {
@@ -152,6 +156,7 @@ export default function ForgotPasswordScreen() {
                 hideLabel
                 plain
               />
+              <PasswordChecklist password={password} showErrors={pwTried} />
               <TextField
                 label={t('field.confirm')}
                 icon="lock-closed-outline"

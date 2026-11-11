@@ -9,7 +9,7 @@ import { LanguageProvider } from '@/i18n/LanguageContext';
 import { ThemeProvider, useColors, useTheme } from '@/theme';
 
 function RootNavigator() {
-  const { token, loading } = useAuth();
+  const { token, loading, onboarding } = useAuth();
   const { scheme } = useTheme();
   const colors = useColors();
 
@@ -22,11 +22,19 @@ function RootNavigator() {
       {/* Madilim na text sa light mode, maliwanag sa dark mode */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Protected guard={!!token}>
+        {/* Hindi naka-login: sa Welcome dadalhin. Kailangan ang redirectTo dahil kung wala ito,
+            ang unang file ayon sa alpabeto (hindi ayon sa listahan dito) ang pinipili ng router. */}
+        <Stack.Protected guard={!!token && !onboarding} redirectTo={token ? '/onboarding' : '/welcome'}>
           <Stack.Screen name="(tabs)" />
         </Stack.Protected>
 
-        <Stack.Protected guard={!token}>
+        {/* Bagong register lang: mga onboarding slide bago ang Home */}
+        <Stack.Protected guard={!!token && onboarding} redirectTo={token ? '/' : '/welcome'}>
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+
+        <Stack.Protected guard={!token} redirectTo={onboarding ? '/onboarding' : '/'}>
+          <Stack.Screen name="welcome" />
           <Stack.Screen name="login" />
           <Stack.Screen name="register" />
           <Stack.Screen name="forgot-password" />

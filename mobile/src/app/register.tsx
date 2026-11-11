@@ -13,6 +13,7 @@ import {
   SafeNote,
   SocialButtons,
 } from '@/components/AuthParts';
+import { PasswordChecklist } from '@/components/PasswordChecklist';
 import { TextField } from '@/components/TextField';
 import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -29,6 +30,8 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
+  // true kapag pinindot ang button pero mahina pa ang password: pula ang kulang na rule
+  const [pwTried, setPwTried] = useState(false);
   // Lalabas lang ang error kapag pinindot ang Register; mawawala kapag binago ang email.
   const [emailError, setEmailError] = useState<string | null>(null);
 
@@ -47,7 +50,8 @@ export default function RegisterScreen() {
       return;
     }
     if (!isStrongPassword(password)) {
-      appAlert(t('register.shortTitle'), t('register.shortMsg'));
+      // Walang pop-up: ang checklist sa ilalim ng password ang nagpapakita ng kulang
+      setPwTried(true);
       return;
     }
     if (password !== confirm) {
@@ -120,6 +124,7 @@ export default function RegisterScreen() {
             hideLabel
             plain
           />
+          <PasswordChecklist password={password} showErrors={pwTried} />
 
           <TextField
             label={t('field.confirm')}

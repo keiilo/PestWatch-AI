@@ -30,6 +30,9 @@ type AuthContextValue = {
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (user: User) => void;
+  // true pagkatapos mag-register: ipapakita muna ang onboarding bago ang Home
+  onboarding: boolean;
+  finishOnboarding: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -56,6 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [onboarding, setOnboarding] = useState(false);
 
   // Pagbukas ng app: ibalik ang naka-save na token kung valid pa.
   useEffect(() => {
@@ -109,6 +113,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function register(data: RegisterData) {
     const res = await api.post('/register', data);
+    // Itakda bago ang session para diretso sa onboarding at hindi muna sa Home
+    setOnboarding(true);
     await applySession(res.data.data.token, res.data.data.user);
   }
 
@@ -122,6 +128,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthToken(null);
     setUser(null);
     setToken(null);
+    setOnboarding(false);
+  }
+
+  function finishOnboarding() {
+    setOnboarding(false);
   }
 
   function updateUser(next: User) {
@@ -129,7 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser, onboarding, finishOnboarding }}>
       {children}
     </AuthContext.Provider>
   );
