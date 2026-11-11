@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Notifications from 'expo-notifications';
 import { usePathname, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -6,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/api';
 import { AppNotification, LOOK, useNotificationMessage } from '@/components/NotificationSheet';
+import { ensureNotificationPermission, showPhoneNotification } from '@/phoneNotifications';
 import { colors, makeStyles, radius, useColors } from '@/theme';
 
 // Gaano kadalas titingnan ang bagong notification, at gaano katagal ipapakita ang pop-up
@@ -60,12 +62,20 @@ export function NotificationToast() {
       }
       if (newest && newest.id !== lastSeenId.current && !newest.read) {
         lastSeenId.current = newest.id;
-        show(newest);
+        // Notification ng mismong phone; kapag walang permission, ang pop-up sa loob ng app na lang
+        const { title, body } = message(newest);
+        const shown = await showPhoneNotification(title, body, {
+          notification_id: newest.id,
+          scan_id: newest.data.scan_id ?? null,
+        });
+        if (!shown) {
+          show(newest);
+        }
       }
     } catch {
       // Tahimik lang kapag walang koneksyon
     }
-  }, [show]);
+  }, [show, message]);
 
   // Tumingin kada POLL_MS at tuwing lilipat ng screen (hal. pagkatapos ng scan)
   useEffect(() => {
@@ -73,6 +83,28 @@ export function NotificationToast() {
     const timer = setInterval(check, POLL_MS);
     return () => clearInterval(timer);
   }, [check, pathname]);
+
+  // Humingi ng permission pagka-login (isang beses lang lalabas ang tanong ng phone)
+  useEffect(() => {
+    ensureNotificationPermission();
+  }, []);
+
+  // Pinindot ang notification sa phone: buksan ang resulta ng scan at markahang nabasa
+  const response = Notifications.useLastNotificationResponse();
+  const handledResponse = useRef<string | null>(null);
+  useEffect(() => {
+    if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    const id = response.notification.request.identifier;
+    if (handledResponse.current === id) return;
+    handledResponse.current = id;
+    const data = response.notification.request.content.data as { notification_id?: string; scan_id?: number | null };
+    if (data?.notification_id) {
+      api.patch(`/notifications/${data.notification_id}/read`).catch(() => undefined);
+    }
+    if (data?.scan_id) {
+      router.push({ pathname: '/result', params: { id: String(data.scan_id) } });
+    }
+  }, [response, router]);
 
   useEffect(
     () => () => {
