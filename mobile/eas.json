@@ -4,6 +4,16 @@
     "appVersionSource": "local"
   },
   "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": false
+      }
+    },
     "demo": {
       "distribution": "internal",
       "android": {
@@ -13,8 +23,8 @@
         "simulator": false
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.28:8000/api/v1",
-        "EXPO_PUBLIC_AI_URL": "http://192.168.1.28:8001"
+        "EXPO_PUBLIC_API_URL": "http://10.173.8.167:8000/api/v1",
+        "EXPO_PUBLIC_AI_URL": "http://10.173.8.167:8001"
       }
     },
     "production": {

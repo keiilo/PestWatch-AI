@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 import { api, setAuthToken, setUnauthorizedHandler } from '@/api';
 import { translate } from '@/i18n/LanguageContext';
+import { loadServerHost } from '@/server';
 import { clearToken, getToken, saveToken } from '@/storage';
 
 export type User = {
@@ -65,6 +66,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
+        // Unahin ang naka-save na address ng server bago ang unang request
+        await loadServerHost();
         const saved = await getToken();
         if (saved) {
           setAuthToken(saved);

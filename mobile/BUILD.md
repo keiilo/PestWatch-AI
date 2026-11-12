@@ -49,3 +49,23 @@ Needs an Apple Developer account (USD 99/year). Then:
 eas build -p ios --profile production
 eas submit -p ios          # TestFlight
 ```
+
+## Development build (sariling app, Expo pa rin ang nagpapagana)
+
+A development build is the PestWatch AI app with its own name and icon. It still loads your code from the laptop (`npx expo start --dev-client`), so changes appear right away like in Expo Go, and it can run native features that Expo Go cannot (for example Google or Facebook login).
+
+```bash
+cd mobile
+npx eas build -p android --profile development
+```
+
+Install the APK from the build link on an Android phone, then start the dev server on the same Wi-Fi:
+
+```bash
+npx expo start --dev-client
+```
+
+Open **PestWatch AI** on the phone. It connects to the dev server automatically (or scan the QR code).
+
+- `start-dev.bat` starts Expo in **Expo Go** mode (`--go`) for the iPhone. Use `--dev-client` only for the development build.
+- An iPhone development build needs an Apple Developer account (USD 99/year).

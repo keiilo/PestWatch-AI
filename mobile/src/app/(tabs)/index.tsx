@@ -21,6 +21,7 @@ import { LanguageSheet } from '@/components/LanguageSheet';
 import { NotificationSheet } from '@/components/NotificationSheet';
 import { Logo } from '@/components/Logo';
 import { StatusBadge } from '@/components/StatusBadge';
+import { WeatherCard } from '@/components/WeatherCard';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { firstName, formatRelative, greeting, partLabel, pestLabel } from '@/labels';
@@ -134,7 +135,10 @@ export default function HomeScreen() {
           {/* Purple ang pangalan, gaya ng "farmer" sa Login */}
           <Text style={styles.helloName}>{user?.name ? firstName(user.name) : t('home.grower')}</Text>
         </Text>
-        <Text style={styles.helloSub}>{t('home.subtitle')}</Text>
+        {/* Lokasyon at panahon kapalit ng subtitle; ang subtitle kapag walang datos ng panahon */}
+        <View style={styles.helloSubWrap}>
+          <WeatherCard fallback={<Text style={styles.helloSubText}>{t('home.subtitle')}</Text>} />
+        </View>
 
         <View style={styles.hero}>
           <View style={styles.heroCircle} />
@@ -255,7 +259,8 @@ const useStyles = makeStyles(() => StyleSheet.create({
   badgeText: { color: colors.white, fontSize: 10, fontWeight: '800' },
   hello: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 20 },
   helloName: { color: colors.accent },
-  helloSub: { fontSize: 14, color: colors.textMuted, marginTop: 4, marginBottom: 16 },
+  helloSubWrap: { marginTop: 4, marginBottom: 16, minHeight: 20, justifyContent: 'center' },
+  helloSubText: { fontSize: 14, color: colors.textMuted },
   hero: {
     backgroundColor: colors.accentTint,
     borderRadius: 24,

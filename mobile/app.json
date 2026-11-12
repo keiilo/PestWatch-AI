@@ -20,7 +20,7 @@
         "backgroundColor": "#A9D69F",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
-      "permissions": ["CAMERA"],
+      "permissions": ["CAMERA", "ACCESS_COARSE_LOCATION"],
       "blockedPermissions": ["RECORD_AUDIO"],
       "predictiveBackGestureEnabled": false
     },
@@ -30,6 +30,12 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PestWatch AI uses your location to show the local weather on the Home screen."
+        }
+      ],
       [
         "expo-notifications",
         {
