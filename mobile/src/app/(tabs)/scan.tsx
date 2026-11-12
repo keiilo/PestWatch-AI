@@ -20,6 +20,9 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { card, colors, makeStyles, radius, screenPadding, text, useColors } from '@/theme';
 
+// Mas malaking preview ng napiling larawan (mas kita ang detalye bago i-analyze)
+const SCAN_PHOTO_HEIGHT = 400;
+
 type Mode = 'camera' | 'selected' | 'warning' | 'analyzing';
 
 export default function ScanScreen() {
@@ -209,7 +212,7 @@ export default function ScanScreen() {
 
         {mode === 'selected' && imageUri ? (
           <>
-            <PhotoCard uri={imageUri} />
+            <PhotoCard uri={imageUri} height={SCAN_PHOTO_HEIGHT} />
             <Callout tone="success" icon="checkmark-circle-outline" text={t('scan.ready')} />
 
             <AppButton title={t('scan.analyze')} icon="scan-outline" onPress={analyze} />
@@ -220,7 +223,7 @@ export default function ScanScreen() {
 
         {mode === 'warning' && imageUri ? (
           <>
-            <PhotoCard uri={imageUri} />
+            <PhotoCard uri={imageUri} height={SCAN_PHOTO_HEIGHT} />
             <Callout tone="warning" icon="warning-outline" text={t('scan.warning')} />
             <AppButton title={t('scan.retake')} icon="refresh-outline" onPress={retake} />
             <AppButton title={t('scan.gallery')} icon="image-outline" variant="outline" onPress={pickFromGallery} />
@@ -229,7 +232,7 @@ export default function ScanScreen() {
 
         {mode === 'analyzing' && imageUri ? (
           <>
-            <PhotoCard uri={imageUri} />
+            <PhotoCard uri={imageUri} height={SCAN_PHOTO_HEIGHT} />
             <View style={styles.analyzing} accessibilityLiveRegion="polite" accessibilityRole="progressbar">
               <ActivityIndicator size="large" color={colors.primary} />
               <Text style={styles.analyzingTitle}>{t('scan.analyzing')}</Text>

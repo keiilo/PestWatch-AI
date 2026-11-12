@@ -12,7 +12,7 @@ set "ROOT=%~dp0"
 if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
 
 REM --- Siguraduhing nandiyan ang mga kailangan ---
-if not exist "%ROOT%\ai-service\.venv\Scripts\uvicorn.exe" (
+if not exist "%ROOT%\ai-service\.venv\Scripts\python.exe" (
     echo [ERROR] Walang ai-service\.venv. Gawin muna:
     echo         cd ai-service
     echo         python -m venv .venv
@@ -40,8 +40,10 @@ if errorlevel 1 (
 )
 
 set "BACKEND_CMD=php artisan serve --host 0.0.0.0 --port 8000"
-set "AI_CMD=.venv\Scripts\uvicorn.exe main:app --host 0.0.0.0 --port 8001"
-set "MOBILE_CMD=npx expo start"
+REM python -m uvicorn: ang uvicorn.exe sa venv ay nakaturo pa sa lumang folder (PestWatch-AI-Service)
+set "AI_CMD=.venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8001"
+REM --go: Expo Go (iPhone). Para sa development build: npx expo start --dev-client
+set "MOBILE_CMD=npx expo start --go"
 
 REM --- Windows Terminal: tatlong tab sa iisang window ---
 where wt >nul 2>nul
@@ -60,3 +62,4 @@ echo.
 echo Nagsimula na ang Backend (8000), AI Service (8001) at Mobile (Expo).
 echo I-scan ang QR code sa tab na "Mobile" gamit ang Expo Go.
 endlocal
+

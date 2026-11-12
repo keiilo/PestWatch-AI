@@ -264,7 +264,10 @@ export const pam: Dict = {
   'result.noResult': 'Ala kang resulta a ipakit.',
 
   'damage.severity': 'Kayabakan',
-  'damage.illustrative': 'Alimbawa mu ing kayabakan · E pinatunayan ning AI',
+  'damage.illustrative': "Tantiya ning AI · Malyari mu yang ayusan",
+  'photo.marked': "Atin marka",
+  'photo.original': "Orihinal",
+  'result.adjustAssessment': "Ayusan ing antas ning danyos",
   'damage.visible': 'Akakit a sira',
   'damage.affectedParts': 'Apektadung bage',
   'damage.couldNotSave': 'Ali me-save ing pamanyukat',

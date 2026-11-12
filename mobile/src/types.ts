@@ -30,6 +30,8 @@ export type Recommendation = {
 export type Scan = {
   id: number;
   image_url: string;
+  // Larawang may marka ng pinsala mula sa AI (null kapag hindi nasukat)
+  marked_image_url?: string | null;
   plant_part?: string;
   variety?: string;
   severity: Severity;

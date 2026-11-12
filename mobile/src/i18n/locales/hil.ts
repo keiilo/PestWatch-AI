@@ -264,7 +264,10 @@ export const hil: Dict = {
   'result.noResult': 'Wala sang resulta nga ipakita.',
 
   'damage.severity': 'Kabug-aton',
-  'damage.illustrative': 'Halimbawa lang nga kabug-aton · Wala ginpamatud-an sang AI',
+  'damage.illustrative': "Pagbanabana sang AI · Mahimo mo ini ilisan",
+  'photo.marked': "May marka",
+  'photo.original': "Orihinal",
+  'result.adjustAssessment': "Ilisan ang lebel sang kahalitan",
   'damage.visible': 'Makita nga halit',
   'damage.affectedParts': 'Naapektuhan nga mga parte',
   'damage.couldNotSave': 'Wala natipigan ang pagtasa',

@@ -264,7 +264,10 @@ export const ilo: Dict = {
   'result.noResult': 'Awan ti resulta a maipakita.',
 
   'damage.severity': 'Kadagsen',
-  'damage.illustrative': 'Pagarigan laeng a kadagsen · Saan a napasingkedan ti AI',
+  'damage.illustrative': "Pattapatta ti AI · Mabalinmo a baliwan",
+  'photo.marked': "Addaan marka",
+  'photo.original': "Orihinal",
+  'result.adjustAssessment': "Baliwan ti tukad ti dadael",
   'damage.visible': 'Makita a dadael',
   'damage.affectedParts': 'Naapektaran a paset',
   'damage.couldNotSave': 'Saan a naidulin ti panangtingiting',

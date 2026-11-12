@@ -11,6 +11,7 @@ class Scan extends Model
     protected $fillable = [
         'user_id',
         'image_path',
+        'marked_image_path',
         'plant_part',
         'variety',
         'severity',

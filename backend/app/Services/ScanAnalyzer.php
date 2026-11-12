@@ -29,7 +29,7 @@ class ScanAnalyzer
 
     /**
      * Isalin ang sagot ng AI service sa kontratang inaasahan ng ScanController:
-     * quality_ok, detections, severity, damage_percent.
+     * quality_ok, detections, severity, damage_percent, marked_image.
      * Tumatanggap ito ng classification-only na sagot (prediction + confidence)
      * at ng richer na sagot na may detections array.
      */
@@ -63,6 +63,8 @@ class ScanAnalyzer
             'detections'     => $detections,
             'severity'       => $payload['severity'] ?? 'none',
             'damage_percent' => $payload['damage_percent'] ?? 0,
+            // Base64 JPEG na may marka ng pinsala (wala kapag hindi nasukat ang dahon)
+            'marked_image'   => $payload['marked_image'] ?? null,
         ];
     }
 

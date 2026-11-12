@@ -264,7 +264,10 @@ export const pag: Dict = {
   'result.noResult': 'Anggapo so resulta ya ipanengneng.',
 
   'damage.severity': 'Kabelatan',
-  'damage.illustrative': 'Alimbawa labat ya kabelatan · Ag-pinatunayan na AI',
+  'damage.illustrative': "Tantiya na AI · Nayarian mon iduga",
+  'photo.marked': "Walay marka",
+  'photo.original': "Orihinal",
+  'result.adjustAssessment': "Iduga so antas na danyos",
   'damage.visible': 'Nanengneng a dadael',
   'damage.affectedParts': 'Naapektaan a parte',
   'damage.couldNotSave': 'Ag-asave so panangsukat',

@@ -264,7 +264,10 @@ export const war: Dict = {
   'result.noResult': 'Waray resulta nga ipapakita.',
 
   'damage.severity': 'Kabug-aton',
-  'damage.illustrative': 'Pananglitan la nga kabug-aton · Diri ginpamatud-an han AI',
+  'damage.illustrative': "Banabana han AI · Puydi mo ini usbon",
+  'photo.marked': "May marka",
+  'photo.original': "Orihinal",
+  'result.adjustAssessment': "Usba an lebel han kadaot",
   'damage.visible': 'Nakikita nga danyos',
   'damage.affectedParts': 'Naapektuhan nga mga parte',
   'damage.couldNotSave': 'Diri natipig an pagtasa',

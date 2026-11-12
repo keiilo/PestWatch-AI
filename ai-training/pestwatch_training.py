@@ -63,7 +63,7 @@ MAX_TRAIN_PER_CLASS = 1500  # very large classes are capped in TRAIN to keep the
 # %%
 !pip -q install ultralytics==8.3.* scikit-learn matplotlib
 
-from google.colab import drive
+from google.colab import drive  # type: ignore  (naka-install lang sa Colab)
 drive.mount('/content/drive')
 
 import os
@@ -290,7 +290,7 @@ def fetch_roboflow(ds, out_dir):
         with zipfile.ZipFile(zip_path) as zf:
             zf.extractall(out_dir)
         return
-    from google.colab import userdata
+    from google.colab import userdata  # type: ignore  (naka-install lang sa Colab)
     try:
         api_key = userdata.get('ROBOFLOW_API_KEY')
     except Exception:
@@ -300,7 +300,7 @@ def fetch_roboflow(ds, out_dir):
     import subprocess
     import sys
     subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'roboflow'], check=True)
-    from roboflow import Roboflow
+    from roboflow import Roboflow  # type: ignore  (naka-install lang sa Colab)
     project = Roboflow(api_key=api_key).workspace(ds['workspace']).project(ds['project'])
     project.version(ds['version']).download('yolov8', location=out_dir, overwrite=True)
 
@@ -311,7 +311,7 @@ def add_roboflow_detection(ds):
     out_dir = f'{RAW}/{norm(zip_name)}'
     if not os.path.isfile(f'{out_dir}/data.yaml'):
         fetch_roboflow(ds, out_dir)
-    import yaml
+    import yaml  # type: ignore  (naka-install lang sa Colab)
     with open(f'{out_dir}/data.yaml') as f:
         names = yaml.safe_load(f)['names']
     if isinstance(names, dict):
@@ -494,7 +494,12 @@ for c in PESTWATCH_CLASSES:
 # ## 7. Train YOLOv8n-cls
 
 # %%
-from ultralytics import YOLO
+import torch  # type: ignore  (naka-install lang sa Colab)
+from ultralytics import YOLO  # type: ignore  (naka-install lang sa Colab)
+
+# GPU kung meron (mas mabilis nang ~10x), CPU kung wala
+DEVICE = 0 if torch.cuda.is_available() else 'cpu'
+print('torch', torch.__version__, '| CUDA:', torch.version.cuda, '| ginagamit:', 'GPU (T4)' if DEVICE == 0 else 'CPU')
 
 # Naka-save sa Drive ang progress: kapag na-disconnect ang Colab, ituloy mula sa huling epoch
 # (Run all ulit; pareho ang hati ng dataset dahil pareho ang SEED).
@@ -503,7 +508,17 @@ last_path = f'{RUN_DIR}/weights/last.pt'
 
 if os.path.isfile(last_path):
     print('Itinutuloy ang training mula sa', last_path)
-    results = YOLO(last_path).train(resume=True)
+    # Kapag na-save ang checkpoint sa CPU, walang laman ang GradScaler at mag-e-error ang resume
+    # sa GPU ("source state dict is empty"). Lagyan ng bagong GradScaler bago ituloy.
+    if DEVICE == 0:
+        _ck = torch.load(last_path, map_location='cpu', weights_only=False)
+        if not _ck.get('scaler'):
+            _ck['scaler'] = torch.amp.GradScaler('cuda').state_dict()
+            torch.save(_ck, last_path)
+            print('Inayos ang GradScaler ng checkpoint (galing sa CPU)')
+        del _ck
+    # device: para hindi makuha ang lumang 'cpu' na setting mula sa checkpoint
+    results = YOLO(last_path).train(resume=True, device=DEVICE)
 else:
     model = YOLO(MODEL)
     results = model.train(
@@ -516,6 +531,7 @@ else:
         project=f'{DRIVE_DIR}/runs',
         name=RUN_NAME,
         exist_ok=True,
+        device=DEVICE,
     )
 best_path = f'{RUN_DIR}/weights/best.pt'
 
@@ -524,9 +540,9 @@ best_path = f'{RUN_DIR}/weights/best.pt'
 
 # %%
 import json
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt  # type: ignore  (naka-install lang sa Colab)
 import numpy as np
-from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay
+from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay  # type: ignore  (naka-install lang sa Colab)
 
 best = YOLO(best_path)
 names = best.names  # index -> class name, same order as the exported ONNX

@@ -5,9 +5,12 @@ from PIL import Image, ImageFilter, ImageOps
 import onnxruntime as ort
 import numpy as np
 import ast
+import base64
 import io
 import os
 import re
+
+from damage import estimate_damage, render_marked
 
 app = FastAPI(title="PestWatch AI API")
 
@@ -137,6 +140,7 @@ async def predict(file: UploadFile = File(...)):
 
         # Quality check sa orihinal na litrato, bago ang resize.
         quality_ok, quality = assess_quality(image)
+        original = image
 
         # Ultralytics classify_transforms resizes with BILINEAR, Pillow's default
         # resample is BICUBIC - match the training/validation pipeline.
@@ -167,6 +171,27 @@ async def predict(file: UploadFile = File(...)):
         confidence_percent = round(confidence * 100, 2)
         confidence = round(confidence, 4)
 
+        # Crop damage: tantiya ng napinsalang bahagi ng dahon + larawang may marka.
+        # Hindi sinusukat kapag hindi talong o bagsak sa quality check.
+        damage = None
+        marked_image = None
+        if quality_ok and label != "not_eggplant":
+            damage = estimate_damage(original)
+        if damage is not None:
+            # Malusog: walang antas ng pinsala kahit may anino o ugat na nabilang
+            if label == "healthy":
+                damage["severity"] = "none"
+            name = label.replace("_", " ").title()
+            # Hindi sigurado ang AI (< 60%): pinsala lang ang ilalagay sa label
+            title = (
+                f"{name} {confidence_percent:.0f}% | Damage {damage['damage_percent']}%"
+                if confidence >= 0.6
+                else f"Damage {damage['damage_percent']}%"
+            )
+            buffer = io.BytesIO()
+            render_marked(original, damage, title).save(buffer, format="JPEG", quality=85)
+            marked_image = base64.b64encode(buffer.getvalue()).decode("ascii")
+
         # `label`, `detections`, at `quality_ok` ang ginagamit ng Laravel
         # (ScanAnalyzer / ScanController); `prediction` + `confidence_percent`
         # ang direktang binabasa ng mobile app.
@@ -186,6 +211,11 @@ async def predict(file: UploadFile = File(...)):
                     "bbox": None,
                 }
             ],
+            # Crop damage (None kapag walang malinaw na dahon o hindi talong)
+            "damage_percent": damage["damage_percent"] if damage else None,
+            "severity": damage["severity"] if damage else None,
+            # JPEG (base64) na may balangkas ng dahon at marka sa pinsala
+            "marked_image": marked_image,
         }
 
     except Exception as e:

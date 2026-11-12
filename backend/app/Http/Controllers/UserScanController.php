@@ -59,7 +59,7 @@ class UserScanController extends Controller
         $this->authorize('viewScans', $user);
         $this->authorize('delete', $scan);
 
-        Storage::disk('public')->delete($scan->image_path);
+        Storage::disk('public')->delete(array_filter([$scan->image_path, $scan->marked_image_path]));
         $scan->delete();
 
         return $this->ok([], 'Scan deleted.');

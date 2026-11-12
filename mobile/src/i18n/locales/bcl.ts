@@ -264,7 +264,10 @@ export const bcl: Dict = {
   'result.noResult': 'Mayong resulta na ipapahiling.',
 
   'damage.severity': 'Kabigatan',
-  'damage.illustrative': 'Halimbawa sana na kabigatan · Dai pinatunayan kan AI',
+  'damage.illustrative': "Tantiya kan AI · Puwede mo ining itama",
+  'photo.marked': "May marka",
+  'photo.original': "Orihinal",
+  'result.adjustAssessment': "Itama an antas kan pinsala",
   'damage.visible': 'Nahihiling na danyos',
   'damage.affectedParts': 'Naapektaran na mga parte',
   'damage.couldNotSave': 'Dai naitago an pagtasa',

@@ -8,7 +8,7 @@ import { appAlert } from '@/components/AppDialog';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
-import { PhotoCard } from '@/components/PhotoCard';
+import { ScanPhoto } from '@/components/ScanPhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SeverityBadge } from '@/components/SeverityBadge';
 import { CONFIDENCE_THRESHOLD } from '@/constants';
@@ -194,6 +194,18 @@ export default function ResultScreen() {
                 })
               }
             />
+
+            {/* Tantiya ng AI ang antas; puwedeng itama ng magsasaka */}
+            <AppButton
+              title={t('result.adjustAssessment')}
+              variant="outline"
+              onPress={() =>
+                router.push({
+                  pathname: '/damage',
+                  params: { id: String(currentScan.id) },
+                })
+              }
+            />
           </>
         ) : (
           <>
@@ -228,8 +240,9 @@ export default function ResultScreen() {
         <ScrollView
           contentContainerStyle={[styles.container, centered]}
         >
-          <PhotoCard
+          <ScanPhoto
             uri={currentScan.image_url}
+            markedUri={currentScan.marked_image_url}
             label={part}
           />
 
@@ -282,8 +295,9 @@ export default function ResultScreen() {
         <ScrollView
           contentContainerStyle={[styles.container, centered]}
         >
-          <PhotoCard
+          <ScanPhoto
             uri={currentScan.image_url}
+            markedUri={currentScan.marked_image_url}
             label={part}
           />
 
@@ -354,10 +368,11 @@ export default function ResultScreen() {
       <ScrollView
         contentContainerStyle={[styles.container, centered]}
       >
-        <PhotoCard
-          uri={currentScan.image_url}
-          label={part}
-        />
+        <ScanPhoto
+            uri={currentScan.image_url}
+            markedUri={currentScan.marked_image_url}
+            label={part}
+          />
 
         <Text style={styles.pestName} accessibilityRole="header">
           {pestLabel(isOtherDefect ? 'other_defect' : pest?.name)}

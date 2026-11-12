@@ -56,10 +56,19 @@ class ScanController extends Controller
             );
         }
 
-        $scan = DB::transaction(function () use ($request, $data, $path, $result) {
+        // Larawang may marka ng pinsala mula sa AI (crop damage), kasama ng orihinal
+        $markedPath = null;
+        $marked = ! empty($result['marked_image']) ? base64_decode($result['marked_image'], true) : false;
+        if ($marked !== false) {
+            $markedPath = 'scans/marked/' . pathinfo($path, PATHINFO_FILENAME) . '.jpg';
+            Storage::disk('public')->put($markedPath, $marked);
+        }
+
+        $scan = DB::transaction(function () use ($request, $data, $path, $markedPath, $result) {
             $scan = Scan::create([
                 'user_id'        => $request->user()->id,
                 'image_path'     => $path,
+                'marked_image_path' => $markedPath,
                 'plant_part'     => $data['plant_part'] ?? null,
                 'variety'        => $data['variety'] ?? null,
                 'location'       => $data['location'] ?? null,
@@ -262,7 +271,7 @@ class ScanController extends Controller
     {
         $this->authorize('delete', $scan);
 
-        Storage::disk('public')->delete($scan->image_path);
+        Storage::disk('public')->delete(array_filter([$scan->image_path, $scan->marked_image_path]));
         $scan->delete();
 
         return $this->ok([], 'Scan deleted.');

@@ -12,6 +12,8 @@ class ScanResource extends JsonResource
         return [
             'id'                    => $this->id,
             'image_url'             => asset('storage/' . $this->image_path),
+            // Larawang may marka ng pinsala (null kapag hindi nasukat)
+            'marked_image_url'      => $this->marked_image_path ? asset('storage/' . $this->marked_image_path) : null,
             'plant_part'            => $this->when($this->plant_part !== null, $this->plant_part),
             'variety'               => $this->when($this->variety !== null, $this->variety),
             'severity'              => $this->severity,

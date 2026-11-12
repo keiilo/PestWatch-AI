@@ -120,6 +120,7 @@ class UserController extends Controller
         $this->authorize('delete', $user);
 
         $files = $user->scans()->pluck('image_path')
+            ->merge($user->scans()->pluck('marked_image_path'))
             ->push($user->avatar_path)
             ->filter()
             ->all();
