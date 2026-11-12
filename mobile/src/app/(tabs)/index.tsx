@@ -205,7 +205,8 @@ export default function HomeScreen() {
             <Text style={styles.guideText}>{t('home.guideBody')}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-        </Pressable>      </ScrollView>
+        </Pressable>
+      </ScrollView>
 
       <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
       <NotificationSheet visible={notifOpen} onClose={() => setNotifOpen(false)} onUnreadChange={setUnread} />
