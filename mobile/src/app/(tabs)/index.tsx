@@ -130,15 +130,15 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        {/* Lokasyon at panahon sa itaas ng pagbati (wala kapag hindi makuha ang panahon) */}
+        <View style={styles.weatherWrap}>
+          <WeatherCard />
+        </View>
         <Text style={styles.hello}>
           {greeting()},{' '}
           {/* Purple ang pangalan, gaya ng "farmer" sa Login */}
           <Text style={styles.helloName}>{user?.name ? firstName(user.name) : t('home.grower')}</Text>
         </Text>
-        {/* Lokasyon at panahon kapalit ng subtitle; ang subtitle kapag walang datos ng panahon */}
-        <View style={styles.helloSubWrap}>
-          <WeatherCard fallback={<Text style={styles.helloSubText}>{t('home.subtitle')}</Text>} />
-        </View>
 
         <View style={styles.hero}>
           <View style={styles.heroCircle} />
@@ -257,10 +257,9 @@ const useStyles = makeStyles(() => StyleSheet.create({
     borderColor: colors.background,
   },
   badgeText: { color: colors.white, fontSize: 10, fontWeight: '800' },
-  hello: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 20 },
+  weatherWrap: { marginTop: 20, minHeight: 20, justifyContent: 'center' },
+  hello: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 6, marginBottom: 16 },
   helloName: { color: colors.accent },
-  helloSubWrap: { marginTop: 4, marginBottom: 16, minHeight: 20, justifyContent: 'center' },
-  helloSubText: { fontSize: 14, color: colors.textMuted },
   hero: {
     backgroundColor: colors.accentTint,
     borderRadius: 24,
