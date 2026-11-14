@@ -1,7 +1,8 @@
 import * as Location from 'expo-location';
 
 // ---------------------------------------------------------------------------------------
-// Panahon para sa Home screen, mula sa Open-Meteo (libre, walang API key).
+// Panahon para sa Home screen, mula sa Open-Meteo, o sa wttr.in kapag hindi ito maabot
+// (parehong libre at walang API key).
 // Lokasyon: GPS ng phone kapag pinayagan; kung hindi, ang MinSU (Oriental Mindoro).
 // ---------------------------------------------------------------------------------------
 
@@ -31,7 +32,8 @@ function kindFor(code: number): WeatherKind {
 // Pinakamatagal na hihintayin bago sumuko (para hindi maiwang naglo-load ang Home)
 const GPS_TIMEOUT_MS = 6000;
 const GEOCODE_TIMEOUT_MS = 3000;
-const WEATHER_TIMEOUT_MS = 8000;
+const OPEN_METEO_TIMEOUT_MS = 5000;
+const WTTR_TIMEOUT_MS = 8000;
 
 // Ibalik ang resulta ng promise, o `fallback` kapag lumampas sa oras
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
@@ -75,30 +77,68 @@ async function position(): Promise<{ latitude: number; longitude: number; place:
   }
 }
 
-export async function fetchWeather(): Promise<Weather> {
-  const { latitude, longitude, place } = await position();
-  const url =
-    'https://api.open-meteo.com/v1/forecast' +
-    `?latitude=${latitude.toFixed(3)}&longitude=${longitude.toFixed(3)}` +
-    '&current=temperature_2m,relative_humidity_2m,weather_code,is_day&timezone=auto';
-  // Kapag mabagal o walang internet: ihinto pagkalipas ng ilang segundo (subtitle na lang ang lalabas)
+// JSON na may limitasyon sa oras (AbortController)
+async function getJson(url: string, ms: number): Promise<any> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), WEATHER_TIMEOUT_MS);
-  let res: Response;
+  const timer = setTimeout(() => controller.abort(), ms);
   try {
-    res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) {
+      throw new Error(`Weather ${res.status}`);
+    }
+    return await res.json();
   } finally {
     clearTimeout(timer);
   }
-  if (!res.ok) {
-    throw new Error(`Weather ${res.status}`);
-  }
-  const current = (await res.json()).current;
+}
+
+// 1) Open-Meteo
+async function fromOpenMeteo(latitude: number, longitude: number): Promise<Omit<Weather, 'place'>> {
+  const current = (
+    await getJson(
+      'https://api.open-meteo.com/v1/forecast' +
+        `?latitude=${latitude.toFixed(3)}&longitude=${longitude.toFixed(3)}` +
+        '&current=temperature_2m,relative_humidity_2m,weather_code,is_day&timezone=auto',
+      OPEN_METEO_TIMEOUT_MS
+    )
+  ).current;
   return {
     temperature: Math.round(current.temperature_2m),
     humidity: Math.round(current.relative_humidity_2m),
     kind: kindFor(Number(current.weather_code)),
     isDay: current.is_day === 1,
-    place,
   };
+}
+
+// WorldWeatherOnline code (ginagamit ng wttr.in) -> uri ng panahon
+function kindForWwo(code: number): WeatherKind {
+  if (code === 113) return 'clear';
+  if (code === 116) return 'partly';
+  if (code === 119 || code === 122) return 'cloudy';
+  if ([143, 248, 260].includes(code)) return 'fog';
+  if ([200, 386, 389, 392, 395].includes(code)) return 'storm';
+  return code >= 176 ? 'rain' : 'cloudy';
+}
+
+// 2) Backup: wttr.in (libre, walang API key) kapag hindi maabot ang Open-Meteo
+async function fromWttr(latitude: number, longitude: number): Promise<Omit<Weather, 'place'>> {
+  const c = (await getJson(`https://wttr.in/${latitude.toFixed(3)},${longitude.toFixed(3)}?format=j1`, WTTR_TIMEOUT_MS))
+    .current_condition[0];
+  const hour = new Date().getHours();
+  return {
+    temperature: Math.round(Number(c.temp_C)),
+    humidity: Math.round(Number(c.humidity)),
+    kind: kindForWwo(Number(c.weatherCode)),
+    isDay: hour >= 6 && hour < 18,
+  };
+}
+
+export async function fetchWeather(): Promise<Weather> {
+  const { latitude, longitude, place } = await position();
+  // Open-Meteo muna; kapag down, mabagal o naka-block sa network, ang wttr.in
+  try {
+    return { ...(await fromOpenMeteo(latitude, longitude)), place };
+  } catch {
+    return { ...(await fromWttr(latitude, longitude)), place };
+  }
 }
