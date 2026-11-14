@@ -28,6 +28,22 @@ function kindFor(code: number): WeatherKind {
   return 'cloudy';
 }
 
+// Pinakamatagal na hihintayin bago sumuko (para hindi maiwang naglo-load ang Home)
+const GPS_TIMEOUT_MS = 6000;
+const GEOCODE_TIMEOUT_MS = 3000;
+const WEATHER_TIMEOUT_MS = 8000;
+
+// Ibalik ang resulta ng promise, o `fallback` kapag lumampas sa oras
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise
+      .then((v) => resolve(v))
+      .catch(() => resolve(fallback))
+      .finally(() => clearTimeout(timer));
+  });
+}
+
 async function position(): Promise<{ latitude: number; longitude: number; place: string }> {
   try {
     let { granted, canAskAgain } = await Location.getForegroundPermissionsAsync();
@@ -37,17 +53,22 @@ async function position(): Promise<{ latitude: number; longitude: number; place:
     if (!granted) {
       return FALLBACK;
     }
+    // Huling alam na lokasyon muna (mabilis); kung wala, kunin ang bago pero may limitasyon sa oras
     const pos =
-      (await Location.getLastKnownPositionAsync({ maxAge: 60 * 60 * 1000 })) ??
-      (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
-    const { latitude, longitude } = pos.coords;
-    let place = '';
-    try {
-      const [addr] = await Location.reverseGeocodeAsync({ latitude, longitude });
-      place = addr?.city || addr?.subregion || addr?.region || '';
-    } catch {
-      // Walang pangalan ng lugar: ang panahon na lang ang ipapakita
+      (await withTimeout(Location.getLastKnownPositionAsync({ maxAge: 60 * 60 * 1000 }), 2000, null)) ??
+      (await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }), GPS_TIMEOUT_MS, null));
+    if (!pos) {
+      // Mahina ang GPS (hal. nasa loob ng bahay): ang default na lugar na lang
+      return FALLBACK;
     }
+    const { latitude, longitude } = pos.coords;
+    // Walang pangalan ng lugar kapag pumalya o natagalan: ang panahon na lang ang ipapakita
+    const addr = await withTimeout(
+      Location.reverseGeocodeAsync({ latitude, longitude }).then((list) => list[0] ?? null),
+      GEOCODE_TIMEOUT_MS,
+      null
+    );
+    const place = addr?.city || addr?.subregion || addr?.region || '';
     return { latitude, longitude, place };
   } catch {
     return FALLBACK;
@@ -60,7 +81,15 @@ export async function fetchWeather(): Promise<Weather> {
     'https://api.open-meteo.com/v1/forecast' +
     `?latitude=${latitude.toFixed(3)}&longitude=${longitude.toFixed(3)}` +
     '&current=temperature_2m,relative_humidity_2m,weather_code,is_day&timezone=auto';
-  const res = await fetch(url);
+  // Kapag mabagal o walang internet: ihinto pagkalipas ng ilang segundo (subtitle na lang ang lalabas)
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), WEATHER_TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) {
     throw new Error(`Weather ${res.status}`);
   }
