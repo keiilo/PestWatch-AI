@@ -7,6 +7,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -109,6 +110,11 @@ class Handler extends ExceptionHandler
         // Web pages (hindi /api/*): gamitin ang default ng Laravel
         if (! $request->is('api/*')) {
             return parent::render($request, $exception);
+        }
+
+        // May handa nang response (hal. 429 ng rate limiter): ibalik ito nang buo, kasama ang headers
+        if ($exception instanceof HttpResponseException) {
+            return $exception->getResponse();
         }
 
         // Kilalang exception: gamitin ang katugmang method

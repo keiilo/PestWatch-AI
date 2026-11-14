@@ -14,7 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            Route::middleware('api')
+            // throttle:api_v1 = 60 request/minuto bawat IP (tingnan ang AppServiceProvider)
+            Route::middleware(['api', 'throttle:api_v1'])
                 ->prefix('api/v1')
                 ->group(base_path('routes/api_v1.php'));
         },

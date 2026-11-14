@@ -13,8 +13,11 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserScanController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+// Login at register: 5 bawat minuto bawat IP + email (laban sa brute force)
+Route::middleware('throttle:auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+});
 
 // Forgot password (may limit: 10 request bawat minuto para sa dalawang route)
 Route::middleware('throttle:10,1')->group(function () {
