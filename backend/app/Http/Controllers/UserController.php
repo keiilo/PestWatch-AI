@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Audit;
 use App\Http\Filters\UserFilter;
 use App\Http\Requests\ReplaceUserRequest;
 use App\Http\Requests\StoreUserRequest;
@@ -60,6 +61,7 @@ class UserController extends Controller
         // forceFill: tahasang listahan lang ng BaseUserRequest ang isine-save (kasama ang is_manager)
         $user = new User();
         $user->forceFill($request->mappedAttributes())->save();
+        Audit::log('user.created', $user, ['email' => $user->email, 'is_manager' => (bool) $user->is_manager]);
 
         return $this->ok((new UserResource($user))->resolve(), 'User created.', 201);
     }
@@ -91,6 +93,7 @@ class UserController extends Controller
         $this->authorize('update', $user);
 
         $user->forceFill($request->mappedAttributes())->save();
+        Audit::log('user.updated', $user, ['fields' => array_keys($request->mappedAttributes())]);
 
         return $this->ok((new UserResource($user))->resolve(), 'User updated.');
     }
@@ -105,6 +108,7 @@ class UserController extends Controller
         $this->authorize('replace', $user);
 
         $user->forceFill($request->mappedAttributes())->save();
+        Audit::log('user.replaced', $user, ['fields' => array_keys($request->mappedAttributes())]);
 
         return $this->ok((new UserResource($user))->resolve(), 'User replaced.');
     }
@@ -125,6 +129,7 @@ class UserController extends Controller
             ->filter()
             ->all();
 
+        Audit::log('user.deleted', $user, ['email' => $user->email]);
         $user->delete();
 
         Storage::disk('public')->delete($files);

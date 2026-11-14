@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Audit;
 use App\Models\User;
 use App\Notifications\AppNotification;
 use App\Support\Abilities;
@@ -44,6 +45,7 @@ class AuthController extends Controller
         ]);
 
         $user->notify(new AppNotification('welcome'));
+        Audit::log('auth.register', $user, [], $user);
 
         $payload = $this->tokenPayload($user, Abilities::forUser($user));
 
@@ -70,8 +72,13 @@ class AuthController extends Controller
         $user = User::where('email', $credentials['email'])->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            // Para makita ang sunod-sunod na maling login (posibleng brute force)
+            Audit::log('auth.login_failed', $user, ['email' => $credentials['email']]);
+
             return $this->error('Mali ang email o password.', 401);
         }
+
+        Audit::log('auth.login', $user, ['read_only' => (bool) ($credentials['read_only'] ?? false)], $user);
 
         $abilities = Abilities::forUser($user, (bool) ($credentials['read_only'] ?? false));
 
@@ -116,6 +123,7 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        Audit::log('auth.logout');
         auth('api')->logout();
 
         return $this->ok([], 'Logged out.')->withCookie(TokenCookie::forget($request));

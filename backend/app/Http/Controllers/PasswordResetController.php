@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Audit;
 use App\Models\User;
 use App\Notifications\AppNotification;
 use Illuminate\Http\Request;
@@ -40,6 +41,7 @@ class PasswordResetController extends Controller
         $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if ($user) {
+            Audit::log('auth.password_reset_requested', $user, [], $user);
             $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
             // Hash ang naka-save, hindi ang mismong code
@@ -109,6 +111,7 @@ class PasswordResetController extends Controller
         Cache::forget($this->attemptsKey($email));
 
         $user->notify(new AppNotification('password_changed'));
+        Audit::log('auth.password_reset', $user, [], $user);
 
         return $this->ok([], 'Password updated. You can now log in.');
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
@@ -96,6 +97,10 @@ Route::middleware('auth:api')->group(function () {
         ->middleware('ability:users:update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])
         ->middleware('ability:users:delete');
+
+    // Audit trail (managers lang)
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])
+        ->middleware('ability:users:read');
 
     // Feedback (sariling scan lang)
     Route::post('/scans/{scan}/feedback', [ScanFeedbackController::class, 'store'])

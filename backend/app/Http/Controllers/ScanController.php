@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Audit;
 use App\Http\Filters\ScanFilter;
 use App\Http\Requests\ReplaceScanRequest;
 use App\Http\Requests\StoreScanRequest;
@@ -96,6 +97,11 @@ class ScanController extends Controller
             return $scan;
         });
 
+        Audit::log('scan.created', $scan, [
+            'severity' => $scan->severity,
+            'damage_percent' => $scan->damage_percent,
+        ]);
+
         // Notification: tapos na ang scan (kasama ang pinakamalamang na peste)
         $top = $scan->detections()->with('pest')->orderByDesc('confidence')->first();
         // Kapag mababa sa 60% (pareho ng threshold sa app), "walang nakumpirmang peste" ang mensahe
@@ -176,6 +182,7 @@ class ScanController extends Controller
         $this->authorize('replace', $scan);
 
         $scan->update($request->validated());
+        Audit::log('scan.replaced', $scan, ['fields' => array_keys($request->validated())]);
 
         return $this->ok(
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
@@ -199,6 +206,7 @@ class ScanController extends Controller
         }
 
         $scan->update($changes);
+        Audit::log('scan.updated', $scan, ['fields' => array_keys($changes)]);
 
         return $this->ok(
             (new ScanResource($this->shape($scan, ['detections', 'recommendations'])))->resolve(),
@@ -218,7 +226,9 @@ class ScanController extends Controller
         ]);
 
         $wasHigh = $scan->severity === 'high';
+        $before = $scan->severity;
         $scan->update(['severity' => $data['severity']]);
+        Audit::log('scan.severity_changed', $scan, ['from' => $before, 'to' => $data['severity']]);
 
         // Notification: babala kapag naging HIGH ang severity
         if ($data['severity'] === 'high' && ! $wasHigh) {
@@ -244,6 +254,7 @@ class ScanController extends Controller
         $this->authorize('update', $scan);
 
         $scan->update(['archived_at' => now()]);
+        Audit::log('scan.archived', $scan);
 
         return $this->ok((new ScanResource($scan))->resolve(), 'Scan archived.');
     }
@@ -258,6 +269,7 @@ class ScanController extends Controller
         $this->authorize('update', $scan);
 
         $scan->update(['archived_at' => null]);
+        Audit::log('scan.unarchived', $scan);
 
         return $this->ok((new ScanResource($scan))->resolve(), 'Scan unarchived.');
     }
@@ -271,6 +283,7 @@ class ScanController extends Controller
     {
         $this->authorize('delete', $scan);
 
+        Audit::log('scan.deleted', $scan, ['owner_id' => $scan->user_id]);
         Storage::disk('public')->delete(array_filter([$scan->image_path, $scan->marked_image_path]));
         $scan->delete();
 
