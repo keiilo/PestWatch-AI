@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckAbility;
+use App\Http\Middleware\JwtFromCookie;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'ability' => CheckAbility::class,
         ]);
+
+        // JWT mula sa HTTP-only cookie kapag walang Authorization header (hal. web browser)
+        $middleware->api(prepend: [JwtFromCookie::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Laging JSON (hindi HTML page) para sa mga URL na nagsisimula sa api/

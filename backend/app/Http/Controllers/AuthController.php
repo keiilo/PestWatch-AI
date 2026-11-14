@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Notifications\AppNotification;
 use App\Support\Abilities;
+use App\Support\TokenCookie;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -44,7 +45,10 @@ class AuthController extends Controller
 
         $user->notify(new AppNotification('welcome'));
 
-        return $this->ok($this->tokenPayload($user, Abilities::forUser($user)), 'Registered successfully.', 201);
+        $payload = $this->tokenPayload($user, Abilities::forUser($user));
+
+        return $this->ok($payload, 'Registered successfully.', 201)
+            ->withCookie(TokenCookie::make($payload['token'], $request));
     }
 
     /**
@@ -71,7 +75,11 @@ class AuthController extends Controller
 
         $abilities = Abilities::forUser($user, (bool) ($credentials['read_only'] ?? false));
 
-        return $this->ok($this->tokenPayload($user, $abilities), 'Login successful.');
+        $payload = $this->tokenPayload($user, $abilities);
+
+        // Ang token ay nasa JSON (para sa mobile app) at nasa HTTP-only cookie (para sa browser)
+        return $this->ok($payload, 'Login successful.')
+            ->withCookie(TokenCookie::make($payload['token'], $request));
     }
 
     /**
@@ -89,7 +97,7 @@ class AuthController extends Controller
      *
      * Bina-blacklist ang kasalukuyang token at nagbibigay ng bago.
      */
-    public function refresh()
+    public function refresh(Request $request)
     {
         $token = auth('api')->refresh();
 
@@ -98,7 +106,7 @@ class AuthController extends Controller
             'token'      => $token,
             'token_type' => 'bearer',
             'expires_in' => auth('api')->factory()->getTTL() * 60,
-        ], 'Token refreshed.');
+        ], 'Token refreshed.')->withCookie(TokenCookie::make($token, $request));
     }
 
     /**
@@ -106,11 +114,11 @@ class AuthController extends Controller
      *
      * Bina-blacklist ang kasalukuyang token.
      */
-    public function logout()
+    public function logout(Request $request)
     {
         auth('api')->logout();
 
-        return $this->ok([], 'Logged out.');
+        return $this->ok([], 'Logged out.')->withCookie(TokenCookie::forget($request));
     }
 
     private function tokenPayload(User $user, array $abilities): array
