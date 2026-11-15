@@ -266,7 +266,7 @@ skipped = Counter()
 
 def add_folder_dataset(root, source):
     """Folder-per-class datasets: the image's parent folder is its class."""
-    for path in glob.glob(f'{root}/**/*', recursive=True):
+    for path in sorted(glob.glob(f'{root}/**/*', recursive=True)):
         if not path.lower().endswith(IMG_EXT):
             continue
         src_class = os.path.basename(os.path.dirname(path))
@@ -316,7 +316,7 @@ def add_roboflow_detection(ds):
         names = yaml.safe_load(f)['names']
     if isinstance(names, dict):
         names = [names[i] for i in sorted(names)]
-    for label_path in glob.glob(f'{out_dir}/*/labels/*.txt'):
+    for label_path in sorted(glob.glob(f'{out_dir}/*/labels/*.txt')):
         stem = os.path.splitext(os.path.basename(label_path))[0]
         image_dir = os.path.dirname(os.path.dirname(label_path)) + '/images'
         image_path = next((p for p in glob.glob(f'{image_dir}/{glob.escape(stem)}.*')), None)
@@ -386,7 +386,7 @@ def collect_not_eggplant():
     if not os.path.isdir(f'{RAW}/imagenette2-160'):
         download('https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-160.tgz', tgz)
         extract_all(tgz, RAW)
-    pool += [('imagenette', p) for p in glob.glob(f'{RAW}/imagenette2-160/*/*/*.JPEG')]
+    pool += [('imagenette', p) for p in sorted(glob.glob(f'{RAW}/imagenette2-160/*/*/*.JPEG'))]
 
     # Caltech-101 (laptop, cellphone, upuan, at iba pang gamit sa bahay)
     cdir = f'{RAW}/caltech101'
@@ -397,11 +397,11 @@ def collect_not_eggplant():
         for inner in glob.glob(f'{cdir}/**/*.tar.gz', recursive=True) + glob.glob(f'{cdir}/**/*.tar', recursive=True):
             if '101_ObjectCategories' in inner:
                 extract_all(inner, os.path.dirname(inner))
-    for root in glob.glob(f'{cdir}/**/101_ObjectCategories', recursive=True):
-        for cat in os.listdir(root):
+    for root in sorted(glob.glob(f'{cdir}/**/101_ObjectCategories', recursive=True)):
+        for cat in sorted(os.listdir(root)):
             if cat in CALTECH_SKIP:
                 continue
-            pool += [('caltech', p) for p in glob.glob(f'{root}/{cat}/*.jpg')]
+            pool += [('caltech', p) for p in sorted(glob.glob(f'{root}/{cat}/*.jpg'))]
 
     random.shuffle(pool)
     for source, p in pool[:NOT_EGGPLANT_IMAGES]:

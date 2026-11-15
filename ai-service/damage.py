@@ -37,6 +37,10 @@ YELLOW_MIN_V = 130
 MIN_GREEN_SHARE = 0.3
 # Lapad ng guhit sa paligid ng dahon kung saan hinahanap ang mantsa sa gilid
 EDGE_BAND = 0.015
+# Mas manipis dito (bahagi ng larawan) = itinuturing na ugat ng dahon, hindi pinsala
+VEIN_WIDTH = 0.014
+# Pinakamaikling guhit (pixels sa WORK_SIZE) na ituturing na ugat
+VEIN_MIN_LENGTH = 12
 
 # Antas ng pinsala ayon sa porsyento ng dahon:
 # <3% wala (ugat at anino lang), 3-10% low, 10-25% moderate, 25%+ high
@@ -125,7 +129,24 @@ def estimate_damage(image: Image.Image, debug: bool = False):
         return None
 
     damaged = leaf & ~green
-    # Alisin ang maliliit na tuldok (ingay, ugat ng dahon, kislap ng liwanag)
+    # Ugat ng dahon: MANIPIS na guhit na maputlang berde/abo o lila (lila ang ugat ng talong).
+    # Hindi ito pinsala; ang makakapal na mantsa, butas at kumpol ng insekto ay nananatili.
+    vein_color = ((hh >= 25) & (hh <= 95) & (ss >= 8) & (vv >= 60)) | ((hh >= 120) & (ss >= 20) & (vv >= 40))
+    vein_candidates = (damaged & vein_color).astype(np.uint8)
+    k = max(5, int(max(h, w) * VEIN_WIDTH)) | 1
+    thick = cv2.morphologyEx(vein_candidates, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))) > 0
+    thin = ((vein_candidates > 0) & ~thick).astype(np.uint8)
+    # Mahahabang guhit lang ang ugat; ang bilugang batik (hal. kinayod ng beetle) ay pinsala pa rin
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(thin, connectivity=8)
+    veins = np.zeros(n, bool)
+    for i in range(1, n):
+        bw, bh, area = stats[i, cv2.CC_STAT_WIDTH], stats[i, cv2.CC_STAT_HEIGHT], stats[i, cv2.CC_STAT_AREA]
+        long_side = max(bw, bh)
+        elongated = long_side >= 3 * max(1, min(bw, bh))
+        sparse = area < 0.35 * bw * bh  # pahilis o paliko na guhit (maliit ang laman ng kahon)
+        veins[i] = long_side >= VEIN_MIN_LENGTH and (elongated or sparse)
+    damaged &= ~veins[labels]
+    # Alisin ang maliliit na tuldok (ingay, kislap ng liwanag)
     damaged = cv2.morphologyEx(
         damaged.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     ) > 0
