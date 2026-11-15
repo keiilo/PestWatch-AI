@@ -518,7 +518,13 @@ if os.path.isfile(last_path):
             print('Inayos ang GradScaler ng checkpoint (galing sa CPU)')
         del _ck
     # device: para hindi makuha ang lumang 'cpu' na setting mula sa checkpoint
-    results = YOLO(last_path).train(resume=True, device=DEVICE)
+    try:
+        results = YOLO(last_path).train(resume=True, device=DEVICE)
+    except AssertionError as e:
+        # Tapos na ang training (hal. early stopping): wala nang itutuloy, diretso sa evaluate/export
+        if 'nothing to resume' not in str(e):
+            raise
+        print('Tapos na ang training; gagamitin ang best.pt para sa evaluate at export.')
 else:
     model = YOLO(MODEL)
     results = model.train(
