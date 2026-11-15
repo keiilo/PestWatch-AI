@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -39,7 +38,6 @@ class ProfileController extends Controller
         unset($data['avatar']);
 
         $user->update($data);
-        Audit::log('profile.updated', $user, ['fields' => array_keys($data)]);
 
         return $this->ok($user->fresh(), 'Profile updated.');
     }

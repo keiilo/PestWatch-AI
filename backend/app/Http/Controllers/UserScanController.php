@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Audit;
 use App\Http\Filters\ScanFilter;
 use App\Http\Resources\ScanResource;
 use App\Models\Scan;
@@ -60,7 +59,6 @@ class UserScanController extends Controller
         $this->authorize('viewScans', $user);
         $this->authorize('delete', $scan);
 
-        Audit::log('scan.deleted', $scan, ['owner_id' => $scan->user_id]);
         Storage::disk('public')->delete(array_filter([$scan->image_path, $scan->marked_image_path]));
         $scan->delete();
 

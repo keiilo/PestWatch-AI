@@ -138,4 +138,44 @@ class ApiSecurityTest extends TestCase
             ->assertJsonPath('data.items.0.action', 'auth.login')
             ->assertJsonStructure(['data' => ['items', 'pagination' => ['current_page', 'total']]]);
     }
+
+    public function test_every_api_request_is_audited(): void
+    {
+        $this->getJson('/api/v1/pests')->assertOk();
+
+        $log = AuditLog::where('action', 'http.request')->latest('id')->first();
+        $this->assertNotNull($log);
+        $this->assertSame('GET', $log->meta['method']);
+        $this->assertSame('/api/v1/pests', $log->meta['path']);
+        $this->assertSame(200, $log->meta['status']);
+    }
+
+    public function test_data_changes_are_audited_with_old_and_new_values(): void
+    {
+        $user = $this->farmer(['name' => 'Juan']);
+        $token = $this->login($user)->json('data.token');
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->patchJson('/api/v1/me', ['name' => 'Juan Dela Cruz'])
+            ->assertOk();
+
+        $log = AuditLog::where('action', 'user.updated')->latest('id')->first();
+        $this->assertNotNull($log);
+        $this->assertSame($user->id, $log->user_id);
+        $this->assertSame(['Juan', 'Juan Dela Cruz'], $log->meta['changes']['name']);
+    }
+
+    public function test_passwords_are_never_written_to_the_audit_log(): void
+    {
+        $this->postJson('/api/v1/register', [
+            'name' => 'Maria',
+            'email' => 'maria@example.com',
+            'password' => 'Maria@1234',
+            'password_confirmation' => 'Maria@1234',
+        ])->assertCreated();
+
+        $created = AuditLog::where('action', 'user.created')->latest('id')->first();
+        $this->assertSame('***', $created->meta['values']['password']);
+        $this->assertFalse(AuditLog::all()->contains(fn ($l) => str_contains(json_encode($l->meta), 'Maria@1234')));
+    }
 }

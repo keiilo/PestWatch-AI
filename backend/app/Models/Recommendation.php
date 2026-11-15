@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Http\Filters\QueryFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Recommendation extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'pest_id', 'severity', 'cultural_control',
         'physical_control', 'biological_control',

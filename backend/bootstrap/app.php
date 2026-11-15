@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuditRequests;
 use App\Http\Middleware\CheckAbility;
 use App\Http\Middleware\JwtFromCookie;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // JWT mula sa HTTP-only cookie kapag walang Authorization header (hal. web browser)
         $middleware->api(prepend: [JwtFromCookie::class]);
+
+        // Audit trail ng bawat API request (sino, ano, resulta, gaano katagal)
+        $middleware->api(append: [AuditRequests::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Laging JSON (hindi HTML page) para sa mga URL na nagsisimula sa api/
