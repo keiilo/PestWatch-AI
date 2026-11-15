@@ -1,0 +1,29 @@
+                     precision    recall  f1-score   support
+
+             aphids      0.906     1.000     0.951        29
+   bacterial_blight      0.778     0.824     0.800        17
+bacterial_leaf_spot      1.000     0.846     0.917        13
+   epilachna_beetle      0.894     0.792     0.840        53
+        flea_beetle      0.667     1.000     0.800         8
+          fruit_rot      0.960     0.986     0.973       145
+  fruit_shoot_borer      0.993     0.948     0.970       155
+            healthy      0.973     0.957     0.965       187
+          leaf_spot      0.890     0.907     0.898       107
+         leafhopper      1.000     0.333     0.500         6
+        little_leaf      1.000     1.000     1.000        11
+       melon_thrips      0.986     0.986     0.986       148
+       mosaic_virus      0.903     0.889     0.896        63
+       not_eggplant      0.994     1.000     0.997       170
+   phomopsis_blight      0.700     0.875     0.778        24
+     powdery_mildew      0.700     0.933     0.800        15
+        spider_mite      1.000     1.000     1.000        55
+tobacco_caterpillar      0.886     0.867     0.876        45
+         whiteflies      1.000     0.600     0.750         5
+               wilt      0.833     0.833     0.833        30
+
+           accuracy                          0.942      1286
+          macro avg      0.903     0.879     0.877      1286
+       weighted avg      0.946     0.942     0.942      1286
+
+Test accuracy: 0.9425
+Macro F1: 0.8765
