@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,6 +19,7 @@ import { errorMessage, useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors, makeStyles, TOUCH_TARGET, useColors } from '@/theme';
+import { getRememberedEmail } from '@/storage';
 import { isValidEmail } from '@/validation';
 
 export default function LoginScreen() {
@@ -33,6 +34,15 @@ export default function LoginScreen() {
   const [busy, setBusy] = useState(false);
   // Lalabas lang ang error kapag pinindot ang Login; mawawala kapag binago ang email.
   const [emailError, setEmailError] = useState<string | null>(null);
+
+  // "Remember me": punan ang email na tinandaan noong huling login (password ay laging ita-type)
+  useEffect(() => {
+    getRememberedEmail()
+      .then((saved) => {
+        if (saved) setEmail((current) => current || saved);
+      })
+      .catch(() => undefined);
+  }, []);
 
   function onEmailChange(value: string) {
     setEmail(value);

@@ -45,7 +45,7 @@ export const bcl: Dict = {
   'login.register': 'Magrehistro',
   'login.failed': 'Dai nakalaog',
   'login.missingMsg': 'Ilaag an saimong email asin password.',
-  'auth.remember': 'Romdomon ako',
+  'auth.remember': 'Romdomon an sakong email',
   'auth.orContinue': 'o magpadagos gamit an',
   'auth.safeTitle': 'Ligtas an saimong datos',
   'auth.safeBody': 'Naka-encrypt an saimong password asin ligtas na naitago an saimong login sa teleponong ini.',

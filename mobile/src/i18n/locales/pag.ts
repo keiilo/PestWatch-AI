@@ -45,7 +45,7 @@ export const pag: Dict = {
   'login.register': 'Manparehistro',
   'login.failed': 'Ag-akaloob',
   'login.missingMsg': 'Iyan so email tan password mo.',
-  'auth.remember': 'Nonotan ak',
+  'auth.remember': 'Nonotan so email ko',
   'auth.orContinue': 'odino ituloy ya usar so',
   'auth.safeTitle': 'Maligen so datos mo',
   'auth.safeBody': 'Naka-encrypt so password mo tan maligen ya asave so login mo ed telepono ya ia.',

@@ -45,7 +45,7 @@ export const war: Dict = {
   'login.register': 'Magparehistro',
   'login.failed': 'Diri nakasulod',
   'login.missingMsg': 'Ibutang an imo email ngan password.',
-  'auth.remember': 'Hinumdumi ako',
+  'auth.remember': 'Hinumdumi an akon email',
   'auth.orContinue': 'o padayon gamit an',
   'auth.safeTitle': 'Luwas an imo datos',
   'auth.safeBody': 'Naka-encrypt an imo password ngan luwas nga natipig an imo login hini nga telepono.',

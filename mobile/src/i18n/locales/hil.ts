@@ -45,7 +45,7 @@ export const hil: Dict = {
   'login.register': 'Magrehistro',
   'login.failed': 'Wala nakasulod',
   'login.missingMsg': 'Ibutang ang imo email kag password.',
-  'auth.remember': 'Dumduma ako',
+  'auth.remember': 'Dumduma ang akon email',
   'auth.orContinue': 'ukon padayon gamit ang',
   'auth.safeTitle': 'Luwas ang imo datos',
   'auth.safeBody': 'Naka-encrypt ang imo password kag luwas nga natipigan ang imo login sa sini nga telepono.',

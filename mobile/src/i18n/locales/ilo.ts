@@ -45,7 +45,7 @@ export const ilo: Dict = {
   'login.register': 'Agrehistro',
   'login.failed': 'Saan a nakaserrek',
   'login.missingMsg': 'Ikabil ti email ken passwordmo.',
-  'auth.remember': 'Laglagipennak',
+  'auth.remember': 'Laglagipen ti emailko',
   'auth.orContinue': 'wenno ituloy babaen ti',
   'auth.safeTitle': 'Natalged ti datosmo',
   'auth.safeBody': 'Naka-encrypt ti passwordmo ken natalged a naidulin ti loginmo iti daytoy a telepono.',

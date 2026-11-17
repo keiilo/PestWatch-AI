@@ -45,7 +45,7 @@ export const pam: Dict = {
   'login.register': 'Magparehistru',
   'login.failed': 'Ali ka mekalub',
   'login.missingMsg': 'Ibie me ing email at password mu.',
-  'auth.remember': 'Tandanan me ku',
+  'auth.remember': 'Tandanan me ing email ku',
   'auth.orContinue': 'o tuloy gamit ing',
   'auth.safeTitle': 'Ligtas ing kekang datos',
   'auth.safeBody': 'Naka-encrypt ing password mu at ligtas yang me-save ing login mu king telepono a iti.',
