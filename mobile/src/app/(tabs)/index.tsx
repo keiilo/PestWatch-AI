@@ -130,15 +130,15 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Lokasyon at panahon sa itaas ng pagbati (wala kapag hindi makuha ang panahon) */}
-        <View style={styles.weatherWrap}>
-          <WeatherCard />
-        </View>
         <Text style={styles.hello}>
           {greeting()},{' '}
           {/* Purple ang pangalan, gaya ng "farmer" sa Login */}
           <Text style={styles.helloName}>{user?.name ? firstName(user.name) : t('home.grower')}</Text>
         </Text>
+        {/* Lokasyon at panahon sa ilalim ng pagbati (wala kapag hindi makuha ang panahon) */}
+        <View style={styles.weatherWrap}>
+          <WeatherCard />
+        </View>
 
         <View style={styles.hero}>
           <View style={styles.heroCircle} />
@@ -257,8 +257,8 @@ const useStyles = makeStyles(() => StyleSheet.create({
     borderColor: colors.background,
   },
   badgeText: { color: colors.white, fontSize: 10, fontWeight: '800' },
-  weatherWrap: { marginTop: 20, minHeight: 20, justifyContent: 'center' },
-  hello: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 6, marginBottom: 16 },
+  weatherWrap: { marginTop: 6, marginBottom: 16, minHeight: 20, justifyContent: 'center' },
+  hello: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 20 },
   helloName: { color: colors.accent },
   hero: {
     backgroundColor: colors.accentTint,
