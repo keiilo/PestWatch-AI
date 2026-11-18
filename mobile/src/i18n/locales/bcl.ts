@@ -26,6 +26,8 @@ export const bcl: Dict = {
   'field.email': 'Email address',
   'field.emailPh': 'Ilaag an saimong email address',
   'field.emailInvalid': 'Dai tama an email address. Halimbawa: juan@gmail.com',
+  'field.emailRequired': 'Ilaag an saimong email.',
+  'field.passwordRequired': 'Ilaag an saimong password.',
   'field.password': 'Password',
   'field.passwordPh': 'Ilaag an saimong password',
   'field.fullName': 'Bilog na Pangaran',

@@ -26,6 +26,8 @@ export const ilo: Dict = {
   'field.email': 'Email address',
   'field.emailPh': 'Ikabil ti email addressmo',
   'field.emailInvalid': 'Saan a husto ti email address. Pagarigan: juan@gmail.com',
+  'field.emailRequired': 'Ikabil ti emailmo.',
+  'field.passwordRequired': 'Ikabil ti passwordmo.',
   'field.password': 'Password',
   'field.passwordPh': 'Ikabil ti passwordmo',
   'field.fullName': 'Naan-anay a Nagan',

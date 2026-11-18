@@ -26,6 +26,8 @@ export const pam: Dict = {
   'field.email': 'Email address',
   'field.emailPh': 'Ibie me ing kekang email address',
   'field.emailInvalid': 'E tama ing email address. Alimbawa: juan@gmail.com',
+  'field.emailRequired': 'Ibie me ing email mu.',
+  'field.passwordRequired': 'Ibie me ing password mu.',
   'field.password': 'Password',
   'field.passwordPh': 'Ibie me ing kekang password',
   'field.fullName': 'Buung Lagyu',

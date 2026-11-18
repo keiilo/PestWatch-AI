@@ -32,8 +32,11 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
-  // Lalabas lang ang error kapag pinindot ang Login; mawawala kapag binago ang email.
+  // Lalabas lang ang error kapag pinindot ang Login; mawawala kapag binago ang field.
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  // Mali ang email o password (galing sa server): pula ang dalawang field, mensahe sa ilalim ng password
+  const [credentialsWrong, setCredentialsWrong] = useState(false);
 
   // "Remember me": punan ang email na tinandaan noong huling login (password ay laging ita-type)
   useEffect(() => {
@@ -47,22 +50,36 @@ export default function LoginScreen() {
   function onEmailChange(value: string) {
     setEmail(value);
     setEmailError(null);
+    setCredentialsWrong(false);
+  }
+
+  function onPasswordChange(value: string) {
+    setPassword(value);
+    setPasswordError(null);
+    setCredentialsWrong(false);
   }
 
   async function onSubmit() {
-    if (!email.trim() || !password) {
-      appAlert(t('common.missing'), t('login.missingMsg'));
-      return;
-    }
-    if (!isValidEmail(email)) {
-      setEmailError(t('field.emailInvalid'));
+    // Ipakita ang lahat ng mali nang sabay, sa ilalim ng bawat field
+    const nextEmailError = !email.trim()
+      ? t('field.emailRequired')
+      : !isValidEmail(email)
+        ? t('field.emailInvalid')
+        : null;
+    const nextPasswordError = !password ? t('field.passwordRequired') : null;
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
+    setCredentialsWrong(false);
+    if (nextEmailError || nextPasswordError) {
       return;
     }
     setBusy(true);
     try {
       await login(email.trim(), password, remember);
     } catch (e) {
-      appAlert(t('login.failed'), errorMessage(e));
+      // Hal. "Mali ang email o password." o walang koneksyon: sa ilalim ng password, hindi modal
+      setPasswordError(errorMessage(e));
+      setCredentialsWrong(true);
     } finally {
       setBusy(false);
     }
@@ -91,6 +108,7 @@ export default function LoginScreen() {
             keyboardType="email-address"
             autoComplete="email"
             error={emailError}
+            invalid={credentialsWrong}
             hideLabel
             plain
           />
@@ -100,9 +118,10 @@ export default function LoginScreen() {
             icon="lock-closed-outline"
             secure
             value={password}
-            onChangeText={setPassword}
+            onChangeText={onPasswordChange}
             placeholder={t('field.passwordPh')}
             autoComplete="password"
+            error={passwordError}
             hideLabel
             plain
           />

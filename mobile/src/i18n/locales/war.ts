@@ -26,6 +26,8 @@ export const war: Dict = {
   'field.email': 'Email address',
   'field.emailPh': 'Ibutang an imo email address',
   'field.emailInvalid': 'Diri husto an email address. Pananglitan: juan@gmail.com',
+  'field.emailRequired': 'Ibutang an imo email.',
+  'field.passwordRequired': 'Ibutang an imo password.',
   'field.password': 'Password',
   'field.passwordPh': 'Ibutang an imo password',
   'field.fullName': 'Bug-os nga Ngaran',

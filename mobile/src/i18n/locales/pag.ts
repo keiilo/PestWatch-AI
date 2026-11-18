@@ -26,6 +26,8 @@ export const pag: Dict = {
   'field.email': 'Email address',
   'field.emailPh': 'Iyan so email address mo',
   'field.emailInvalid': 'Aliwan duga so email address. Alimbawa: juan@gmail.com',
+  'field.emailRequired': 'Iyan so email mo.',
+  'field.passwordRequired': 'Iyan so password mo.',
   'field.password': 'Password',
   'field.passwordPh': 'Iyan so password mo',
   'field.fullName': 'Kompleton Ngaran',

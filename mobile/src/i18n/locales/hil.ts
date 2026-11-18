@@ -26,6 +26,8 @@ export const hil: Dict = {
   'field.email': 'Email address',
   'field.emailPh': 'Ibutang ang imo email address',
   'field.emailInvalid': 'Indi husto ang email address. Halimbawa: juan@gmail.com',
+  'field.emailRequired': 'Ibutang ang imo email.',
+  'field.passwordRequired': 'Ibutang ang imo password.',
   'field.password': 'Password',
   'field.passwordPh': 'Ibutang ang imo password',
   'field.fullName': 'Bug-os nga Ngalan',
