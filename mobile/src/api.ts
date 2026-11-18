@@ -1,11 +1,21 @@
 import { create } from 'axios';
 
 import { API_URL } from './config';
+import { getCurrentLanguage } from './i18n/LanguageContext';
 
 export const api = create({
   baseURL: API_URL,
   timeout: 30000,
   headers: { Accept: 'application/json' },
+});
+
+// Wika ng app sa bawat request, para nasa parehong wika ang paliwanag ng peste at IPM
+// (kung hindi ito itatakda, ang wika ng phone ang ipapadala ng iOS/Android)
+api.interceptors.request.use((config) => {
+  if (!config.headers.has('Accept-Language')) {
+    config.headers.set('Accept-Language', getCurrentLanguage());
+  }
+  return config;
 });
 
 // Kapag expired o hindi na valid ang token (401), tatawagin ito para bumalik sa Login.

@@ -25,7 +25,7 @@ export default function PestScreen() {
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [pest, setPest] = useState<PestDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +33,10 @@ export default function PestScreen() {
 
   const load = useCallback(async () => {
     try {
-      const res = await api.get(`/pests/${id}`, { params: { include: 'recommendations' } });
+      const res = await api.get(`/pests/${id}`, {
+        params: { include: 'recommendations' },
+        headers: { 'Accept-Language': language },
+      });
       setError(null);
       setPest(res.data.data as PestDetail);
     } catch (e) {
@@ -41,7 +44,7 @@ export default function PestScreen() {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, language]);
 
   // "Try again": ipakita ang loading, tapos subukan ulit
   function retry() {

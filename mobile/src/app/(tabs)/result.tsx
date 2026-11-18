@@ -31,7 +31,7 @@ export default function ResultScreen() {
     }>();
 
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const [scan, setScan] = useState<Scan | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,14 +42,14 @@ export default function ResultScreen() {
     setError(null);
 
     try {
-      const res = await api.get(`/scans/${id}`);
+      const res = await api.get(`/scans/${id}`, { headers: { 'Accept-Language': language } });
       setScan(res.data.data as Scan);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, language]);
 
   // I-reload pagbalik sa screen para makita agad ang bagong severity.
   useFocusEffect(
@@ -263,18 +263,15 @@ export default function ResultScreen() {
 
           <View style={styles.healthyCard}>
             <Text style={styles.healthyTitle} accessibilityRole="header">
-              Healthy Eggplant
+              {t('result.healthyTitle')}
             </Text>
 
-            <Text style={styles.body}>
-              No pest detected. The AI classified this
-              eggplant as healthy.
-            </Text>
+            <Text style={styles.body}>{t('result.healthyBody')}</Text>
 
             <ReadAloudButton
               text={spoken([
-                'Healthy Eggplant',
-                'No pest detected. The AI classified this eggplant as healthy.',
+                t('result.healthyTitle'),
+                t('result.healthyBody'),
                 t('result.saved'),
               ])}
             />

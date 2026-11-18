@@ -248,6 +248,8 @@ export const pam: Dict = {
 
   'result.title': 'Resulta ning Scan',
   'result.confidence': '{pct}% kasiguraduan',
+  'result.healthyTitle': 'Masikan a Talung',
+  'result.healthyBody': 'Alang akit a peste. Masikan ya ing talung a iti agpang king AI.',
   'speak.listen': 'Pakiramdaman',
   'speak.stop': 'Pundan',
   'result.possibleDamage': 'Malyaring sira:',

@@ -248,6 +248,8 @@ export const war: Dict = {
 
   'result.title': 'Resulta han Scan',
   'result.confidence': '{pct}% nga kasigurohan',
+  'result.healthyTitle': 'Maupay nga Tarong',
+  'result.healthyBody': 'Waray nakita nga peste. Maupay ini nga tarong sumala ha AI.',
   'speak.listen': 'Pamatii',
   'speak.stop': 'Undanga',
   'result.possibleDamage': 'Posible nga danyos:',

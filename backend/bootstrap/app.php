@@ -2,7 +2,9 @@
 
 use App\Http\Middleware\AuditRequests;
 use App\Http\Middleware\CheckAbility;
+use App\Http\Middleware\Idempotency;
 use App\Http\Middleware\JwtFromCookie;
+use App\Http\Middleware\SetLocaleFromHeader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,8 +32,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // JWT mula sa HTTP-only cookie kapag walang Authorization header (hal. web browser)
         $middleware->api(prepend: [JwtFromCookie::class]);
 
+        // Wika ng sagot (paliwanag ng peste, IPM) ayon sa Accept-Language ng app
+        $middleware->api(append: [SetLocaleFromHeader::class]);
+
         // Audit trail ng bawat API request (sino, ano, resulta, gaano katagal)
         $middleware->api(append: [AuditRequests::class]);
+
+        // Idempotency-Key para sa POST/PATCH: hindi madodoble kapag inulit ang request
+        $middleware->api(append: [Idempotency::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Laging JSON (hindi HTML page) para sa mga URL na nagsisimula sa api/

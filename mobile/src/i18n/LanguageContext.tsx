@@ -8,6 +8,11 @@ const STORAGE_KEY = 'pestwatch_language';
 // Dito hawak ang kasalukuyang wika, para magamit ang translate() kahit sa labas ng component.
 let currentLanguage: Language = DEFAULT_LANGUAGE;
 
+// Para sa labas ng component (hal. Accept-Language ng bawat API request)
+export function getCurrentLanguage(): Language {
+  return currentLanguage;
+}
+
 export function translate(key: string, vars?: Record<string, string | number>): string {
   let text = translations[currentLanguage]?.[key] ?? translations.en[key] ?? key;
 

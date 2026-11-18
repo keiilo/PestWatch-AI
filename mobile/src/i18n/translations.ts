@@ -279,6 +279,8 @@ const en: Dict = {
 
   'result.title': 'Scan Result',
   'result.confidence': '{pct}% confidence',
+  'result.healthyTitle': 'Healthy Eggplant',
+  'result.healthyBody': 'No pest detected. The AI classified this eggplant as healthy.',
   'speak.listen': 'Listen',
   'speak.stop': 'Stop',
   'result.possibleDamage': 'Possible damage:',
@@ -684,6 +686,8 @@ const fil: Dict = {
 
   'result.title': 'Resulta ng Scan',
   'result.confidence': '{pct}% tiyak',
+  'result.healthyTitle': 'Malusog na Talong',
+  'result.healthyBody': 'Walang nakitang peste. Malusog ang talong na ito ayon sa AI.',
   'speak.listen': 'Pakinggan',
   'speak.stop': 'Ihinto',
   'result.possibleDamage': 'Posibleng pinsala:',
@@ -1089,6 +1093,8 @@ const ceb: Dict = {
 
   'result.title': 'Resulta sa Scan',
   'result.confidence': '{pct}% sigurado',
+  'result.healthyTitle': 'Himsog nga Talong',
+  'result.healthyBody': 'Walay nakitang peste. Himsog kining talong sumala sa AI.',
   'speak.listen': 'Paminawa',
   'speak.stop': 'Hunonga',
   'result.possibleDamage': 'Posibleng kadaot:',

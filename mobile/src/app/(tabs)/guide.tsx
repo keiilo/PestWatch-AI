@@ -27,7 +27,7 @@ export default function GuideScreen() {
   const colors = useColors();
   const styles = useStyles();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<Pest[]>([]);
@@ -46,7 +46,7 @@ export default function GuideScreen() {
       if (query) {
         params['filter[name]'] = query;
       }
-      const res = await api.get('/pests', { params });
+      const res = await api.get('/pests', { params, headers: { 'Accept-Language': language } });
       setError(null);
       setItems(res.data.data as Pest[]);
     } catch (e) {
@@ -54,7 +54,7 @@ export default function GuideScreen() {
     } finally {
       setLoading(false);
     }
-  }, [query]);
+  }, [query, language]);
 
   // "Try again": ipakita ang loading, tapos subukan ulit
   function retry() {

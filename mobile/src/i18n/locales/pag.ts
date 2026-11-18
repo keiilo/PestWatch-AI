@@ -248,6 +248,8 @@ export const pag: Dict = {
 
   'result.title': 'Resulta na Scan',
   'result.confidence': '{pct}% ya kasiguraduan',
+  'result.healthyTitle': 'Mabiskeg ya Talong',
+  'result.healthyBody': 'Anggapoy anengneng ya peste. Mabiskeg so talong a saya unong ed AI.',
   'speak.listen': 'Dengelen',
   'speak.stop': 'Itunda',
   'result.possibleDamage': 'Nayarin ya dadael:',

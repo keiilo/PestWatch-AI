@@ -23,7 +23,7 @@ export default function RecommendationsScreen() {
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [scan, setScan] = useState<Scan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +32,7 @@ export default function RecommendationsScreen() {
 
   const load = useCallback(async () => {
     try {
-      const res = await api.get(`/scans/${id}`);
+      const res = await api.get(`/scans/${id}`, { headers: { 'Accept-Language': language } });
       setError(null);
       const data = res.data.data as Scan;
       setScan(data);
@@ -42,7 +42,7 @@ export default function RecommendationsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, language]);
 
   // "Try again": ipakita ang loading, tapos subukan ulit
   function retry() {
