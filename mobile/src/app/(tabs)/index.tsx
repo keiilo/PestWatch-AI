@@ -126,7 +126,12 @@ export default function HomeScreen() {
                 </View>
               ) : null}
             </Pressable>
-            <HelpButton text={t('help.home')} />
+            {/* Bubuksan ang buong Help Center (kapareho ng nasa Profile) */}
+            <HelpButton
+              text={t('help.home')}
+              title={t('profile.help')}
+              onPress={() => router.push('/profile-help')}
+            />
           </View>
         </View>
 

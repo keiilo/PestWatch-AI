@@ -10,18 +10,20 @@ type Props = {
   // Ang paliwanag na lalabas kapag pinindot, at babasahin ng screen reader.
   text: string;
   title?: string;
+  // Kapag may onPress (hal. buksan ang Help Center), iyon ang gagawin sa halip na popup
+  onPress?: () => void;
 };
 
 // Maliit na "?" button. Para sa mga hindi sanay sa app, may simpleng
 // paliwanag dito; para naman sa TalkBack/VoiceOver, binabasa ang text.
-export function HelpButton({ text, title }: Props) {
+export function HelpButton({ text, title, onPress }: Props) {
   const colors = useColors();
   const styles = useStyles();
   const heading = title ?? translate('help.title');
 
   return (
     <Pressable
-      onPress={() => appAlert(heading, text)}
+      onPress={onPress ?? (() => appAlert(heading, text))}
       style={styles.button}
       hitSlop={10}
       accessibilityRole="button"
