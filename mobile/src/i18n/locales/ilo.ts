@@ -248,6 +248,8 @@ export const ilo: Dict = {
 
   'result.title': 'Resulta ti Scan',
   'result.confidence': '{pct}% a kasigurado',
+  'speak.listen': 'Denggen',
+  'speak.stop': 'Isardeng',
   'result.possibleDamage': 'Mabalin a dadael:',
   'result.noPest': 'Awan ti peste wenno sakit a nakita.',
   'result.assessTitle': 'Panangtingiting ti Dadael',

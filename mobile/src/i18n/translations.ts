@@ -279,6 +279,8 @@ const en: Dict = {
 
   'result.title': 'Scan Result',
   'result.confidence': '{pct}% confidence',
+  'speak.listen': 'Listen',
+  'speak.stop': 'Stop',
   'result.possibleDamage': 'Possible damage:',
   'result.noPest': 'No pest or disease was detected.',
   'result.assessTitle': 'Damage Assessment',
@@ -682,6 +684,8 @@ const fil: Dict = {
 
   'result.title': 'Resulta ng Scan',
   'result.confidence': '{pct}% tiyak',
+  'speak.listen': 'Pakinggan',
+  'speak.stop': 'Ihinto',
   'result.possibleDamage': 'Posibleng pinsala:',
   'result.noPest': 'Walang nakitang peste o sakit.',
   'result.assessTitle': 'Pagtatasa ng Pinsala',
@@ -1085,6 +1089,8 @@ const ceb: Dict = {
 
   'result.title': 'Resulta sa Scan',
   'result.confidence': '{pct}% sigurado',
+  'speak.listen': 'Paminawa',
+  'speak.stop': 'Hunonga',
   'result.possibleDamage': 'Posibleng kadaot:',
   'result.noPest': 'Walay nakita nga peste o sakit.',
   'result.assessTitle': 'Pagsusi sa Kadaot',

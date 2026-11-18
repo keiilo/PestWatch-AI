@@ -248,6 +248,8 @@ export const hil: Dict = {
 
   'result.title': 'Resulta sang Scan',
   'result.confidence': '{pct}% nga kasiguraduhan',
+  'speak.listen': 'Pamatii',
+  'speak.stop': 'Untati',
   'result.possibleDamage': 'Posible nga halit:',
   'result.noPest': 'Wala sang peste ukon balatian nga nakita.',
   'result.assessTitle': 'Pagtasa sang Halit',

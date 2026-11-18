@@ -8,6 +8,7 @@ import { appAlert } from '@/components/AppDialog';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { Callout } from '@/components/Callout';
+import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { ScanPhoto } from '@/components/ScanPhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SeverityBadge } from '@/components/SeverityBadge';
@@ -166,6 +167,20 @@ export default function ResultScreen() {
   const currentScan = scan;
   const part = partLabel(currentScan.plant_part);
 
+  // Babasahin nang malakas ng "Pakinggan": bawat bahagi ay hiwalay na pangungusap
+  function spoken(parts: (string | null | undefined | false)[]): string {
+    return parts
+      .filter((p): p is string => Boolean(p && p.trim()))
+      .map((p) => (/[.!?]$/.test(p.trim()) ? p.trim() : `${p.trim()}.`))
+      .join(' ');
+  }
+  const damageSpoken =
+    currentScan.severity !== 'none'
+      ? `${t('result.assessTitle')}: ${t(`sev.${currentScan.severity}`)}. ${t('result.estimated', {
+          pct: currentScan.damage_percent,
+        })}`
+      : null;
+
   function renderAssessment() {
     const assessed = currentScan.severity !== 'none';
 
@@ -255,6 +270,14 @@ export default function ResultScreen() {
               No pest detected. The AI classified this
               eggplant as healthy.
             </Text>
+
+            <ReadAloudButton
+              text={spoken([
+                'Healthy Eggplant',
+                'No pest detected. The AI classified this eggplant as healthy.',
+                t('result.saved'),
+              ])}
+            />
           </View>
 
           {/* Naka-save na ang scan sa server; ipaalam ito sa farmer */}
@@ -327,6 +350,15 @@ export default function ResultScreen() {
             <Text style={styles.body}>
               {isNotEggplant ? t('result.notEggplant') : t('result.unknownBody')}
             </Text>
+
+            <ReadAloudButton
+              text={spoken([
+                t('result.unknownTitle'),
+                isNotEggplant ? t('result.notEggplant') : t('result.unknownBody'),
+                t('result.tryClearer'),
+                t('result.tryClearerBody'),
+              ])}
+            />
           </View>
 
           <Callout
@@ -386,6 +418,16 @@ export default function ResultScreen() {
             })}
           </Text>
         </View>
+
+        <ReadAloudButton
+          text={spoken([
+            pestLabel(isOtherDefect ? 'other_defect' : pest?.name),
+            t('result.confidence', { pct: aiAvailable ? Math.round(aiPct) : pct }),
+            pest?.description,
+            pest?.symptoms ? `${t('result.possibleDamage')} ${pest.symptoms}` : null,
+            damageSpoken,
+          ])}
+        />
 
         {pest?.description ? (
           <Text style={styles.body}>

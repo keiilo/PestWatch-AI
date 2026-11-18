@@ -248,6 +248,8 @@ export const pag: Dict = {
 
   'result.title': 'Resulta na Scan',
   'result.confidence': '{pct}% ya kasiguraduan',
+  'speak.listen': 'Dengelen',
+  'speak.stop': 'Itunda',
   'result.possibleDamage': 'Nayarin ya dadael:',
   'result.noPest': 'Anggapo so peste odino sakit ya anengneng.',
   'result.assessTitle': 'Panangsukat na Dadael',

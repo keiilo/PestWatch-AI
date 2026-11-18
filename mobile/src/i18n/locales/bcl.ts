@@ -248,6 +248,8 @@ export const bcl: Dict = {
 
   'result.title': 'Resulta kan Scan',
   'result.confidence': '{pct}% na kasiguraduhan',
+  'speak.listen': 'Dangogon',
+  'speak.stop': 'Pundohon',
   'result.possibleDamage': 'Posibleng danyos:',
   'result.noPest': 'Mayong peste o helang na nahiling.',
   'result.assessTitle': 'Pagtasa kan Danyos',
