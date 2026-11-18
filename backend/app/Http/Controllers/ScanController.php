@@ -11,6 +11,7 @@ use App\Models\Pest;
 use App\Models\Scan;
 use App\Notifications\AppNotification;
 use App\Services\ScanAnalyzer;
+use App\Support\ImageShrinker;
 use App\Traits\ShapesScans;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +56,9 @@ class ScanController extends Controller
                 'quality'
             );
         }
+
+        // Paliitin ang naka-save na larawan para mabilis mag-load sa app (nasuri na ng AI ang buong larawan)
+        ImageShrinker::shrink(Storage::disk('public')->path($path));
 
         // Larawang may marka ng pinsala mula sa AI (crop damage), kasama ng orihinal
         $markedPath = null;
@@ -272,7 +276,7 @@ class ScanController extends Controller
         $this->authorize('delete', $scan);
 
         Storage::disk('public')->delete(array_filter([$scan->image_path, $scan->marked_image_path]));
-        $scan->delete();
+        DB::transaction(fn () => $scan->delete());
 
         return $this->ok([], 'Scan deleted.');
     }

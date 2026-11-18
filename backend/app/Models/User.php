@@ -52,6 +52,15 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Scan::class);
     }
 
+    // Burahin isa-isa ang scans at feedback ng user para nasa audit trail ang bawat isa
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {
+            $user->scans()->get()->each->delete();
+            ScanFeedback::where('user_id', $user->id)->get()->each->delete();
+        });
+    }
+
     public function scopeFilter(Builder $builder, QueryFilter $filters): Builder
     {
         return $filters->apply($builder);

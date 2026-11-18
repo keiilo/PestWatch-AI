@@ -7,6 +7,7 @@ use App\Http\Resources\ScanResource;
 use App\Models\Scan;
 use App\Models\User;
 use App\Traits\ShapesScans;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -60,7 +61,7 @@ class UserScanController extends Controller
         $this->authorize('delete', $scan);
 
         Storage::disk('public')->delete(array_filter([$scan->image_path, $scan->marked_image_path]));
-        $scan->delete();
+        DB::transaction(fn () => $scan->delete());
 
         return $this->ok([], 'Scan deleted.');
     }

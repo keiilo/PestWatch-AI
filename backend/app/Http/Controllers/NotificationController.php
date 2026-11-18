@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 
@@ -44,6 +45,7 @@ class NotificationController extends Controller
         // Sariling notification lang ang mahahanap (404 kung sa iba)
         $notification = $request->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
+        Audit::log('notification.read', null, ['id' => $id]);
 
         return $this->ok($this->format($notification), 'Notification read.');
     }
@@ -53,7 +55,9 @@ class NotificationController extends Controller
      */
     public function readAll(Request $request)
     {
-        $request->user()->unreadNotifications->markAsRead();
+        $unread = $request->user()->unreadNotifications;
+        $unread->markAsRead();
+        Audit::log('notification.read_all', null, ['count' => $unread->count()]);
 
         return $this->ok(['unread_count' => 0], 'All notifications read.');
     }
@@ -64,7 +68,9 @@ class NotificationController extends Controller
     public function destroy(Request $request, string $id)
     {
         // Sariling notification lang ang mabubura (404 kung sa iba)
-        $request->user()->notifications()->findOrFail($id)->delete();
+        $notification = $request->user()->notifications()->findOrFail($id);
+        $notification->delete();
+        Audit::log('notification.deleted', null, ['id' => $id, 'data' => $notification->data]);
 
         return $this->ok([
             'unread_count' => $request->user()->unreadNotifications()->count(),
@@ -76,7 +82,8 @@ class NotificationController extends Controller
      */
     public function destroyAll(Request $request)
     {
-        $request->user()->notifications()->delete();
+        $count = $request->user()->notifications()->delete();
+        Audit::log('notification.deleted_all', null, ['count' => $count]);
 
         return $this->ok(['unread_count' => 0], 'All notifications deleted.');
     }

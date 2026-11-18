@@ -25,6 +25,16 @@ class Scan extends Model
         'archived_at',
     ];
 
+    // Burahin isa-isa ang detections at feedback (hindi lang cascade ng database)
+    // para may sariling record sa audit trail ang bawat nabura
+    protected static function booted(): void
+    {
+        static::deleting(function (Scan $scan) {
+            $scan->detections()->get()->each->delete();
+            $scan->feedback()->get()->each->delete();
+        });
+    }
+
     protected function casts(): array
     {
         return [

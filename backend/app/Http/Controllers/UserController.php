@@ -8,6 +8,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -125,7 +126,7 @@ class UserController extends Controller
             ->filter()
             ->all();
 
-        $user->delete();
+        DB::transaction(fn () => $user->delete());
 
         Storage::disk('public')->delete($files);
 
