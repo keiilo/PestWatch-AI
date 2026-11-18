@@ -34,6 +34,9 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [mode, setMode] = useState<Mode>('camera');
   const [imageUri, setImageUri] = useState<string | null>(null);
+  // Isang Idempotency-Key bawat larawan: kapag inulit ang pag-upload ng parehong larawan
+  // (hal. nag-timeout ang mabagal na net), hindi gagawa ang server ng dobleng scan
+  const uploadKey = useRef<{ uri: string; key: string } | null>(null);
   // Bukas lang ang camera habang nakikita ang screen na ito. Kapag naiwang bukas ang camera
   // ng screen na nasa likod, itim ang lalabas sa bagong bukas na camera.
   const [focused, setFocused] = useState(false);
@@ -115,10 +118,18 @@ export default function ScanScreen() {
       type: 'image/jpeg',
     } as unknown as Blob);
 
+    if (uploadKey.current?.uri !== imageUri) {
+      uploadKey.current = {
+        uri: imageUri,
+        key: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+      };
+    }
+
     try {
       const res = await api.post('/scans', form, {
         headers: {
           'Content-Type': 'multipart/form-data',
+          'Idempotency-Key': uploadKey.current.key,
         },
       });
 

@@ -23,6 +23,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { appAlert } from '@/components/AppDialog';
 import { AppButton } from '@/components/AppButton';
 import { AuthBackdrop, AuthTopBar } from '@/components/AuthParts';
+import { GoogleLogo } from '@/components/GoogleLogo';
 import { MASCOT, MASCOT_RATIO } from '@/components/Logo';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
@@ -142,7 +143,11 @@ export default function WelcomeScreen() {
                   onPress={() => socialLogin(p.name)}
                   accessibilityRole="button"
                 >
-                  <Ionicons name={p.icon} size={20} color={p.color} />
+                  {p.id === 'google' ? (
+                    <GoogleLogo size={20} />
+                  ) : (
+                    <Ionicons name={p.icon} size={20} color={p.color} />
+                  )}
                   <Text style={styles.socialText}>{t('welcome.continueWith', { provider: p.name })}</Text>
                 </Pressable>
               </Animated.View>

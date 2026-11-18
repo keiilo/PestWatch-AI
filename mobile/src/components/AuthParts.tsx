@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { GoogleLogo } from '@/components/GoogleLogo';
 import { LanguageSheet } from '@/components/LanguageSheet';
 import { ServerSheet } from '@/components/ServerSheet';
 import { Logo, MASCOT, MASCOT_RATIO } from '@/components/Logo';
@@ -118,7 +119,7 @@ export function SocialButtons({ onPress }: { onPress: (provider: Provider) => vo
         accessibilityRole="button"
         accessibilityLabel="Google"
       >
-        <Ionicons name="logo-google" size={22} color="#DB4437" />
+        <GoogleLogo size={22} />
         <Text style={styles.socialText}>Google</Text>
       </Pressable>
       <Pressable
