@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '@/api';
 import { AppButton } from '@/components/AppButton';
 import { EggplantHero } from '@/components/EggplantHero';
+import { useTourTarget } from '@/components/AppTour';
 import { HelpButton } from '@/components/HelpButton';
 import { LanguageSheet } from '@/components/LanguageSheet';
 import { NotificationSheet } from '@/components/NotificationSheet';
@@ -74,6 +75,12 @@ export default function HomeScreen() {
   const [langOpen, setLangOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  // Mga bahaging iha-highlight ng mini tutorial (bagong user)
+  const tourScan = useTourTarget('scan');
+  const tourLanguage = useTourTarget('language');
+  const tourNotifications = useTourTarget('notifications');
+  const tourHelp = useTourTarget('help');
+  const tourRecent = useTourTarget('recent');
 
   const load = useCallback(async () => {
     try {
@@ -104,6 +111,7 @@ export default function HomeScreen() {
           <Logo />
           <View style={styles.topActions}>
             <Pressable
+              ref={tourLanguage}
               style={styles.langButton}
               onPress={() => setLangOpen(true)}
               accessibilityRole="button"
@@ -113,6 +121,7 @@ export default function HomeScreen() {
               <Ionicons name="language-outline" size={20} color={colors.primary} />
             </Pressable>
             <Pressable
+              ref={tourNotifications}
               style={styles.bellButton}
               onPress={() => setNotifOpen(true)}
               accessibilityRole="button"
@@ -127,11 +136,13 @@ export default function HomeScreen() {
               ) : null}
             </Pressable>
             {/* Bubuksan ang buong Help Center (kapareho ng nasa Profile) */}
-            <HelpButton
-              text={t('help.home')}
-              title={t('profile.help')}
-              onPress={() => router.push('/profile-help')}
-            />
+            <View ref={tourHelp} collapsable={false}>
+              <HelpButton
+                text={t('help.home')}
+                title={t('profile.help')}
+                onPress={() => router.push('/profile-help')}
+              />
+            </View>
           </View>
         </View>
 
@@ -164,11 +175,13 @@ export default function HomeScreen() {
             <Text style={styles.heroBody}>{t('home.heroBody')}</Text>
           </View>
 
-          <AppButton title={t('home.scanButton')} icon="scan-outline" onPress={() => router.push('/scan')} />
+          <View ref={tourScan} collapsable={false}>
+            <AppButton title={t('home.scanButton')} icon="scan-outline" onPress={() => router.push('/scan')} />
+          </View>
           <Text style={styles.heroFoot}>{t('home.heroFoot')}</Text>
         </View>
 
-        <View style={styles.sectionHead}>
+        <View ref={tourRecent} collapsable={false} style={styles.sectionHead}>
           <Text style={styles.section} accessibilityRole="header">
             {t('home.recent')}
           </Text>

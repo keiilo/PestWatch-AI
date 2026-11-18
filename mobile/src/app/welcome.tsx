@@ -6,9 +6,6 @@ import Animated, {
   Easing,
   FadeIn,
   FadeInDown,
-  FadeInLeft,
-  FadeInRight,
-  SharedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -16,7 +13,6 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
-  ZoomIn,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -38,12 +34,32 @@ const PROVIDERS: { id: Provider; name: string; icon: 'logo-google' | 'logo-faceb
 ];
 
 const AVATAR = 132;
-// Layo ng umiikot na mga icon mula sa gitna ng mascot
+// Layo ng maliliit na icon mula sa gitna ng mascot
 const ORBIT = 104;
 const SINE = Easing.inOut(Easing.sin);
+const EASE_OUT = Easing.out(Easing.cubic);
 
-// Paisa-isang paglitaw mula sa ibaba (ms ang pagitan ng bawat bahagi)
-const enter = (step: number) => FadeInDown.delay(350 + step * 110).duration(550).springify().damping(15);
+// Iisang istilo ng paglitaw: banayad na fade-up, pare-pareho ang bilis at pagitan (walang talbog)
+const enter = (step: number) => FadeInDown.delay(250 + step * 80).duration(450).easing(EASE_OUT);
+
+// Malinis na pagpasok ng mascot: fade at bahagyang paglaki (walang talbog)
+function softZoom() {
+  'worklet';
+  return {
+    initialValues: { opacity: 0, transform: [{ scale: 0.92 }] },
+    animations: {
+      opacity: withTiming(1, { duration: 450 }),
+      transform: [{ scale: withTiming(1, { duration: 600, easing: EASE_OUT }) }],
+    },
+  };
+}
+
+// Mga icon sa paligid ng mascot (nakapuwesto; hindi na umiikot)
+const BADGES: { icon: IconName; x: number; y: number; delay: number }[] = [
+  { icon: 'leaf', x: -ORBIT, y: -22, delay: 450 },
+  { icon: 'bug', x: ORBIT, y: -22, delay: 550 },
+  { icon: 'sparkles', x: ORBIT * 0.78, y: 50, delay: 650 },
+];
 
 // Unang screen na makikita kapag hindi pa naka-login: Get Started (Register) o Sign in (Login).
 export default function WelcomeScreen() {
@@ -52,24 +68,19 @@ export default function WelcomeScreen() {
   const { t } = useLanguage();
   const reduceMotion = useReducedMotion();
 
-  // Mascot: lumulutang (pataas-pababa) at bahagyang gumegewang
+  // Mascot: banayad na paglutang (pataas-pababa) pagkatapos pumasok
   const float = useSharedValue(0);
-  const sway = useSharedValue(0);
-  // Pag-ikot ng maliliit na icon sa paligid ng mascot (0 -> 1 = isang buong ikot)
-  const orbit = useSharedValue(0);
 
   useEffect(() => {
     if (reduceMotion) return;
-    float.value = withRepeat(withSequence(withTiming(-9, { duration: 1700, easing: SINE }), withTiming(0, { duration: 1700, easing: SINE })), -1);
-    sway.value = withDelay(
-      900,
-      withRepeat(withSequence(withTiming(4, { duration: 2200, easing: SINE }), withTiming(-4, { duration: 2200, easing: SINE })), -1, true)
+    float.value = withDelay(
+      700,
+      withRepeat(withSequence(withTiming(-5, { duration: 2200, easing: SINE }), withTiming(0, { duration: 2200, easing: SINE })), -1)
     );
-    orbit.value = withRepeat(withTiming(1, { duration: 14000, easing: Easing.linear }), -1);
-  }, [reduceMotion, float, sway, orbit]);
+  }, [reduceMotion, float]);
 
   const mascotStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: float.value }, { rotate: `${sway.value}deg` }],
+    transform: [{ translateY: float.value }],
   }));
 
   // Google at Facebook: hindi pa naka-set up (kailangan ng OAuth client ID), gaya sa Login.
@@ -80,22 +91,16 @@ export default function WelcomeScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <AuthBackdrop />
-      {reduceMotion ? null : <Pollen />}
       <ScrollView contentContainerStyle={[styles.container, centered]}>
         <AuthTopBar />
 
         <View style={styles.main}>
           <View style={styles.hero}>
-            {/* Sonar: dalawang bilog na lumalaki at kumukupas, salitan */}
-            {reduceMotion ? null : (
-              <>
-                <Ripple delay={0} />
-                <Ripple delay={1400} />
-              </>
-            )}
+            {/* Isang mabagal at mapusyaw na pulse sa likod ng mascot */}
+            {reduceMotion ? null : <Ripple />}
 
-            {/* Mascot: bumabagsak papasok na may talbog */}
-            <Animated.View entering={ZoomIn.delay(80).springify().damping(9).stiffness(120)} style={styles.avatar}>
+            {/* Mascot: malinis na fade at bahagyang paglaki */}
+            <Animated.View entering={reduceMotion ? undefined : softZoom} style={styles.avatar}>
               <Animated.Image
                 source={MASCOT}
                 style={[styles.mascot, mascotStyle]}
@@ -104,14 +109,10 @@ export default function WelcomeScreen() {
               />
             </Animated.View>
 
-            {/* Mga icon na umiikot sa paligid ng mascot */}
-            {reduceMotion ? null : (
-              <>
-                <OrbitBadge orbit={orbit} offset={0} icon="leaf" delay={500} />
-                <OrbitBadge orbit={orbit} offset={1 / 3} icon="bug" delay={650} />
-                <OrbitBadge orbit={orbit} offset={2 / 3} icon="sparkles" delay={800} />
-              </>
-            )}
+            {/* Mga icon sa paligid ng mascot: isa-isang lumilitaw, may banayad na galaw */}
+            {BADGES.map((b, i) => (
+              <Badge key={b.icon} {...b} index={i} reduceMotion={reduceMotion} />
+            ))}
           </View>
 
           <Animated.Text entering={enter(1)} style={styles.title} accessibilityRole="header">
@@ -134,10 +135,8 @@ export default function WelcomeScreen() {
           </Animated.View>
 
           {PROVIDERS.map((p, i) => {
-            // Salitang pumapasok mula kaliwa at kanan
-            const from = i % 2 === 0 ? FadeInLeft : FadeInRight;
             return (
-              <Animated.View key={p.id} entering={from.delay(900 + i * 120).duration(550).springify().damping(16)}>
+              <Animated.View key={p.id} entering={enter(5 + i)}>
                 <Pressable
                   style={({ pressed }) => [styles.social, pressed && styles.pressed]}
                   onPress={() => socialLogin(p.name)}
@@ -155,7 +154,7 @@ export default function WelcomeScreen() {
           })}
         </View>
 
-        <Animated.View entering={FadeIn.delay(1250).duration(600)} style={styles.footer}>
+        <Animated.View entering={FadeIn.delay(850).duration(400)} style={styles.footer}>
           <Text style={styles.muted}>{t('register.haveAccount')} </Text>
           <Link href="/login" style={styles.link}>
             {t('register.login')}
@@ -166,114 +165,84 @@ export default function WelcomeScreen() {
   );
 }
 
-// Bilog na lumalaki mula sa mascot at kumukupas (parang sonar)
-function Ripple({ delay }: { delay: number }) {
+// Isang mabagal at mapusyaw na bilog na lumalaki mula sa mascot at kumukupas
+function Ripple() {
   const styles = useStyles();
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withDelay(delay, withRepeat(withTiming(1, { duration: 2800, easing: Easing.out(Easing.quad) }), -1));
-  }, [delay, p]);
+    p.value = withDelay(900, withRepeat(withTiming(1, { duration: 3600, easing: EASE_OUT }), -1));
+  }, [p]);
   const style = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 + p.value * 0.75 }],
-    opacity: 0.5 * (1 - p.value),
+    transform: [{ scale: 1 + p.value * 0.45 }],
+    opacity: 0.28 * (1 - p.value),
   }));
   return <Animated.View pointerEvents="none" style={[styles.ripple, style]} />;
 }
 
-// Maliit na bilog na icon na umiikot sa elliptical na daan sa paligid ng mascot
-function OrbitBadge({ orbit, offset, icon, delay }: { orbit: SharedValue<number>; offset: number; icon: IconName; delay: number }) {
+// Maliit na bilog na icon sa tabi ng mascot: lumilitaw, tapos dahan-dahang lumulutang
+function Badge({
+  icon,
+  x,
+  y,
+  delay,
+  index,
+  reduceMotion,
+}: {
+  icon: IconName;
+  x: number;
+  y: number;
+  delay: number;
+  index: number;
+  reduceMotion: boolean;
+}) {
   const styles = useStyles();
   const c = useColors();
-  const style = useAnimatedStyle(() => {
-    const a = (orbit.value + offset) * Math.PI * 2;
-    const y = Math.sin(a) * ORBIT * 0.42;
-    return {
-      transform: [{ translateX: Math.cos(a) * ORBIT }, { translateY: y }, { scale: 0.85 + 0.15 * Math.sin(a) }],
-      // Medyo kumukupas kapag "nasa likod" ng mascot (itaas na bahagi ng ikot)
-      opacity: 0.55 + 0.45 * ((Math.sin(a) + 1) / 2),
-      zIndex: Math.sin(a) > 0 ? 2 : 0,
-    };
-  });
+  const bob = useSharedValue(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    // Iba-ibang bilis bawat icon para hindi sabay-sabay ang galaw
+    const duration = 2600 + index * 400;
+    bob.value = withDelay(
+      delay + 500,
+      withRepeat(withSequence(withTiming(-3, { duration, easing: SINE }), withTiming(3, { duration, easing: SINE })), -1, true)
+    );
+  }, [reduceMotion, delay, index, bob]);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateX: x }, { translateY: y + bob.value }],
+  }));
   return (
     <Animated.View pointerEvents="none" style={[styles.badgeAnchor, style]}>
-      <Animated.View entering={ZoomIn.delay(delay).springify().damping(10)} style={styles.badge}>
+      <Animated.View entering={reduceMotion ? undefined : FadeIn.delay(delay).duration(400)} style={styles.badge}>
         <Ionicons name={icon} size={16} color={c.primary} />
       </Animated.View>
     </Animated.View>
   );
 }
 
-// Button na may malambot na glow sa likod at kislap na dumadaan bawat ilang segundo
+// Get Started: isang banayad na kislap na dumadaan bawat ilang segundo (walang pulsing glow)
 function ShimmerButton({ children, reduceMotion }: { children: React.ReactNode; reduceMotion: boolean }) {
   const styles = useStyles();
   const [width, setWidth] = useState(0);
   const sweep = useSharedValue(0);
-  const glow = useSharedValue(0);
 
   useEffect(() => {
     if (reduceMotion || width === 0) return;
     sweep.value = withDelay(
-      1400,
-      withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), withDelay(2600, withTiming(0, { duration: 0 }))), -1)
+      1500,
+      withRepeat(withSequence(withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.quad) }), withDelay(5000, withTiming(0, { duration: 0 }))), -1)
     );
-    glow.value = withRepeat(withSequence(withTiming(1, { duration: 1600, easing: SINE }), withTiming(0, { duration: 1600, easing: SINE })), -1);
-  }, [reduceMotion, width, sweep, glow]);
+  }, [reduceMotion, width, sweep]);
 
   const shine = useAnimatedStyle(() => ({
     transform: [{ translateX: -80 + sweep.value * (width + 160) }, { skewX: '-20deg' }],
   }));
-  const halo = useAnimatedStyle(() => ({
-    opacity: 0.18 + glow.value * 0.22,
-    transform: [{ scaleX: 1 + glow.value * 0.03 }, { scaleY: 1 + glow.value * 0.18 }],
-  }));
 
   return (
     <View onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
-      {reduceMotion ? null : <Animated.View pointerEvents="none" style={[styles.halo, halo]} />}
       <View style={styles.shimmerClip}>
         {children}
         {reduceMotion ? null : <Animated.View pointerEvents="none" style={[styles.shine, shine]} />}
       </View>
-    </View>
-  );
-}
-
-// Maliliit na "pollen" na dahan-dahang umaangat sa background
-const POLLEN = [
-  { left: '8%', size: 8, duration: 9000, delay: 0 },
-  { left: '22%', size: 5, duration: 11000, delay: 2500 },
-  { left: '40%', size: 7, duration: 10000, delay: 5000 },
-  { left: '63%', size: 6, duration: 12000, delay: 1200 },
-  { left: '78%', size: 9, duration: 9500, delay: 3800 },
-  { left: '91%', size: 5, duration: 10500, delay: 6500 },
-] as const;
-
-function Pollen() {
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {POLLEN.map((p, i) => (
-        <PollenDot key={i} {...p} />
-      ))}
-    </View>
-  );
-}
-
-function PollenDot({ left, size, duration, delay }: (typeof POLLEN)[number]) {
-  const styles = useStyles();
-  const [height, setHeight] = useState(0);
-  const p = useSharedValue(0);
-  useEffect(() => {
-    if (height === 0) return;
-    p.value = withDelay(delay, withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1));
-  }, [height, delay, duration, p]);
-  const style = useAnimatedStyle(() => ({
-    transform: [{ translateY: height - p.value * (height + 40) }, { translateX: Math.sin(p.value * Math.PI * 4) * 12 }],
-    // Lumilitaw at kumukupas sa simula at dulo ng pag-angat
-    opacity: Math.sin(p.value * Math.PI) * 0.55,
-  }));
-  return (
-    <View style={[StyleSheet.absoluteFill, { left }]} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
-      <Animated.View style={[styles.pollen, { width: size, height: size, borderRadius: size / 2 }, style]} />
     </View>
   );
 }
@@ -338,23 +307,13 @@ const useStyles = makeStyles(() =>
       paddingHorizontal: 12,
     },
     cta: { alignSelf: 'stretch' },
-    // Glow sa likod ng Get Started
-    halo: {
-      position: 'absolute',
-      left: 8,
-      right: 8,
-      top: 6,
-      bottom: -6,
-      borderRadius: radius.md,
-      backgroundColor: colors.primary,
-    },
     shimmerClip: { borderRadius: radius.md, overflow: 'hidden' },
     shine: {
       position: 'absolute',
       top: 0,
       bottom: 0,
       width: 60,
-      backgroundColor: 'rgba(255,255,255,0.28)',
+      backgroundColor: 'rgba(255,255,255,0.18)',
     },
     divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 20 },
     line: { flex: 1, height: 1, backgroundColor: colors.border },
@@ -377,6 +336,5 @@ const useStyles = makeStyles(() =>
     muted: { color: colors.textMuted, fontSize: 14 },
     // paddingVertical: 44px na tap area para sa link
     link: { color: colors.accent, fontSize: 14, fontWeight: '600', paddingVertical: 12 },
-    pollen: { backgroundColor: colors.accent },
   })
 );

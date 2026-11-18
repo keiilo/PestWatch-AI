@@ -34,6 +34,9 @@ type AuthContextValue = {
   // true pagkatapos mag-register: ipapakita muna ang onboarding bago ang Home
   onboarding: boolean;
   finishOnboarding: () => void;
+  // true pagkatapos mag-register: ipapakita ang mini tutorial (app tour) sa Home
+  tourPending: boolean;
+  finishTour: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -61,6 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [onboarding, setOnboarding] = useState(false);
+  const [tourPending, setTourPending] = useState(false);
 
   // Pagbukas ng app: LAGING naka-logout (Get Started ang unang screen), para hindi
   // magamit ng susunod na hahawak ng phone ang account ng huling gumamit.
@@ -121,6 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await api.post('/register', data);
     // Itakda bago ang session para diretso sa onboarding at hindi muna sa Home
     setOnboarding(true);
+    setTourPending(true);
     await applySession(res.data.data.token, res.data.data.user);
   }
 
@@ -135,10 +140,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setToken(null);
     setOnboarding(false);
+    setTourPending(false);
   }
 
   function finishOnboarding() {
     setOnboarding(false);
+  }
+
+  function finishTour() {
+    setTourPending(false);
   }
 
   function updateUser(next: User) {
@@ -146,7 +156,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser, onboarding, finishOnboarding }}>
+    <AuthContext.Provider
+      value={{ user, token, loading, login, register, logout, updateUser, onboarding, finishOnboarding, tourPending, finishTour }}
+    >
       {children}
     </AuthContext.Provider>
   );

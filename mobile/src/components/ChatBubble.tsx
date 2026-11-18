@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Animated, Image, PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTourTarget } from '@/components/AppTour';
 import { MASCOT, MASCOT_RATIO } from '@/components/Logo';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { colors, makeStyles, useColors } from '@/theme';
@@ -30,6 +31,8 @@ export function ChatBubble() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  // Iha-highlight ng mini tutorial (bagong user)
+  const tourChat = useTourTarget('chat');
 
   // Hangganan ng screen; ina-update kapag umikot ang phone
   useEffect(() => {
@@ -80,6 +83,7 @@ export function ChatBubble() {
   return (
     <Animated.View style={[styles.wrap, { transform: pos.getTranslateTransform() }]} {...pan.panHandlers}>
       <Pressable
+        ref={tourChat}
         style={({ pressed }) => [styles.bubble, pressed && styles.pressed]}
         onPress={() => router.push('/chat')}
         accessibilityRole="button"

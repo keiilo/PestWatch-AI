@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTourTarget } from '@/components/AppTour';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors, makeStyles, radius, useColors } from '@/theme';
@@ -45,6 +46,9 @@ export function AppTabBar() {
   const pathname = usePathname();
   const { t } = useLanguage();
   const [lastTab, setLastTab] = useState('index');
+  // Iha-highlight ng mini tutorial (bagong user)
+  const tourHistory = useTourTarget('tab-history');
+  const tourProfile = useTourTarget('tab-profile');
 
   const current = tabForPath(pathname);
   // Tandaan ang huling tab (ina-update habang nagre-render, paraang inirerekomenda ng React)
@@ -72,6 +76,7 @@ export function AppTabBar() {
           return (
             <Pressable
               key={tab.name}
+              ref={tab.name === 'history' ? tourHistory : tab.name === 'profile' ? tourProfile : undefined}
               onPress={onPress}
               style={styles.item}
               accessibilityRole="button"
