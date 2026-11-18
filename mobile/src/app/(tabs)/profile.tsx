@@ -8,6 +8,7 @@ import { appAlert } from '@/components/AppDialog';
 import { Avatar } from '@/components/Avatar';
 import { ChoiceSheet } from '@/components/ChoiceSheet';
 import { LanguageSheet } from '@/components/LanguageSheet';
+import { LogoutDialog } from '@/components/LogoutDialog';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -74,11 +75,9 @@ export default function ProfileScreen() {
   }
 
   // Magtanong muna bago mag-logout, para hindi ito mapindot nang hindi sinasadya.
+  const [logoutOpen, setLogoutOpen] = useState(false);
   function confirmLogout() {
-    appAlert(t('profile.logout'), undefined, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('profile.logout'), style: 'destructive', onPress: logout },
-    ]);
+    setLogoutOpen(true);
   }
 
   return (
@@ -97,7 +96,7 @@ export default function ProfileScreen() {
           <Text style={styles.sub}>{user?.email}</Text>
           {user?.barangay ? (
             <Text style={styles.sub}>
-              {t('profile.barangay')} {user.barangay}
+              {t('profile.barangay')}: {user.barangay}
             </Text>
           ) : null}
         </Pressable>
@@ -123,6 +122,14 @@ export default function ProfileScreen() {
       </ScrollView>
 
       <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
+      <LogoutDialog
+        visible={logoutOpen}
+        onCancel={() => setLogoutOpen(false)}
+        onConfirm={async () => {
+          await logout();
+          setLogoutOpen(false);
+        }}
+      />
       {/* Kapareho ng disenyo ng Language */}
       <ChoiceSheet
         visible={themeOpen}

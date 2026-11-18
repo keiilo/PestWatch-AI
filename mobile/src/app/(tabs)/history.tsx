@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -36,6 +36,10 @@ export default function HistoryScreen() {
   const [status, setStatus] = useState('active');
   const [items, setItems] = useState<Scan[]>([]);
   const [total, setTotal] = useState(0);
+  // Pagination: 20 bawat pahina (galing sa server)
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,18 +72,33 @@ export default function HistoryScreen() {
 
   // Hintayin muna ang 0.4 segundo pagkatapos mag-type bago mag-search.
   useEffect(() => {
-    const timer = setTimeout(() => setQuery(search.trim()), 400);
+    const timer = setTimeout(() => {
+      const next = search.trim();
+      setQuery((current) => {
+        // Bagong search: bumalik sa unang pahina
+        if (current !== next) setPage(1);
+        return next;
+      });
+    }, 400);
     return () => clearTimeout(timer);
   }, [search]);
 
   const filtersApplied =
     (severity !== 'all' ? 1 : 0) + (days !== 'all' ? 1 : 0) + (query ? 1 : 0) + (status !== 'active' ? 1 : 0);
 
+  // Bumalik sa unang pahina kapag binago ang filter
+  function withFirstPage(set: (value: string) => void) {
+    return (value: string) => {
+      set(value);
+      setPage(1);
+    };
+  }
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const params: Record<string, string> = { include: 'detections' };
+      const params: Record<string, string> = { include: 'detections', page: String(page) };
       if (severity !== 'all') {
         params['filter[severity]'] = severity;
       }
@@ -93,19 +112,32 @@ export default function HistoryScreen() {
         params['filter[archived]'] = 'true';
       }
       const res = await api.get('/scans', { params });
+      const pagination = res.data.data.pagination;
+      // Nabura ang huling laman ng pahinang ito (hal. pagkatapos mag-delete): lumipat sa huling pahina
+      if (page > 1 && page > pagination.last_page) {
+        setPage(Math.max(1, pagination.last_page));
+        return;
+      }
       setItems(res.data.data.items as Scan[]);
-      setTotal(res.data.data.pagination.total);
+      setTotal(pagination.total);
+      setLastPage(Math.max(1, pagination.last_page));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
       setLoading(false);
     }
-  }, [severity, days, query, status]);
+  }, [severity, days, query, status, page]);
 
-  // Alisin agad sa listahan (hindi na kailangang mag-reload ang buong screen).
+  function goToPage(next: number) {
+    setPage(next);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }
+
+  // Alisin agad sa listahan, tapos kunin ulit ang pahina para mapunan ang bakanteng puwesto
   function removeFromList(id: number) {
     setItems((list) => list.filter((s) => s.id !== id));
     setTotal((n) => Math.max(0, n - 1));
+    load();
   }
 
   async function toggleArchive(scan: Scan) {
@@ -148,6 +180,7 @@ export default function HistoryScreen() {
     setDays('all');
     setSeverity('all');
     setStatus('active');
+    setPage(1);
   }
 
   function goBack() {
@@ -183,7 +216,7 @@ export default function HistoryScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader title={t('hist.title')} onBack={goBack} help={t('help.history')} />
-      <ScrollView contentContainerStyle={[styles.container, centered]} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={[styles.container, centered]} keyboardShouldPersistTaps="handled">
         <View style={styles.metaRow}>
           <Text style={styles.metaAccent}>{t('photo.label')}</Text>
           <Text style={styles.meta}>{t('hist.newest')}</Text>
@@ -212,9 +245,9 @@ export default function HistoryScreen() {
         </View>
 
         <View style={styles.filters}>
-          <SelectPill options={dateOptions} value={days} onChange={setDays} />
-          <SelectPill options={severityOptions} value={severity} onChange={setSeverity} />
-          <SelectPill options={statusOptions} value={status} onChange={setStatus} />
+          <SelectPill options={dateOptions} value={days} onChange={withFirstPage(setDays)} />
+          <SelectPill options={severityOptions} value={severity} onChange={withFirstPage(setSeverity)} />
+          <SelectPill options={statusOptions} value={status} onChange={withFirstPage(setStatus)} />
         </View>
 
         <MockBanner />
@@ -284,9 +317,41 @@ export default function HistoryScreen() {
               </>
             ) : null}
 
-            <Text style={styles.footnote}>
-              {total > items.length ? t('hist.showing', { n: items.length }) : t('hist.end')}
-            </Text>
+            {lastPage > 1 ? (
+              <View style={styles.pager}>
+                <Pressable
+                  onPress={() => goToPage(page - 1)}
+                  disabled={page <= 1}
+                  style={({ pressed }) => [styles.pageButton, page <= 1 && styles.pageButtonOff, pressed && styles.pressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('hist.prev')}
+                  accessibilityState={{ disabled: page <= 1 }}
+                >
+                  <Ionicons name="chevron-back" size={18} color={page <= 1 ? colors.textMuted : colors.primary} />
+                  <Text style={[styles.pageButtonText, page <= 1 && styles.pageButtonTextOff]}>{t('hist.prev')}</Text>
+                </Pressable>
+                <Text style={styles.pageLabel}>{t('hist.page', { page, last: lastPage })}</Text>
+                <Pressable
+                  onPress={() => goToPage(page + 1)}
+                  disabled={page >= lastPage}
+                  style={({ pressed }) => [
+                    styles.pageButton,
+                    page >= lastPage && styles.pageButtonOff,
+                    pressed && styles.pressed,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('hist.next')}
+                  accessibilityState={{ disabled: page >= lastPage }}
+                >
+                  <Text style={[styles.pageButtonText, page >= lastPage && styles.pageButtonTextOff]}>
+                    {t('hist.next')}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={18} color={page >= lastPage ? colors.textMuted : colors.primary} />
+                </Pressable>
+              </View>
+            ) : null}
+
+            {page >= lastPage ? <Text style={styles.footnote}>{t('hist.end')}</Text> : null}
           </>
         )}
       </ScrollView>
@@ -335,6 +400,23 @@ const useStyles = makeStyles(() => StyleSheet.create({
   emptyText: { ...text.caption, fontSize: 13, lineHeight: 19, textAlign: 'center' },
   emptyButton: { alignSelf: 'stretch', marginTop: 8 },
   footnote: { ...text.caption, textAlign: 'center' },
+  pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
+  pageButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: TOUCH_TARGET,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+  },
+  pageButtonOff: { borderColor: colors.border },
+  pageButtonText: { fontSize: 14, fontWeight: '700', color: colors.primary },
+  pageButtonTextOff: { color: colors.textMuted },
+  pageLabel: { fontSize: 13, fontWeight: '600', color: colors.text, textAlign: 'center', flexShrink: 1 },
+  pressed: { opacity: 0.8 },
   // 44px na tap area para sa × ng search
   clearButton: {
     width: TOUCH_TARGET,
