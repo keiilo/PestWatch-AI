@@ -40,4 +40,10 @@ return [
         'mock' => env('AI_MOCK', false),
     ],
 
+    // Unang manager account na gagawin ng ManagerSeeder (sa server: itakda sa .env, matibay na password)
+    'manager' => [
+        'email' => env('MANAGER_EMAIL', 'manager@manager.com'),
+        'password' => env('MANAGER_PASSWORD'),
+    ],
+
 ];

@@ -1,0 +1,21 @@
+# PestWatch AI: AI service (FastAPI + ONNX) bilang laging tumatakbong serbisyo
+#
+# Kopyahin:  sudo cp deploy/systemd/pestwatch-ai.service /etc/systemd/system/
+# Simulan:   sudo systemctl daemon-reload && sudo systemctl enable --now pestwatch-ai
+# Tingnan:   sudo systemctl status pestwatch-ai    |   sudo journalctl -u pestwatch-ai -f
+
+[Unit]
+Description=PestWatch AI service (FastAPI)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/pestwatch/ai-service
+# 127.0.0.1 lang: Nginx (/ai/) at Laravel lang ang makakaabot, hindi diretso mula sa internet
+ExecStart=/var/www/pestwatch/ai-service/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001 --workers 2
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

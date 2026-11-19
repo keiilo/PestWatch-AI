@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Mga lumang backup ng model: best.onnx lang ang ginagamit ng server
+best.old.onnx
+best_v*.onnx
