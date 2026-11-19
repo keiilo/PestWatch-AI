@@ -163,19 +163,25 @@ export const screenPadding = { padding: 20, paddingBottom: 40, gap: 14 } as cons
 // Theme provider: System / Light / Dark (naaalala ang pinili)
 // ---------------------------------------------------------------------------------------
 
-const STORAGE_KEY = 'pestwatch_appearance';
+// v2: binalewala ang lumang naka-save na "system" (sumusunod sa dark mode ng phone),
+// kaya Light ang simula ng lahat; ang bagong pipiliin sa Profile ay naaalala pa rin
+const STORAGE_KEY = 'pestwatch_appearance_v2';
 
 type ThemeValue = { scheme: Scheme; appearance: Appearance; setAppearance: (a: Appearance) => void };
 
+// Laging Light pagbukas ng app (kahit naka-dark mode ang phone), hangga't hindi pinipili
+// ng user ang Dark o System sa Profile > Appearance
+const DEFAULT_APPEARANCE: Appearance = 'light';
+
 const ThemeContext = createContext<ThemeValue>({
   scheme: 'light',
-  appearance: 'system',
+  appearance: DEFAULT_APPEARANCE,
   setAppearance: () => undefined,
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const system = useColorScheme();
-  const [appearance, setAppearanceState] = useState<Appearance>('system');
+  const [appearance, setAppearanceState] = useState<Appearance>(DEFAULT_APPEARANCE);
 
   useEffect(() => {
     SecureStore.getItemAsync(STORAGE_KEY)

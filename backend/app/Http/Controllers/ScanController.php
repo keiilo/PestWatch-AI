@@ -31,6 +31,11 @@ class ScanController extends Controller
      *
      * Ina-upload ang larawan at sinusuri ng AI service. Kapag malabo o madilim ang larawan,
      * 422 na may error source na quality ang sagot (kailangan ang scans:create).
+     *
+     * Ipadala ang Idempotency-Key para hindi madoble ang scan kapag inulit ang request
+     * (ibabalik ang naunang sagot na may header na Idempotent-Replayed: true).
+     *
+     * @header Idempotency-Key scan-1731900000-ab12cd34
      */
     public function store(StoreScanRequest $request, ScanAnalyzer $analyzer)
     {

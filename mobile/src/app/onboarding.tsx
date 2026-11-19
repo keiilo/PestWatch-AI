@@ -19,6 +19,7 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MASCOT, MASCOT_RATIO } from '@/components/Logo';
+import { PermissionsStep } from '@/components/PermissionsStep';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { colors, makeStyles, radius, TOUCH_TARGET, useColors } from '@/theme';
@@ -42,6 +43,8 @@ export default function OnboardingScreen() {
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollX = useSharedValue(0);
   const [index, setIndex] = useState(0);
+  // Pagkatapos ng mga slide (o Skip): hingin muna ang mga permission bago pumunta sa Home
+  const [askPermissions, setAskPermissions] = useState(false);
   const last = index === SLIDES.length - 1;
 
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -50,10 +53,18 @@ export default function OnboardingScreen() {
 
   function next() {
     if (last) {
-      finishOnboarding();
+      setAskPermissions(true);
       return;
     }
     scrollRef.current?.scrollTo({ x: (index + 1) * width, animated: true });
+  }
+
+  if (askPermissions) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <PermissionsStep onDone={finishOnboarding} />
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -65,7 +76,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
         {last ? null : (
-          <Pressable onPress={finishOnboarding} hitSlop={12} style={styles.skip} accessibilityRole="button">
+          <Pressable onPress={() => setAskPermissions(true)} hitSlop={12} style={styles.skip} accessibilityRole="button">
             <Text style={styles.skipText}>{t('onb.skip')}</Text>
           </Pressable>
         )}

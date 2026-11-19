@@ -23,6 +23,7 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters: []
     cleanUrlParameters: []
     queryParameters:
@@ -70,10 +71,12 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"message":"Pest list.","status":200,"data":[{"id":3,"name":"aphids","local_name":"Aphids","type":"pest","description":"Maliliit na insekto na sumisipsip ng katas ng halaman.","symptoms":"Kumpol ng maliliit na insekto, kulot at naninilaw na dahon."},{"id":6,"name":"flea_beetle","local_name":"Flea beetle","type":"pest","description":"Maliliit na salagubang na kumakain ng dahon.","symptoms":"Maliliit na bilog na butas sa dahon."},{"id":2,"name":"fruit_shoot_borer","local_name":"Fruit and shoot borer","type":"pest","description":"Uod na pumapasok sa bunga at dulo ng sanga.","symptoms":"Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga."},{"id":1,"name":"healthy","local_name":"Malusog","type":"healthy","description":"Walang nakitang peste o sakit."},{"id":7,"name":"leaf_spot","local_name":"Batik sa dahon","type":"disease","description":"Sakit sa dahon na dulot ng fungus o bacteria.","symptoms":"Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong."},{"id":5,"name":"leafhopper","local_name":"Leafhopper","type":"pest","description":"Insektong tumatalon na sumisipsip ng katas ng dahon.","symptoms":"Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn)."},{"id":8,"name":"other_defect","local_name":"Ibang depekto","type":"defect","description":"Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.","symptoms":"Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste."},{"id":4,"name":"whiteflies","local_name":"Whiteflies","type":"pest","description":"Maliliit na puting langaw sa ilalim ng dahon.","symptoms":"Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon."}]}'
+        content: '{"message":"Pest list.","status":200,"data":[{"id":3,"name":"aphids","local_name":"Aphids","type":"pest","description":"Maliliit na insekto na sumisipsip ng katas ng halaman.","symptoms":"Kumpol ng maliliit na insekto, kulot at naninilaw na dahon."},{"id":20,"name":"bacterial_blight","local_name":"Bacterial blight","type":"disease","description":"Sakit na dulot ng bacteria na mabilis kumalat sa dahon kapag maulan at mainit.","symptoms":"Malalaking kayumanggi o itim na bahagi sa dahon na may basang gilid, natutuyo at nalalagas na dahon."},{"id":19,"name":"bacterial_leaf_spot","local_name":"Bacterial leaf spot","type":"disease","description":"Batik sa dahon na dulot ng bacteria. Kumakalat sa tilamsik ng tubig at ulan.","symptoms":"Maliliit na basang batik na nagiging kayumanggi o itim, kadalasang may dilaw na gilid, at minsan butas sa dahon."},{"id":9,"name":"epilachna_beetle","local_name":"Epilachna beetle","type":"pest","description":"Salagubang na kamukha ng ladybug (may 28 itim na batik) na kumakain ng dahon. Ang larva ay dilaw at mabalahibo.","symptoms":"Kinayod na dahon na parang lambat o hagdan-hagdang guhit, natutuyo at nalalagas na dahon."},{"id":6,"name":"flea_beetle","local_name":"Flea beetle","type":"pest","description":"Maliliit na salagubang na kumakain ng dahon.","symptoms":"Maliliit na bilog na butas sa dahon."},{"id":13,"name":"fruit_rot","local_name":"Pagkabulok ng bunga","type":"disease","description":"Pagkabulok ng bunga na dulot ng fungus, lalo na kapag maulan o may sugat ang bunga.","symptoms":"Basang lubog na batik sa bunga na lumalaki, nagiging kayumanggi o itim, at minsan may puti o itim na amag."},{"id":2,"name":"fruit_shoot_borer","local_name":"Fruit and shoot borer","type":"pest","description":"Uod na pumapasok sa bunga at dulo ng sanga.","symptoms":"Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga."},{"id":1,"name":"healthy","local_name":"Malusog","type":"healthy","description":"Walang nakitang peste o sakit."},{"id":7,"name":"leaf_spot","local_name":"Batik sa dahon","type":"disease","description":"Sakit sa dahon na dulot ng fungus o bacteria.","symptoms":"Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong."},{"id":5,"name":"leafhopper","local_name":"Leafhopper","type":"pest","description":"Insektong tumatalon na sumisipsip ng katas ng dahon.","symptoms":"Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn)."},{"id":17,"name":"little_leaf","local_name":"Little leaf","type":"disease","description":"Sakit na dulot ng phytoplasma at dinadala ng leafhopper. Walang gamot kapag nahawa na ang halaman.","symptoms":"Napakaliliit at makikitid na dahon, siksik at parang walis na halaman, at halos walang bulaklak o bunga."},{"id":10,"name":"melon_thrips","local_name":"Thrips","type":"pest","description":"Napakaliit at payat na dilaw na insekto na kumakayod at sumisipsip sa dahon at bunga. Puwede rin itong magdala ng virus.","symptoms":"Pilak o kayumangging guhit sa dahon, kulot na batang dahon, at magaspang o may peklat na balat ng bunga malapit sa takip nito."},{"id":14,"name":"mosaic_virus","local_name":"Mosaic virus","type":"disease","description":"Sakit na dulot ng virus. Kumakalat sa pamamagitan ng aphids at ng kamay o kagamitang nahawakan ang may sakit na halaman.","symptoms":"Halo-halong mapusyaw at madilim na berde (mosaic) sa dahon, kulot o deformed na dahon, at bansot na halaman."},{"id":8,"name":"other_defect","local_name":"Ibang depekto","type":"defect","description":"Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.","symptoms":"Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste."},{"id":15,"name":"phomopsis_blight","local_name":"Phomopsis blight","type":"disease","description":"Sakit na dulot ng fungus (Phomopsis vexans) na tumatama sa punla, dahon, tangkay, at bunga. Dala ito ng buto.","symptoms":"Bilog na kayumangging batik sa dahon na may mapusyaw na gitna at maliliit na itim na tuldok, sugat sa tangkay, at lubog na bulok sa bunga."},{"id":18,"name":"powdery_mildew","local_name":"Powdery mildew","type":"disease","description":"Sakit na dulot ng fungus na parang pulbos sa dahon. Karaniwan kapag tuyo ang hangin pero mahalumigmig sa gabi.","symptoms":"Puting parang pulbos na tagpi sa dahon na lumalaki, naninilaw at natutuyong dahon."},{"id":11,"name":"spider_mite","local_name":"Spider mite","type":"pest","description":"Napakaliit na hanip (hindi insekto) na nakatira sa ilalim ng dahon. Dumarami nang mabilis kapag mainit at tuyo ang panahon.","symptoms":"Maliliit na dilaw o puting tuldok sa dahon, manipis na sapot sa ilalim nito, at nagiging kayumanggi at natutuyong dahon."},{"id":12,"name":"tobacco_caterpillar","local_name":"Harabas (tobacco caterpillar)","type":"pest","description":"Uod (Spodoptera) na kumakain ng dahon, karaniwang sa gabi. Sama-sama ang mga batang uod sa ilalim ng dahon.","symptoms":"Dahong kinayod hanggang manipis, malalaking butas, at nakalbong sanga kapag marami."},{"id":4,"name":"whiteflies","local_name":"Whiteflies","type":"pest","description":"Maliliit na puting langaw sa ilalim ng dahon.","symptoms":"Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon."},{"id":16,"name":"wilt","local_name":"Pagkalanta (wilt)","type":"disease","description":"Biglang pagkalanta dahil sa bacteria o fungus sa lupa na bumabara sa daluyan ng tubig sa loob ng tangkay.","symptoms":"Biglang nalalanta ang buong halaman kahit berde pa ang dahon. Kayumanggi ang loob ng tangkay kapag hiniwa."}]}'
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '59'
           access-control-allow-origin: '*'
         description: null
     responseFields: []
@@ -101,6 +104,7 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters:
       pest_id:
         custom: []
@@ -128,6 +132,8 @@ endpoints:
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '59'
           access-control-allow-origin: '*'
         description: null
     responseFields: []
@@ -153,6 +159,7 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters:
       pest_id:
         custom: []
@@ -204,6 +211,8 @@ endpoints:
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '59'
           access-control-allow-origin: '*'
         description: null
     responseFields: []

@@ -5,16 +5,102 @@
             "key": "baseUrl",
             "type": "string",
             "name": "string",
-            "value": "http:\/\/localhost:8000"
+            "value": "http:\/\/192.168.0.175:8000"
         }
     ],
     "info": {
         "name": "PestWatch AI API Documentation",
-        "_postman_id": "42f7904d-9df7-4fc6-88d4-cc401c7ae9ef",
+        "_postman_id": "7dddef1a-8cd9-4681-a03a-c3423a849f2a",
         "description": "REST API ng PestWatch AI: pag-scan ng peste at sakit ng halaman, IPM recommendations, scan history, at pag-manage ng mga user.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
     "item": [
+        {
+            "name": "Audit trail",
+            "description": "\nTalaan ng mahahalagang aksyon (login, pagbura, pagbabago ng user at iba pa). Para lang sa managers.",
+            "item": [
+                {
+                    "name": "List audit logs",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/audit-logs",
+                            "query": [
+                                {
+                                    "key": "filter[action]",
+                                    "value": "auth.",
+                                    "description": "Eksakto o simula ng action (hal. auth. o scan.deleted).",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[user_id]",
+                                    "value": "1",
+                                    "description": "User na gumawa ng aksyon.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[from]",
+                                    "value": "2026-11-01",
+                                    "description": "date Mula sa petsang ito.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "filter[to]",
+                                    "value": "2026-11-30",
+                                    "description": "date Hanggang sa petsang ito.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Page number.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/audit-logs?filter%5Baction%5D=auth.&filter%5Buser_id%5D=1&filter%5Bfrom%5D=2026-11-01&filter%5Bto%5D=2026-11-30&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Pinakabago muna. Kailangan ang users:read (managers)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
         {
             "name": "Authentication",
             "description": "\nRegister, login, refresh ng token at logout. Ang token ay JWT na may abilities.",
@@ -37,11 +123,15 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"name\":\"b\",\"email\":\"zbailey@example.net\",\"password\":\"-0pBNvYgxw\",\"barangay\":\"a\",\"phone\":\"ykcmyuwpwlvqwrsi\"}"
+                            "raw": "{\"name\":\"b\",\"email\":\"zbailey@example.net\",\"password\":\"|]|{+-\",\"barangay\":\"v\",\"phone\":\"dljnikhwaykcmyuw\"}"
                         },
                         "description": "Gumagawa ng farmer account at agad na naglo-login.",
                         "auth": {
@@ -60,12 +150,20 @@
                                     "value": "application\/json"
                                 },
                                 {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "5"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "4"
+                                },
+                                {
                                     "key": "access-control-allow-origin",
                                     "value": "*"
                                 }
                             ],
                             "code": 422,
-                            "body": "{\"message\":\"The password field confirmation does not match.\",\"status\":422,\"errors\":[{\"status\":422,\"message\":\"The password field confirmation does not match.\",\"source\":\"password\"}]}",
+                            "body": "{\"message\":\"The password field confirmation does not match.\",\"status\":422,\"errors\":[{\"status\":422,\"message\":\"The password field confirmation does not match.\",\"source\":\"password\"},{\"status\":422,\"message\":\"The password field must be at least 8 characters.\",\"source\":\"password\"},{\"status\":422,\"message\":\"The password field must contain at least one uppercase and one lowercase letter.\",\"source\":\"password\"},{\"status\":422,\"message\":\"The password field must contain at least one number.\",\"source\":\"password\"}]}",
                             "name": ""
                         }
                     ]
@@ -88,6 +186,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -111,12 +213,146 @@
                                     "value": "application\/json"
                                 },
                                 {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "5"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "4"
+                                },
+                                {
                                     "key": "access-control-allow-origin",
                                     "value": "*"
                                 }
                             ],
                             "code": 401,
                             "body": "{\"message\":\"Mali ang email o password.\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Mali ang email o password.\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Forgot password: send a reset code",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/forgot-password",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/forgot-password"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"gbailey@example.net\"}"
+                        },
+                        "description": "Nagpapadala ng 6-digit na code sa email. Pareho ang sagot kahit hindi naka-register ang email,\npara hindi malaman ng iba kung sino ang may account.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "9"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 200,
+                            "body": "{\"message\":\"If the email is registered, a reset code was sent.\",\"status\":200,\"data\":[]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Reset password with the code",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/reset-password",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/reset-password"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"gbailey@example.net\",\"code\":\"569775\",\"password\":\"|]|{+-\"}"
+                        },
+                        "description": "Papalitan ang password kung tama at hindi pa expired ang code.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "9"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 422,
+                            "body": "{\"message\":\"The password field confirmation does not match.\",\"status\":422,\"errors\":[{\"status\":422,\"message\":\"The password field confirmation does not match.\",\"source\":\"password\"},{\"status\":422,\"message\":\"The password field must be at least 8 characters.\",\"source\":\"password\"},{\"status\":422,\"message\":\"The password field must contain at least one uppercase and one lowercase letter.\",\"source\":\"password\"},{\"status\":422,\"message\":\"The password field must contain at least one number.\",\"source\":\"password\"}]}",
                             "name": ""
                         }
                     ]
@@ -139,6 +375,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -184,6 +424,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -229,10 +473,288 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
                         "description": "Ang user na may-ari ng token (kailangan ang profile:read)."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Notifications",
+            "description": "\nMga in-app na notification ng naka-login na user.",
+            "item": [
+                {
+                    "name": "List notifications",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notifications",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Page number.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/notifications?page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Pinakabago muna, 20 bawat page, kasama ang bilang ng hindi pa nababasa."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Mark one notification as read",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notifications\/:id\/read",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notifications\/:id\/read",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "architecto",
+                                    "description": "The ID of the notification."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Mark all notifications as read",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notifications\/read-all",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notifications\/read-all"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete one notification",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notifications\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notifications\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "architecto",
+                                    "description": "The ID of the notification."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete all notifications",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notifications",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notifications"
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
                     },
                     "response": [
                         {
@@ -299,6 +821,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -319,12 +845,20 @@
                                     "value": "application\/json"
                                 },
                                 {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "60"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "59"
+                                },
+                                {
                                     "key": "access-control-allow-origin",
                                     "value": "*"
                                 }
                             ],
                             "code": 200,
-                            "body": "{\"message\":\"Pest list.\",\"status\":200,\"data\":[{\"id\":3,\"name\":\"aphids\",\"local_name\":\"Aphids\",\"type\":\"pest\",\"description\":\"Maliliit na insekto na sumisipsip ng katas ng halaman.\",\"symptoms\":\"Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.\"},{\"id\":6,\"name\":\"flea_beetle\",\"local_name\":\"Flea beetle\",\"type\":\"pest\",\"description\":\"Maliliit na salagubang na kumakain ng dahon.\",\"symptoms\":\"Maliliit na bilog na butas sa dahon.\"},{\"id\":2,\"name\":\"fruit_shoot_borer\",\"local_name\":\"Fruit and shoot borer\",\"type\":\"pest\",\"description\":\"Uod na pumapasok sa bunga at dulo ng sanga.\",\"symptoms\":\"Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga.\"},{\"id\":1,\"name\":\"healthy\",\"local_name\":\"Malusog\",\"type\":\"healthy\",\"description\":\"Walang nakitang peste o sakit.\"},{\"id\":7,\"name\":\"leaf_spot\",\"local_name\":\"Batik sa dahon\",\"type\":\"disease\",\"description\":\"Sakit sa dahon na dulot ng fungus o bacteria.\",\"symptoms\":\"Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong.\"},{\"id\":5,\"name\":\"leafhopper\",\"local_name\":\"Leafhopper\",\"type\":\"pest\",\"description\":\"Insektong tumatalon na sumisipsip ng katas ng dahon.\",\"symptoms\":\"Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn).\"},{\"id\":8,\"name\":\"other_defect\",\"local_name\":\"Ibang depekto\",\"type\":\"defect\",\"description\":\"Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.\",\"symptoms\":\"Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste.\"},{\"id\":4,\"name\":\"whiteflies\",\"local_name\":\"Whiteflies\",\"type\":\"pest\",\"description\":\"Maliliit na puting langaw sa ilalim ng dahon.\",\"symptoms\":\"Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon.\"}]}",
+                            "body": "{\"message\":\"Pest list.\",\"status\":200,\"data\":[{\"id\":3,\"name\":\"aphids\",\"local_name\":\"Aphids\",\"type\":\"pest\",\"description\":\"Maliliit na insekto na sumisipsip ng katas ng halaman.\",\"symptoms\":\"Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.\"},{\"id\":20,\"name\":\"bacterial_blight\",\"local_name\":\"Bacterial blight\",\"type\":\"disease\",\"description\":\"Sakit na dulot ng bacteria na mabilis kumalat sa dahon kapag maulan at mainit.\",\"symptoms\":\"Malalaking kayumanggi o itim na bahagi sa dahon na may basang gilid, natutuyo at nalalagas na dahon.\"},{\"id\":19,\"name\":\"bacterial_leaf_spot\",\"local_name\":\"Bacterial leaf spot\",\"type\":\"disease\",\"description\":\"Batik sa dahon na dulot ng bacteria. Kumakalat sa tilamsik ng tubig at ulan.\",\"symptoms\":\"Maliliit na basang batik na nagiging kayumanggi o itim, kadalasang may dilaw na gilid, at minsan butas sa dahon.\"},{\"id\":9,\"name\":\"epilachna_beetle\",\"local_name\":\"Epilachna beetle\",\"type\":\"pest\",\"description\":\"Salagubang na kamukha ng ladybug (may 28 itim na batik) na kumakain ng dahon. Ang larva ay dilaw at mabalahibo.\",\"symptoms\":\"Kinayod na dahon na parang lambat o hagdan-hagdang guhit, natutuyo at nalalagas na dahon.\"},{\"id\":6,\"name\":\"flea_beetle\",\"local_name\":\"Flea beetle\",\"type\":\"pest\",\"description\":\"Maliliit na salagubang na kumakain ng dahon.\",\"symptoms\":\"Maliliit na bilog na butas sa dahon.\"},{\"id\":13,\"name\":\"fruit_rot\",\"local_name\":\"Pagkabulok ng bunga\",\"type\":\"disease\",\"description\":\"Pagkabulok ng bunga na dulot ng fungus, lalo na kapag maulan o may sugat ang bunga.\",\"symptoms\":\"Basang lubog na batik sa bunga na lumalaki, nagiging kayumanggi o itim, at minsan may puti o itim na amag.\"},{\"id\":2,\"name\":\"fruit_shoot_borer\",\"local_name\":\"Fruit and shoot borer\",\"type\":\"pest\",\"description\":\"Uod na pumapasok sa bunga at dulo ng sanga.\",\"symptoms\":\"Butas sa bunga, may dumi ng uod, nalalantang dulo ng sanga.\"},{\"id\":1,\"name\":\"healthy\",\"local_name\":\"Malusog\",\"type\":\"healthy\",\"description\":\"Walang nakitang peste o sakit.\"},{\"id\":7,\"name\":\"leaf_spot\",\"local_name\":\"Batik sa dahon\",\"type\":\"disease\",\"description\":\"Sakit sa dahon na dulot ng fungus o bacteria.\",\"symptoms\":\"Kayumanggi o itim na batik sa dahon na lumalaki at nagdudugtong.\"},{\"id\":5,\"name\":\"leafhopper\",\"local_name\":\"Leafhopper\",\"type\":\"pest\",\"description\":\"Insektong tumatalon na sumisipsip ng katas ng dahon.\",\"symptoms\":\"Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn).\"},{\"id\":17,\"name\":\"little_leaf\",\"local_name\":\"Little leaf\",\"type\":\"disease\",\"description\":\"Sakit na dulot ng phytoplasma at dinadala ng leafhopper. Walang gamot kapag nahawa na ang halaman.\",\"symptoms\":\"Napakaliliit at makikitid na dahon, siksik at parang walis na halaman, at halos walang bulaklak o bunga.\"},{\"id\":10,\"name\":\"melon_thrips\",\"local_name\":\"Thrips\",\"type\":\"pest\",\"description\":\"Napakaliit at payat na dilaw na insekto na kumakayod at sumisipsip sa dahon at bunga. Puwede rin itong magdala ng virus.\",\"symptoms\":\"Pilak o kayumangging guhit sa dahon, kulot na batang dahon, at magaspang o may peklat na balat ng bunga malapit sa takip nito.\"},{\"id\":14,\"name\":\"mosaic_virus\",\"local_name\":\"Mosaic virus\",\"type\":\"disease\",\"description\":\"Sakit na dulot ng virus. Kumakalat sa pamamagitan ng aphids at ng kamay o kagamitang nahawakan ang may sakit na halaman.\",\"symptoms\":\"Halo-halong mapusyaw at madilim na berde (mosaic) sa dahon, kulot o deformed na dahon, at bansot na halaman.\"},{\"id\":8,\"name\":\"other_defect\",\"local_name\":\"Ibang depekto\",\"type\":\"defect\",\"description\":\"Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.\",\"symptoms\":\"Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste.\"},{\"id\":15,\"name\":\"phomopsis_blight\",\"local_name\":\"Phomopsis blight\",\"type\":\"disease\",\"description\":\"Sakit na dulot ng fungus (Phomopsis vexans) na tumatama sa punla, dahon, tangkay, at bunga. Dala ito ng buto.\",\"symptoms\":\"Bilog na kayumangging batik sa dahon na may mapusyaw na gitna at maliliit na itim na tuldok, sugat sa tangkay, at lubog na bulok sa bunga.\"},{\"id\":18,\"name\":\"powdery_mildew\",\"local_name\":\"Powdery mildew\",\"type\":\"disease\",\"description\":\"Sakit na dulot ng fungus na parang pulbos sa dahon. Karaniwan kapag tuyo ang hangin pero mahalumigmig sa gabi.\",\"symptoms\":\"Puting parang pulbos na tagpi sa dahon na lumalaki, naninilaw at natutuyong dahon.\"},{\"id\":11,\"name\":\"spider_mite\",\"local_name\":\"Spider mite\",\"type\":\"pest\",\"description\":\"Napakaliit na hanip (hindi insekto) na nakatira sa ilalim ng dahon. Dumarami nang mabilis kapag mainit at tuyo ang panahon.\",\"symptoms\":\"Maliliit na dilaw o puting tuldok sa dahon, manipis na sapot sa ilalim nito, at nagiging kayumanggi at natutuyong dahon.\"},{\"id\":12,\"name\":\"tobacco_caterpillar\",\"local_name\":\"Harabas (tobacco caterpillar)\",\"type\":\"pest\",\"description\":\"Uod (Spodoptera) na kumakain ng dahon, karaniwang sa gabi. Sama-sama ang mga batang uod sa ilalim ng dahon.\",\"symptoms\":\"Dahong kinayod hanggang manipis, malalaking butas, at nakalbong sanga kapag marami.\"},{\"id\":4,\"name\":\"whiteflies\",\"local_name\":\"Whiteflies\",\"type\":\"pest\",\"description\":\"Maliliit na puting langaw sa ilalim ng dahon.\",\"symptoms\":\"Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon.\"},{\"id\":16,\"name\":\"wilt\",\"local_name\":\"Pagkalanta (wilt)\",\"type\":\"disease\",\"description\":\"Biglang pagkalanta dahil sa bacteria o fungus sa lupa na bumabara sa daluyan ng tubig sa loob ng tangkay.\",\"symptoms\":\"Biglang nalalanta ang buong halaman kahit berde pa ang dahon. Kayumanggi ang loob ng tangkay kapag hiniwa.\"}]}",
                             "name": ""
                         }
                     ]
@@ -355,6 +889,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -373,6 +911,14 @@
                                 {
                                     "key": "content-type",
                                     "value": "application\/json"
+                                },
+                                {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "60"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "59"
                                 },
                                 {
                                     "key": "access-control-allow-origin",
@@ -424,6 +970,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -442,6 +992,14 @@
                                 {
                                     "key": "content-type",
                                     "value": "application\/json"
+                                },
+                                {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "60"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "59"
                                 },
                                 {
                                     "key": "access-control-allow-origin",
@@ -478,6 +1036,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -569,6 +1131,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -622,6 +1188,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -726,6 +1296,12 @@
                                     "disabled": false
                                 },
                                 {
+                                    "key": "filter[archived]",
+                                    "value": "true",
+                                    "description": "true (naka-archive lang), false, o all. Default: nakatago ang naka-archive.",
+                                    "disabled": false
+                                },
+                                {
                                     "key": "include",
                                     "value": "detections",
                                     "description": "detections, recommendations.",
@@ -738,7 +1314,7 @@
                                     "disabled": false
                                 }
                             ],
-                            "raw": "{{baseUrl}}\/api\/v1\/scans?filter%5Bseverity%5D=moderate%2Chigh&filter%5Bplant_part%5D=leaf&filter%5Bvariety%5D=mistisa&filter%5Bpest%5D=aphids&filter%5Btype%5D=pest&filter%5Bsearch%5D=aphid&filter%5Bmin_damage%5D=20&filter%5Bdate_from%5D=2026-10-01&filter%5Bdate_to%5D=2026-10-31&sort=-scanned_at&include=detections&page=1"
+                            "raw": "{{baseUrl}}\/api\/v1\/scans?filter%5Bseverity%5D=moderate%2Chigh&filter%5Bplant_part%5D=leaf&filter%5Bvariety%5D=mistisa&filter%5Bpest%5D=aphids&filter%5Btype%5D=pest&filter%5Bsearch%5D=aphid&filter%5Bmin_damage%5D=20&filter%5Bdate_from%5D=2026-10-01&filter%5Bdate_to%5D=2026-10-31&sort=-scanned_at&filter%5Barchived%5D=true&include=detections&page=1"
                         },
                         "method": "GET",
                         "header": [
@@ -749,6 +1325,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -809,6 +1389,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -887,6 +1471,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -926,12 +1514,20 @@
                         "method": "POST",
                         "header": [
                             {
+                                "key": "Idempotency-Key",
+                                "value": "scan-1731900000-ab12cd34"
+                            },
+                            {
                                 "key": "Content-Type",
                                 "value": "multipart\/form-data"
                             },
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -962,7 +1558,7 @@
                                 }
                             ]
                         },
-                        "description": "Ina-upload ang larawan at sinusuri ng AI service. Kapag malabo o madilim ang larawan,\n422 na may error source na quality ang sagot (kailangan ang scans:create)."
+                        "description": "Ina-upload ang larawan at sinusuri ng AI service. Kapag malabo o madilim ang larawan,\n422 na may error source na quality ang sagot (kailangan ang scans:create).\n\nIpadala ang Idempotency-Key para hindi madoble ang scan kapag inulit ang request\n(ibabalik ang naunang sagot na may header na Idempotent-Replayed: true)."
                     },
                     "response": [
                         {
@@ -1012,6 +1608,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -1068,6 +1668,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -1124,11 +1728,15 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"severity\":\"low\"}"
+                            "raw": "{\"severity\":\"none\"}"
                         },
                         "description": ""
                     },
@@ -1180,10 +1788,128 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
                         "description": "Mina-markahan na na-save ang recommendations ng scan."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Archive a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id\/archive",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id\/archive",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Itinatago ang scan sa Scan History (hindi binubura). Kailangan ang scans:update."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Unauthenticated\",\"source\":\"\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Unarchive a scan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/scans\/:scan_id\/unarchive",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/scans\/:scan_id\/unarchive",
+                            "variable": [
+                                {
+                                    "id": "scan_id",
+                                    "key": "scan_id",
+                                    "value": 1,
+                                    "description": "The ID of the scan."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Ibinabalik ang naka-archive na scan sa Scan History. Kailangan ang scans:update."
                     },
                     "response": [
                         {
@@ -1233,6 +1959,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -1305,6 +2035,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -1364,6 +2098,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -1423,6 +2161,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -1505,6 +2247,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -1565,6 +2311,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,
@@ -1610,6 +2360,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -1666,6 +2420,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -1722,6 +2480,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": {
@@ -1778,6 +2540,10 @@
                             {
                                 "key": "Accept",
                                 "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
                             }
                         ],
                         "body": null,

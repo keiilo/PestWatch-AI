@@ -18,17 +18,36 @@ return [
 
     // Text to place in the "Introduction" section, right after the `description`. Markdown and HTML are supported.
     'intro_text' => <<<'INTRO'
-            Lahat ng URL ay nagsisimula sa /api/v1. Ipadala ang Accept: application/json sa bawat request.
+            REST API ng PestWatch AI: pag-scan ng talong gamit ang AI, scan history, gabay sa peste at IPM recommendations.
 
-            Ang mga error ay laging nasa iisang format: { "message": "...", "status": 422, "errors": [{ "status": 422, "message": "...", "source": "email" }] }.
+            ## Pangunahing kaalaman
+            - **Base path:** lahat ng URL ay nagsisimula sa `/api/v1` (URL-based versioning).
+            - **Format:** ipadala ang `Accept: application/json`. JSON ang lahat ng sagot.
+            - **Mga error:** iisang format, hal. `{ "message": "...", "status": 422, "errors": [{ "status": 422, "message": "...", "source": "email" }] }`.
 
-            <aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-            You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
+            ## Seguridad
+            - **Authentication:** JWT. Mag-login sa `POST /api/v1/login` at ipadala ang token sa `Authorization: Bearer {token}` (o sa HTTP-only cookie).
+            - **Abilities (least privilege):** nakasulat sa token kung ano ang puwedeng gawin. Farmer: `scans:*`, `feedback:create`, `profile:*`. Manager: dagdag na `users:*`. Kapag kulang: **403**.
+            - **Policies:** sariling scans lang ang makikita at mababago ng user (**403** sa iba).
+            - **Rate limiting:** 60 request kada minuto bawat IP; 5 kada minuto sa login at register. Kapag lumampas: **429**.
+            - **Audit trail:** naitatala ang bawat request at bawat pagbabago ng data (`GET /api/v1/audit-logs`, managers lang).
+
+            ## Wika (`Accept-Language`)
+            Ang paliwanag ng peste at ang IPM recommendations ay nasa wikang ipinadala: `en`, `fil` (default), `ceb`, `ilo`, `hil`, `bcl`, `war`, `pam`, `pag`.
+
+            ## Idempotency (`Idempotency-Key`)
+            Para sa `POST` at `PATCH`: kapag inulit ang request gamit ang parehong key (hal. nag-retry dahil mabagal ang net), ibabalik ang naunang sagot at **hindi gagawa ng doble** (header `Idempotent-Replayed: true`). Parehong key pero ibang laman: **422**. Habang tumatakbo pa ang una: **409**.
+
+            ## Pagination, filter at sort
+            20 bawat pahina (`?page=2`). Filter: `?filter[severity]=high&filter[pest]=aphids`. Sort: `?sort=-scanned_at`.
         INTRO,
 
     // The base URL displayed in the docs.
     // If you're using `laravel` type, you can set this to a dynamic string, like '{{ config("app.tenant_url") }}' to get a dynamic base URL.
-    'base_url' => config('app.url'),
+    // Address ng API sa docs, "Try it out" at mga example. Itakda sa pag-generate kapag iba ang IP o domain:
+    //   SCRIBE_BASE_URL=http://192.168.0.175:8000 php artisan scribe:generate
+    // Kapag wala: APP_URL (sa server, ang domain na naka-HTTPS).
+    'base_url' => env('SCRIBE_BASE_URL', env('APP_URL', 'http://localhost:8000')),
 
     // Routes to include in the docs
     'routes' => [
@@ -148,7 +167,8 @@ return [
         'enabled' => true,
 
         'overrides' => [
-            // 'info.version' => '2.0.0',
+            // Totoong URL sa Postman (hindi ang dynamic na URL ng docs page). Palitan ang baseUrl variable kung iba ang IP.
+            'variable.0.value' => env('SCRIBE_BASE_URL', env('APP_URL', 'http://localhost:8000')),
         ],
     ],
 
@@ -165,7 +185,7 @@ return [
         'version' => '3.0.3',
 
         'overrides' => [
-            // 'info.version' => '2.0.0',
+            'servers.0.url' => env('SCRIBE_BASE_URL', env('APP_URL', 'http://localhost:8000')),
         ],
 
         // Additional generators to use when generating the OpenAPI spec.
@@ -223,6 +243,8 @@ return [
             Strategies\StaticData::withSettings(data: [
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
+                // Wika ng paliwanag ng peste at IPM (en, fil, ceb, ilo, hil, bcl, war, pam, pag)
+                'Accept-Language' => 'fil',
             ]),
         ],
         'urlParameters' => [

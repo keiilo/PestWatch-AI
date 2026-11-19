@@ -1,0 +1,112 @@
+name: 'Audit trail'
+description: |-
+
+  Talaan ng mahahalagang aksyon (login, pagbura, pagbabago ng user at iba pa). Para lang sa managers.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/audit-logs
+    metadata:
+      custom: []
+      groupName: 'Audit trail'
+      groupDescription: |-
+
+        Talaan ng mahahalagang aksyon (login, pagbura, pagbabago ng user at iba pa). Para lang sa managers.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List audit logs'
+      description: 'Pinakabago muna. Kailangan ang users:read (managers).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: fil
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      'filter[action]':
+        custom: []
+        name: 'filter[action]'
+        description: 'Eksakto o simula ng action (hal. auth. o scan.deleted).'
+        required: false
+        example: auth.
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      'filter[user_id]':
+        custom: []
+        name: 'filter[user_id]'
+        description: 'User na gumawa ng aksyon.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      'filter[from]':
+        custom: []
+        name: 'filter[from]'
+        description: 'date Mula sa petsang ito.'
+        required: false
+        example: '2026-11-01'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      'filter[to]':
+        custom: []
+        name: 'filter[to]'
+        description: 'date Hanggang sa petsang ito.'
+        required: false
+        example: '2026-11-30'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Page number.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      'filter[action]': auth.
+      'filter[user_id]': 1
+      'filter[from]': '2026-11-01'
+      'filter[to]': '2026-11-30'
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

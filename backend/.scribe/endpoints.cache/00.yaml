@@ -25,6 +25,7 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters: []
     cleanUrlParameters: []
     queryParameters: []
@@ -55,9 +56,9 @@ endpoints:
       password:
         custom: []
         name: password
-        description: 'Must be at least 6 characters.'
+        description: ''
         required: true
-        example: '-0pBNvYgxw'
+        example: '|]|{+-'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -68,7 +69,7 @@ endpoints:
         name: barangay
         description: 'Must not be greater than 255 characters.'
         required: false
-        example: a
+        example: v
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -79,7 +80,7 @@ endpoints:
         name: phone
         description: 'Must not be greater than 20 characters.'
         required: false
-        example: ykcmyuwpwlvqwrsi
+        example: dljnikhwaykcmyuw
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -88,18 +89,20 @@ endpoints:
     cleanBodyParameters:
       name: b
       email: zbailey@example.net
-      password: '-0pBNvYgxw'
-      barangay: a
-      phone: ykcmyuwpwlvqwrsi
+      password: '|]|{+-'
+      barangay: v
+      phone: dljnikhwaykcmyuw
     fileParameters: []
     responses:
       -
         custom: []
         status: 422
-        content: '{"message":"The password field confirmation does not match.","status":422,"errors":[{"status":422,"message":"The password field confirmation does not match.","source":"password"}]}'
+        content: '{"message":"The password field confirmation does not match.","status":422,"errors":[{"status":422,"message":"The password field confirmation does not match.","source":"password"},{"status":422,"message":"The password field must be at least 8 characters.","source":"password"},{"status":422,"message":"The password field must contain at least one uppercase and one lowercase letter.","source":"password"},{"status":422,"message":"The password field must contain at least one number.","source":"password"}]}'
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
+          x-ratelimit-limit: '5'
+          x-ratelimit-remaining: '4'
           access-control-allow-origin: '*'
         description: null
     responseFields: []
@@ -129,6 +132,7 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters: []
     cleanUrlParameters: []
     queryParameters: []
@@ -180,6 +184,144 @@ endpoints:
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json
+          x-ratelimit-limit: '5'
+          x-ratelimit-remaining: '4'
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/forgot-password
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Forgot password: send a reset code'
+      description: |-
+        Nagpapadala ng 6-digit na code sa email. Pareho ang sagot kahit hindi naka-register ang email,
+        para hindi malaman ng iba kung sino ang may account.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: fil
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: 'Must be a valid email address.'
+        required: true
+        example: gbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: gbailey@example.net
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"If the email is registered, a reset code was sent.","status":200,"data":[]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '10'
+          x-ratelimit-remaining: '9'
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/reset-password
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Reset password with the code'
+      description: 'Papalitan ang password kung tama at hindi pa expired ang code.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: fil
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: 'Must be a valid email address.'
+        required: true
+        example: gbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      code:
+        custom: []
+        name: code
+        description: 'Must be 6 digits.'
+        required: true
+        example: '569775'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: ''
+        required: true
+        example: '|]|{+-'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: gbailey@example.net
+      code: '569775'
+      password: '|]|{+-'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 422
+        content: '{"message":"The password field confirmation does not match.","status":422,"errors":[{"status":422,"message":"The password field confirmation does not match.","source":"password"},{"status":422,"message":"The password field must be at least 8 characters.","source":"password"},{"status":422,"message":"The password field must contain at least one uppercase and one lowercase letter.","source":"password"},{"status":422,"message":"The password field must contain at least one number.","source":"password"}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '10'
+          x-ratelimit-remaining: '9'
           access-control-allow-origin: '*'
         description: null
     responseFields: []
@@ -208,6 +350,7 @@ endpoints:
       Authorization: 'Bearer {YOUR_JWT_TOKEN}'
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters: []
     cleanUrlParameters: []
     queryParameters: []
@@ -254,6 +397,7 @@ endpoints:
       Authorization: 'Bearer {YOUR_JWT_TOKEN}'
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters: []
     cleanUrlParameters: []
     queryParameters: []
@@ -300,6 +444,7 @@ endpoints:
       Authorization: 'Bearer {YOUR_JWT_TOKEN}'
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters: []
     cleanUrlParameters: []
     queryParameters: []

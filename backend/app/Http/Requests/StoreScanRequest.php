@@ -34,3 +34,4 @@ class StoreScanRequest extends FormRequest
         ];
     }
 }
+

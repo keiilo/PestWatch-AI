@@ -1,71 +1,51 @@
-name: Users
+name: 'User Scans'
 description: |-
 
-  Pag-manage ng mga user. Para lang sa managers (users:* abilities).
+  Mga scan ng isang user (nested resource). Sariling scans lang.
 endpoints:
   -
     custom: []
     httpMethods:
       - GET
-    uri: api/v1/users
+    uri: 'api/v1/users/{user_id}/scans'
     metadata:
       custom: []
-      groupName: Users
+      groupName: 'User Scans'
       groupDescription: |-
 
-        Pag-manage ng mga user. Para lang sa managers (users:* abilities).
+        Mga scan ng isang user (nested resource). Sariling scans lang.
       subgroup: ''
       subgroupDescription: ''
-      title: 'List users'
-      description: 'Lahat ng user, kasama ang filters at sort mula sa URL (kailangan ang users:read).'
+      title: 'List scans of a user'
+      description: ''
       authenticated: true
       deprecated: false
     headers:
       Authorization: 'Bearer {YOUR_JWT_TOKEN}'
       Content-Type: application/json
       Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
+      Accept-Language: fil
+    urlParameters:
+      user_id:
+        custom: []
+        name: user_id
+        description: 'The ID of the user.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      user_id: 1
     queryParameters:
-      'filter[search]':
-        custom: []
-        name: 'filter[search]'
-        description: 'Bahagi ng pangalan o email.'
-        required: false
-        example: juan
-        type: string
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      'filter[is_manager]':
-        custom: []
-        name: 'filter[is_manager]'
-        description: 'true o false.'
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      'filter[barangay]':
-        custom: []
-        name: 'filter[barangay]'
-        description: 'Barangay. Kuwit para sa marami.'
-        required: false
-        example: Poblacion
-        type: string
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
       sort:
         custom: []
         name: sort
-        description: 'name, email o created_at. Lagyan ng - para pababa.'
+        description: 'scanned_at, damage_percent, severity o created_at.'
         required: false
-        example: name
+        example: '-scanned_at'
         type: string
         enumValues: []
         exampleWasSpecified: true
@@ -83,10 +63,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanQueryParameters:
-      'filter[search]': juan
-      'filter[is_manager]': false
-      'filter[barangay]': Poblacion
-      sort: name
+      sort: '-scanned_at'
       page: 1
     bodyParameters: []
     cleanBodyParameters: []
@@ -113,23 +90,24 @@ endpoints:
     custom: []
     httpMethods:
       - GET
-    uri: 'api/v1/users/{user_id}'
+    uri: 'api/v1/users/{user_id}/scans/{scan_id}'
     metadata:
       custom: []
-      groupName: Users
+      groupName: 'User Scans'
       groupDescription: |-
 
-        Pag-manage ng mga user. Para lang sa managers (users:* abilities).
+        Mga scan ng isang user (nested resource). Sariling scans lang.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Show a user'
-      description: 'Isang user. ?include=scans para isama ang mga scan niya (kailangan ang users:read).'
+      title: 'Show a scan of a user'
+      description: ''
       authenticated: true
       deprecated: false
     headers:
       Authorization: 'Bearer {YOUR_JWT_TOKEN}'
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters:
       user_id:
         custom: []
@@ -142,22 +120,22 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         deprecated: false
-    cleanUrlParameters:
-      user_id: 1
-    queryParameters:
-      include:
+      scan_id:
         custom: []
-        name: include
-        description: scans.
-        required: false
-        example: scans
-        type: string
+        name: scan_id
+        description: 'The ID of the scan.'
+        required: true
+        example: 1
+        type: integer
         enumValues: []
-        exampleWasSpecified: true
+        exampleWasSpecified: false
         nullable: false
         deprecated: false
-    cleanQueryParameters:
-      include: scans
+    cleanUrlParameters:
+      user_id: 1
+      scan_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
@@ -182,404 +160,25 @@ endpoints:
   -
     custom: []
     httpMethods:
-      - POST
-    uri: api/v1/users
-    metadata:
-      custom: []
-      groupName: Users
-      groupDescription: |-
-
-        Pag-manage ng mga user. Para lang sa managers (users:* abilities).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Create a user'
-      description: 'Kailangan ang users:create.'
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        custom: []
-        name: name
-        description: 'Buong pangalan. Must not be greater than 255 characters.'
-        required: true
-        example: 'Juan Dela Cruz'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      email:
-        custom: []
-        name: email
-        description: 'Email (dapat unique). Must be a valid email address.'
-        required: true
-        example: juan@example.com
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      password:
-        custom: []
-        name: password
-        description: 'Password, hindi bababa sa 8 character. Iha-hash bago i-save. Must be at least 8 characters.'
-        required: true
-        example: password123
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_manager:
-        custom: []
-        name: is_manager
-        description: 'true kung manager.'
-        required: true
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      barangay:
-        custom: []
-        name: barangay
-        description: 'Barangay ng user. Must not be greater than 255 characters.'
-        required: false
-        example: Poblacion
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      phone:
-        custom: []
-        name: phone
-        description: 'Numero ng telepono. Must not be greater than 20 characters.'
-        required: false
-        example: '09171234567'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanBodyParameters:
-      name: 'Juan Dela Cruz'
-      email: juan@example.com
-      password: password123
-      is_manager: false
-      barangay: Poblacion
-      phone: '09171234567'
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 401
-        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - PUT
-    uri: 'api/v1/users/{user_id}'
-    metadata:
-      custom: []
-      groupName: Users
-      groupDescription: |-
-
-        Pag-manage ng mga user. Para lang sa managers (users:* abilities).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Replace a user'
-      description: 'PUT: papalitan nang buo ang user, required ang lahat ng field (kailangan ang users:replace).'
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      user_id:
-        custom: []
-        name: user_id
-        description: 'The ID of the user.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      user_id: 1
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        custom: []
-        name: name
-        description: 'Buong pangalan. Must not be greater than 255 characters.'
-        required: true
-        example: 'Juan Dela Cruz'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      email:
-        custom: []
-        name: email
-        description: 'Email (dapat unique). Must be a valid email address.'
-        required: true
-        example: juan@example.com
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      password:
-        custom: []
-        name: password
-        description: 'Password, hindi bababa sa 8 character. Iha-hash bago i-save. Must be at least 8 characters.'
-        required: true
-        example: password123
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_manager:
-        custom: []
-        name: is_manager
-        description: 'true kung manager.'
-        required: true
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      barangay:
-        custom: []
-        name: barangay
-        description: 'Barangay ng user. Must not be greater than 255 characters.'
-        required: false
-        example: Poblacion
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      phone:
-        custom: []
-        name: phone
-        description: 'Numero ng telepono. Must not be greater than 20 characters.'
-        required: false
-        example: '09171234567'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanBodyParameters:
-      name: 'Juan Dela Cruz'
-      email: juan@example.com
-      password: password123
-      is_manager: false
-      barangay: Poblacion
-      phone: '09171234567'
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 401
-        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - PATCH
-    uri: 'api/v1/users/{user_id}'
-    metadata:
-      custom: []
-      groupName: Users
-      groupDescription: |-
-
-        Pag-manage ng mga user. Para lang sa managers (users:* abilities).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Update a user'
-      description: 'PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang users:update).'
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      user_id:
-        custom: []
-        name: user_id
-        description: 'The ID of the user.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      user_id: 1
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        custom: []
-        name: name
-        description: 'Buong pangalan. Must not be greater than 255 characters.'
-        required: false
-        example: 'Juan Dela Cruz'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      email:
-        custom: []
-        name: email
-        description: 'Email (dapat unique). Must be a valid email address.'
-        required: false
-        example: juan@example.com
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      password:
-        custom: []
-        name: password
-        description: 'Password, hindi bababa sa 8 character. Iha-hash bago i-save. Must be at least 8 characters.'
-        required: false
-        example: password123
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_manager:
-        custom: []
-        name: is_manager
-        description: 'true kung manager.'
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      barangay:
-        custom: []
-        name: barangay
-        description: 'Barangay ng user. Must not be greater than 255 characters.'
-        required: false
-        example: Poblacion
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      phone:
-        custom: []
-        name: phone
-        description: 'Numero ng telepono. Must not be greater than 20 characters.'
-        required: false
-        example: '09171234567'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanBodyParameters:
-      name: 'Juan Dela Cruz'
-      email: juan@example.com
-      password: password123
-      is_manager: false
-      barangay: Poblacion
-      phone: '09171234567'
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 401
-        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
       - DELETE
-    uri: 'api/v1/users/{user_id}'
+    uri: 'api/v1/users/{user_id}/scans/{scan_id}'
     metadata:
       custom: []
-      groupName: Users
+      groupName: 'User Scans'
       groupDescription: |-
 
-        Pag-manage ng mga user. Para lang sa managers (users:* abilities).
+        Mga scan ng isang user (nested resource). Sariling scans lang.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Delete a user'
-      description: |-
-        Kasama ang kanyang scans, feedback at mga file (kailangan ang users:delete).
-        Kusang nabubura ang scans at feedback (cascadeOnDelete), kaya ang mga file lang ang lilinisin dito.
+      title: 'Delete a scan of a user'
+      description: 'Kailangan ang scans:delete.'
       authenticated: true
       deprecated: false
     headers:
       Authorization: 'Bearer {YOUR_JWT_TOKEN}'
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters:
       user_id:
         custom: []
@@ -592,8 +191,20 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         deprecated: false
+      scan_id:
+        custom: []
+        name: scan_id
+        description: 'The ID of the scan.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
     cleanUrlParameters:
       user_id: 1
+      scan_id: 1
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []

@@ -5,11 +5,17 @@ info:
   version: 1.0.0
 servers:
   -
-    url: 'http://localhost:8000'
+    url: 'http://192.168.0.175:8000'
 tags:
+  -
+    name: 'Audit trail'
+    description: "\nTalaan ng mahahalagang aksyon (login, pagbura, pagbabago ng user at iba pa). Para lang sa managers."
   -
     name: Authentication
     description: "\nRegister, login, refresh ng token at logout. Ang token ay JWT na may abilities."
+  -
+    name: Notifications
+    description: "\nMga in-app na notification ng naka-login na user."
   -
     name: Pests
     description: "\nListahan ng mga peste, sakit at depekto na kayang makita ng AI."
@@ -38,12 +44,125 @@ security:
   -
     default: []
 paths:
+  /api/v1/audit-logs:
+    get:
+      summary: 'List audit logs'
+      operationId: listAuditLogs
+      description: 'Pinakabago muna. Kailangan ang users:read (managers).'
+      parameters:
+        -
+          in: query
+          name: 'filter[action]'
+          description: 'Eksakto o simula ng action (hal. auth. o scan.deleted).'
+          example: auth.
+          required: false
+          schema:
+            type: string
+            description: 'Eksakto o simula ng action (hal. auth. o scan.deleted).'
+            example: auth.
+        -
+          in: query
+          name: 'filter[user_id]'
+          description: 'User na gumawa ng aksyon.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'User na gumawa ng aksyon.'
+            example: 1
+        -
+          in: query
+          name: 'filter[from]'
+          description: 'date Mula sa petsang ito.'
+          example: '2026-11-01'
+          required: false
+          schema:
+            type: string
+            description: 'date Mula sa petsang ito.'
+            example: '2026-11-01'
+        -
+          in: query
+          name: 'filter[to]'
+          description: 'date Hanggang sa petsang ito.'
+          example: '2026-11-30'
+          required: false
+          schema:
+            type: string
+            description: 'date Hanggang sa petsang ito.'
+            example: '2026-11-30'
+        -
+          in: query
+          name: page
+          description: 'Page number.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'Page number.'
+            example: 1
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - 'Audit trail'
   /api/v1/register:
     post:
       summary: Register
       operationId: register
       description: 'Gumagawa ng farmer account at agad na naglo-login.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         422:
           description: ''
@@ -59,6 +178,18 @@ paths:
                       status: 422
                       message: 'The password field confirmation does not match.'
                       source: password
+                    -
+                      status: 422
+                      message: 'The password field must be at least 8 characters.'
+                      source: password
+                    -
+                      status: 422
+                      message: 'The password field must contain at least one uppercase and one lowercase letter.'
+                      source: password
+                    -
+                      status: 422
+                      message: 'The password field must contain at least one number.'
+                      source: password
                 properties:
                   message:
                     type: string
@@ -72,6 +203,18 @@ paths:
                       -
                         status: 422
                         message: 'The password field confirmation does not match.'
+                        source: password
+                      -
+                        status: 422
+                        message: 'The password field must be at least 8 characters.'
+                        source: password
+                      -
+                        status: 422
+                        message: 'The password field must contain at least one uppercase and one lowercase letter.'
+                        source: password
+                      -
+                        status: 422
+                        message: 'The password field must contain at least one number.'
                         source: password
                     items:
                       type: object
@@ -104,17 +247,17 @@ paths:
                   example: zbailey@example.net
                 password:
                   type: string
-                  description: 'Must be at least 6 characters.'
-                  example: '-0pBNvYgxw'
+                  description: ''
+                  example: '|]|{+-'
                 barangay:
                   type: string
                   description: 'Must not be greater than 255 characters.'
-                  example: a
+                  example: v
                   nullable: true
                 phone:
                   type: string
                   description: 'Must not be greater than 20 characters.'
-                  example: ykcmyuwpwlvqwrsi
+                  example: dljnikhwaykcmyuw
                   nullable: true
               required:
                 - name
@@ -126,7 +269,14 @@ paths:
       summary: 'Log in'
       operationId: logIn
       description: "Nagbabalik ng JWT. Ipadala ito bilang Bearer token sa ibang request.\nAng managers ay may dagdag na users:* abilities. Ang read_only=true ay pagbasa lang."
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -193,12 +343,173 @@ paths:
                 - email
                 - password
       security: []
+  /api/v1/forgot-password:
+    post:
+      summary: 'Forgot password: send a reset code'
+      operationId: forgotPasswordSendAResetCode
+      description: "Nagpapadala ng 6-digit na code sa email. Pareho ang sagot kahit hindi naka-register ang email,\npara hindi malaman ng iba kung sino ang may account."
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'If the email is registered, a reset code was sent.'
+                  status: 200
+                  data: []
+                properties:
+                  message:
+                    type: string
+                    example: 'If the email is registered, a reset code was sent.'
+                  status:
+                    type: integer
+                    example: 200
+                  data:
+                    type: array
+                    example: []
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: gbailey@example.net
+              required:
+                - email
+      security: []
+  /api/v1/reset-password:
+    post:
+      summary: 'Reset password with the code'
+      operationId: resetPasswordWithTheCode
+      description: 'Papalitan ang password kung tama at hindi pa expired ang code.'
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The password field confirmation does not match.'
+                  status: 422
+                  errors:
+                    -
+                      status: 422
+                      message: 'The password field confirmation does not match.'
+                      source: password
+                    -
+                      status: 422
+                      message: 'The password field must be at least 8 characters.'
+                      source: password
+                    -
+                      status: 422
+                      message: 'The password field must contain at least one uppercase and one lowercase letter.'
+                      source: password
+                    -
+                      status: 422
+                      message: 'The password field must contain at least one number.'
+                      source: password
+                properties:
+                  message:
+                    type: string
+                    example: 'The password field confirmation does not match.'
+                  status:
+                    type: integer
+                    example: 422
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 422
+                        message: 'The password field confirmation does not match.'
+                        source: password
+                      -
+                        status: 422
+                        message: 'The password field must be at least 8 characters.'
+                        source: password
+                      -
+                        status: 422
+                        message: 'The password field must contain at least one uppercase and one lowercase letter.'
+                        source: password
+                      -
+                        status: 422
+                        message: 'The password field must contain at least one number.'
+                        source: password
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 422
+                        message:
+                          type: string
+                          example: 'The password field confirmation does not match.'
+                        source:
+                          type: string
+                          example: password
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: gbailey@example.net
+                code:
+                  type: string
+                  description: 'Must be 6 digits.'
+                  example: '569775'
+                password:
+                  type: string
+                  description: ''
+                  example: '|]|{+-'
+              required:
+                - email
+                - code
+                - password
+      security: []
   /api/v1/refresh:
     post:
       summary: 'Refresh token'
       operationId: refreshToken
       description: 'Bina-blacklist ang kasalukuyang token at nagbibigay ng bago.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -247,7 +558,14 @@ paths:
       summary: 'Log out'
       operationId: logOut
       description: 'Bina-blacklist ang kasalukuyang token.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -296,7 +614,14 @@ paths:
       summary: 'Current user'
       operationId: currentUser
       description: 'Ang user na may-ari ng token (kailangan ang profile:read).'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -344,7 +669,14 @@ paths:
       summary: 'Update profile'
       operationId: updateProfile
       description: 'Puwedeng multipart/form-data para sa avatar (kailangan ang profile:update).'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -414,6 +746,313 @@ paths:
                   format: binary
                   description: 'Must be an image. Must not be greater than 5120 kilobytes.'
                   nullable: true
+  /api/v1/notifications:
+    get:
+      summary: 'List notifications'
+      operationId: listNotifications
+      description: 'Pinakabago muna, 20 bawat page, kasama ang bilang ng hindi pa nababasa.'
+      parameters:
+        -
+          in: query
+          name: page
+          description: 'Page number.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'Page number.'
+            example: 1
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Notifications
+    delete:
+      summary: 'Delete all notifications'
+      operationId: deleteAllNotifications
+      description: ''
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Notifications
+  '/api/v1/notifications/{id}/read':
+    patch:
+      summary: 'Mark one notification as read'
+      operationId: markOneNotificationAsRead
+      description: ''
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Notifications
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the notification.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/v1/notifications/read-all:
+    post:
+      summary: 'Mark all notifications as read'
+      operationId: markAllNotificationsAsRead
+      description: ''
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Notifications
+  '/api/v1/notifications/{id}':
+    delete:
+      summary: 'Delete one notification'
+      operationId: deleteOneNotification
+      description: ''
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Notifications
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the notification.'
+        example: architecto
+        required: true
+        schema:
+          type: string
   /api/v1/pests:
     get:
       summary: 'List pests'
@@ -450,6 +1089,13 @@ paths:
             type: string
             description: 'name o type. Lagyan ng - para pababa.'
             example: name
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         200:
           description: ''
@@ -469,12 +1115,40 @@ paths:
                       description: 'Maliliit na insekto na sumisipsip ng katas ng halaman.'
                       symptoms: 'Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.'
                     -
+                      id: 20
+                      name: bacterial_blight
+                      local_name: 'Bacterial blight'
+                      type: disease
+                      description: 'Sakit na dulot ng bacteria na mabilis kumalat sa dahon kapag maulan at mainit.'
+                      symptoms: 'Malalaking kayumanggi o itim na bahagi sa dahon na may basang gilid, natutuyo at nalalagas na dahon.'
+                    -
+                      id: 19
+                      name: bacterial_leaf_spot
+                      local_name: 'Bacterial leaf spot'
+                      type: disease
+                      description: 'Batik sa dahon na dulot ng bacteria. Kumakalat sa tilamsik ng tubig at ulan.'
+                      symptoms: 'Maliliit na basang batik na nagiging kayumanggi o itim, kadalasang may dilaw na gilid, at minsan butas sa dahon.'
+                    -
+                      id: 9
+                      name: epilachna_beetle
+                      local_name: 'Epilachna beetle'
+                      type: pest
+                      description: 'Salagubang na kamukha ng ladybug (may 28 itim na batik) na kumakain ng dahon. Ang larva ay dilaw at mabalahibo.'
+                      symptoms: 'Kinayod na dahon na parang lambat o hagdan-hagdang guhit, natutuyo at nalalagas na dahon.'
+                    -
                       id: 6
                       name: flea_beetle
                       local_name: 'Flea beetle'
                       type: pest
                       description: 'Maliliit na salagubang na kumakain ng dahon.'
                       symptoms: 'Maliliit na bilog na butas sa dahon.'
+                    -
+                      id: 13
+                      name: fruit_rot
+                      local_name: 'Pagkabulok ng bunga'
+                      type: disease
+                      description: 'Pagkabulok ng bunga na dulot ng fungus, lalo na kapag maulan o may sugat ang bunga.'
+                      symptoms: 'Basang lubog na batik sa bunga na lumalaki, nagiging kayumanggi o itim, at minsan may puti o itim na amag.'
                     -
                       id: 2
                       name: fruit_shoot_borer
@@ -503,6 +1177,27 @@ paths:
                       description: 'Insektong tumatalon na sumisipsip ng katas ng dahon.'
                       symptoms: 'Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn).'
                     -
+                      id: 17
+                      name: little_leaf
+                      local_name: 'Little leaf'
+                      type: disease
+                      description: 'Sakit na dulot ng phytoplasma at dinadala ng leafhopper. Walang gamot kapag nahawa na ang halaman.'
+                      symptoms: 'Napakaliliit at makikitid na dahon, siksik at parang walis na halaman, at halos walang bulaklak o bunga.'
+                    -
+                      id: 10
+                      name: melon_thrips
+                      local_name: Thrips
+                      type: pest
+                      description: 'Napakaliit at payat na dilaw na insekto na kumakayod at sumisipsip sa dahon at bunga. Puwede rin itong magdala ng virus.'
+                      symptoms: 'Pilak o kayumangging guhit sa dahon, kulot na batang dahon, at magaspang o may peklat na balat ng bunga malapit sa takip nito.'
+                    -
+                      id: 14
+                      name: mosaic_virus
+                      local_name: 'Mosaic virus'
+                      type: disease
+                      description: 'Sakit na dulot ng virus. Kumakalat sa pamamagitan ng aphids at ng kamay o kagamitang nahawakan ang may sakit na halaman.'
+                      symptoms: 'Halo-halong mapusyaw at madilim na berde (mosaic) sa dahon, kulot o deformed na dahon, at bansot na halaman.'
+                    -
                       id: 8
                       name: other_defect
                       local_name: 'Ibang depekto'
@@ -510,12 +1205,47 @@ paths:
                       description: 'Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.'
                       symptoms: 'Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste.'
                     -
+                      id: 15
+                      name: phomopsis_blight
+                      local_name: 'Phomopsis blight'
+                      type: disease
+                      description: 'Sakit na dulot ng fungus (Phomopsis vexans) na tumatama sa punla, dahon, tangkay, at bunga. Dala ito ng buto.'
+                      symptoms: 'Bilog na kayumangging batik sa dahon na may mapusyaw na gitna at maliliit na itim na tuldok, sugat sa tangkay, at lubog na bulok sa bunga.'
+                    -
+                      id: 18
+                      name: powdery_mildew
+                      local_name: 'Powdery mildew'
+                      type: disease
+                      description: 'Sakit na dulot ng fungus na parang pulbos sa dahon. Karaniwan kapag tuyo ang hangin pero mahalumigmig sa gabi.'
+                      symptoms: 'Puting parang pulbos na tagpi sa dahon na lumalaki, naninilaw at natutuyong dahon.'
+                    -
+                      id: 11
+                      name: spider_mite
+                      local_name: 'Spider mite'
+                      type: pest
+                      description: 'Napakaliit na hanip (hindi insekto) na nakatira sa ilalim ng dahon. Dumarami nang mabilis kapag mainit at tuyo ang panahon.'
+                      symptoms: 'Maliliit na dilaw o puting tuldok sa dahon, manipis na sapot sa ilalim nito, at nagiging kayumanggi at natutuyong dahon.'
+                    -
+                      id: 12
+                      name: tobacco_caterpillar
+                      local_name: 'Harabas (tobacco caterpillar)'
+                      type: pest
+                      description: 'Uod (Spodoptera) na kumakain ng dahon, karaniwang sa gabi. Sama-sama ang mga batang uod sa ilalim ng dahon.'
+                      symptoms: 'Dahong kinayod hanggang manipis, malalaking butas, at nakalbong sanga kapag marami.'
+                    -
                       id: 4
                       name: whiteflies
                       local_name: Whiteflies
                       type: pest
                       description: 'Maliliit na puting langaw sa ilalim ng dahon.'
                       symptoms: 'Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon.'
+                    -
+                      id: 16
+                      name: wilt
+                      local_name: 'Pagkalanta (wilt)'
+                      type: disease
+                      description: 'Biglang pagkalanta dahil sa bacteria o fungus sa lupa na bumabara sa daluyan ng tubig sa loob ng tangkay.'
+                      symptoms: 'Biglang nalalanta ang buong halaman kahit berde pa ang dahon. Kayumanggi ang loob ng tangkay kapag hiniwa.'
                 properties:
                   message:
                     type: string
@@ -534,12 +1264,40 @@ paths:
                         description: 'Maliliit na insekto na sumisipsip ng katas ng halaman.'
                         symptoms: 'Kumpol ng maliliit na insekto, kulot at naninilaw na dahon.'
                       -
+                        id: 20
+                        name: bacterial_blight
+                        local_name: 'Bacterial blight'
+                        type: disease
+                        description: 'Sakit na dulot ng bacteria na mabilis kumalat sa dahon kapag maulan at mainit.'
+                        symptoms: 'Malalaking kayumanggi o itim na bahagi sa dahon na may basang gilid, natutuyo at nalalagas na dahon.'
+                      -
+                        id: 19
+                        name: bacterial_leaf_spot
+                        local_name: 'Bacterial leaf spot'
+                        type: disease
+                        description: 'Batik sa dahon na dulot ng bacteria. Kumakalat sa tilamsik ng tubig at ulan.'
+                        symptoms: 'Maliliit na basang batik na nagiging kayumanggi o itim, kadalasang may dilaw na gilid, at minsan butas sa dahon.'
+                      -
+                        id: 9
+                        name: epilachna_beetle
+                        local_name: 'Epilachna beetle'
+                        type: pest
+                        description: 'Salagubang na kamukha ng ladybug (may 28 itim na batik) na kumakain ng dahon. Ang larva ay dilaw at mabalahibo.'
+                        symptoms: 'Kinayod na dahon na parang lambat o hagdan-hagdang guhit, natutuyo at nalalagas na dahon.'
+                      -
                         id: 6
                         name: flea_beetle
                         local_name: 'Flea beetle'
                         type: pest
                         description: 'Maliliit na salagubang na kumakain ng dahon.'
                         symptoms: 'Maliliit na bilog na butas sa dahon.'
+                      -
+                        id: 13
+                        name: fruit_rot
+                        local_name: 'Pagkabulok ng bunga'
+                        type: disease
+                        description: 'Pagkabulok ng bunga na dulot ng fungus, lalo na kapag maulan o may sugat ang bunga.'
+                        symptoms: 'Basang lubog na batik sa bunga na lumalaki, nagiging kayumanggi o itim, at minsan may puti o itim na amag.'
                       -
                         id: 2
                         name: fruit_shoot_borer
@@ -568,6 +1326,27 @@ paths:
                         description: 'Insektong tumatalon na sumisipsip ng katas ng dahon.'
                         symptoms: 'Naninilaw at kumukulot na gilid ng dahon, parang nasunog (hopperburn).'
                       -
+                        id: 17
+                        name: little_leaf
+                        local_name: 'Little leaf'
+                        type: disease
+                        description: 'Sakit na dulot ng phytoplasma at dinadala ng leafhopper. Walang gamot kapag nahawa na ang halaman.'
+                        symptoms: 'Napakaliliit at makikitid na dahon, siksik at parang walis na halaman, at halos walang bulaklak o bunga.'
+                      -
+                        id: 10
+                        name: melon_thrips
+                        local_name: Thrips
+                        type: pest
+                        description: 'Napakaliit at payat na dilaw na insekto na kumakayod at sumisipsip sa dahon at bunga. Puwede rin itong magdala ng virus.'
+                        symptoms: 'Pilak o kayumangging guhit sa dahon, kulot na batang dahon, at magaspang o may peklat na balat ng bunga malapit sa takip nito.'
+                      -
+                        id: 14
+                        name: mosaic_virus
+                        local_name: 'Mosaic virus'
+                        type: disease
+                        description: 'Sakit na dulot ng virus. Kumakalat sa pamamagitan ng aphids at ng kamay o kagamitang nahawakan ang may sakit na halaman.'
+                        symptoms: 'Halo-halong mapusyaw at madilim na berde (mosaic) sa dahon, kulot o deformed na dahon, at bansot na halaman.'
+                      -
                         id: 8
                         name: other_defect
                         local_name: 'Ibang depekto'
@@ -575,12 +1354,47 @@ paths:
                         description: 'Ibang problema gaya ng kulang sa sustansya, nalanta, o nasunog sa araw.'
                         symptoms: 'Naninilaw o nalantang dahon, deformed na bunga, o mga pinsalang hindi mula sa kilalang peste.'
                       -
+                        id: 15
+                        name: phomopsis_blight
+                        local_name: 'Phomopsis blight'
+                        type: disease
+                        description: 'Sakit na dulot ng fungus (Phomopsis vexans) na tumatama sa punla, dahon, tangkay, at bunga. Dala ito ng buto.'
+                        symptoms: 'Bilog na kayumangging batik sa dahon na may mapusyaw na gitna at maliliit na itim na tuldok, sugat sa tangkay, at lubog na bulok sa bunga.'
+                      -
+                        id: 18
+                        name: powdery_mildew
+                        local_name: 'Powdery mildew'
+                        type: disease
+                        description: 'Sakit na dulot ng fungus na parang pulbos sa dahon. Karaniwan kapag tuyo ang hangin pero mahalumigmig sa gabi.'
+                        symptoms: 'Puting parang pulbos na tagpi sa dahon na lumalaki, naninilaw at natutuyong dahon.'
+                      -
+                        id: 11
+                        name: spider_mite
+                        local_name: 'Spider mite'
+                        type: pest
+                        description: 'Napakaliit na hanip (hindi insekto) na nakatira sa ilalim ng dahon. Dumarami nang mabilis kapag mainit at tuyo ang panahon.'
+                        symptoms: 'Maliliit na dilaw o puting tuldok sa dahon, manipis na sapot sa ilalim nito, at nagiging kayumanggi at natutuyong dahon.'
+                      -
+                        id: 12
+                        name: tobacco_caterpillar
+                        local_name: 'Harabas (tobacco caterpillar)'
+                        type: pest
+                        description: 'Uod (Spodoptera) na kumakain ng dahon, karaniwang sa gabi. Sama-sama ang mga batang uod sa ilalim ng dahon.'
+                        symptoms: 'Dahong kinayod hanggang manipis, malalaking butas, at nakalbong sanga kapag marami.'
+                      -
                         id: 4
                         name: whiteflies
                         local_name: Whiteflies
                         type: pest
                         description: 'Maliliit na puting langaw sa ilalim ng dahon.'
                         symptoms: 'Puting langaw na lumilipad kapag ginalaw ang halaman, malagkit na dahon.'
+                      -
+                        id: 16
+                        name: wilt
+                        local_name: 'Pagkalanta (wilt)'
+                        type: disease
+                        description: 'Biglang pagkalanta dahil sa bacteria o fungus sa lupa na bumabara sa daluyan ng tubig sa loob ng tangkay.'
+                        symptoms: 'Biglang nalalanta ang buong halaman kahit berde pa ang dahon. Kayumanggi ang loob ng tangkay kapag hiniwa.'
                     items:
                       type: object
                       properties:
@@ -610,7 +1424,14 @@ paths:
       summary: 'Show pest'
       operationId: showPest
       description: ''
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         200:
           description: ''
@@ -690,6 +1511,13 @@ paths:
             type: string
             description: severity.
             example: '-severity'
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         200:
           description: ''
@@ -728,7 +1556,14 @@ paths:
       summary: 'List feedback of a scan'
       operationId: listFeedbackOfAScan
       description: ''
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -776,7 +1611,14 @@ paths:
       summary: 'Send feedback'
       operationId: sendFeedback
       description: 'Kailangan ang feedback:create.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -964,6 +1806,16 @@ paths:
             example: '-scanned_at'
         -
           in: query
+          name: 'filter[archived]'
+          description: 'true (naka-archive lang), false, o all. Default: nakatago ang naka-archive.'
+          example: 'true'
+          required: false
+          schema:
+            type: string
+            description: 'true (naka-archive lang), false, o all. Default: nakatago ang naka-archive.'
+            example: 'true'
+        -
+          in: query
           name: include
           description: 'detections, recommendations.'
           example: detections
@@ -982,6 +1834,13 @@ paths:
             type: integer
             description: 'Page number.'
             example: 1
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1028,8 +1887,22 @@ paths:
     post:
       summary: 'Create a scan'
       operationId: createAScan
-      description: "Ina-upload ang larawan at sinusuri ng AI service. Kapag malabo o madilim ang larawan,\n422 na may error source na quality ang sagot (kailangan ang scans:create)."
-      parameters: []
+      description: "Ina-upload ang larawan at sinusuri ng AI service. Kapag malabo o madilim ang larawan,\n422 na may error source na quality ang sagot (kailangan ang scans:create).\n\nIpadala ang Idempotency-Key para hindi madoble ang scan kapag inulit ang request\n(ibabalik ang naunang sagot na may header na Idempotent-Replayed: true)."
+      parameters:
+        -
+          in: header
+          name: Idempotency-Key
+          description: ''
+          example: scan-1731900000-ab12cd34
+          schema:
+            type: string
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1122,6 +1995,13 @@ paths:
             type: string
             description: 'detections, recommendations (default: pareho).'
             example: detections
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1169,7 +2049,14 @@ paths:
       summary: 'Replace a scan'
       operationId: replaceAScan
       description: 'PUT: kailangang present ang lahat ng field (kailangan ang scans:update).'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1244,7 +2131,14 @@ paths:
       summary: 'Update a scan'
       operationId: updateAScan
       description: 'PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang scans:update).'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1319,7 +2213,14 @@ paths:
       summary: 'Delete a scan'
       operationId: deleteAScan
       description: 'Kailangan ang scans:delete.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1418,6 +2319,13 @@ paths:
             type: string
             description: confidence.
             example: '-confidence'
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1475,7 +2383,14 @@ paths:
       summary: 'Manual na pagtatakda ng severity mula sa damage screen ng mobile app.'
       operationId: manualNaPagtatakdaNgSeverityMulaSaDamageScreenNgMobileApp
       description: ''
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1529,7 +2444,7 @@ paths:
                 severity:
                   type: string
                   description: ''
-                  example: low
+                  example: none
                   enum:
                     - none
                     - low
@@ -1551,7 +2466,144 @@ paths:
       summary: 'Save recommendations'
       operationId: saveRecommendations
       description: 'Mina-markahan na na-save ang recommendations ng scan.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+    parameters:
+      -
+        in: path
+        name: scan_id
+        description: 'The ID of the scan.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/scans/{scan_id}/archive':
+    patch:
+      summary: 'Archive a scan'
+      operationId: archiveAScan
+      description: 'Itinatago ang scan sa Scan History (hindi binubura). Kailangan ang scans:update.'
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Scans
+    parameters:
+      -
+        in: path
+        name: scan_id
+        description: 'The ID of the scan.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/scans/{scan_id}/unarchive':
+    patch:
+      summary: 'Unarchive a scan'
+      operationId: unarchiveAScan
+      description: 'Ibinabalik ang naka-archive na scan sa Scan History. Kailangan ang scans:update.'
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1630,6 +2682,13 @@ paths:
             type: integer
             description: 'Page number.'
             example: 1
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1687,7 +2746,14 @@ paths:
       summary: 'Show a scan of a user'
       operationId: showAScanOfAUser
       description: ''
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1735,7 +2801,14 @@ paths:
       summary: 'Delete a scan of a user'
       operationId: deleteAScanOfAUser
       description: 'Kailangan ang scans:delete.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1852,6 +2925,13 @@ paths:
             type: integer
             description: 'Page number.'
             example: 1
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1899,7 +2979,14 @@ paths:
       summary: 'Create a user'
       operationId: createAUser
       description: 'Kailangan ang users:create.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -1997,6 +3084,13 @@ paths:
             type: string
             description: scans.
             example: scans
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -2044,7 +3138,14 @@ paths:
       summary: 'Replace a user'
       operationId: replaceAUser
       description: 'PUT: papalitan nang buo ang user, required ang lahat ng field (kailangan ang users:replace).'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -2130,7 +3231,14 @@ paths:
       summary: 'Update a user'
       operationId: updateAUser
       description: 'PATCH: ang ipinadala lang na field ang babaguhin (kailangan ang users:update).'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''
@@ -2211,7 +3319,14 @@ paths:
       summary: 'Delete a user'
       operationId: deleteAUser
       description: "Kasama ang kanyang scans, feedback at mga file (kailangan ang users:delete).\nKusang nabubura ang scans at feedback (cascadeOnDelete), kaya ang mga file lang ang lilinisin dito."
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
       responses:
         401:
           description: ''

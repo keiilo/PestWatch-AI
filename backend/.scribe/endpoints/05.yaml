@@ -1,22 +1,22 @@
-name: 'User Scans'
+name: 'Scan Feedback'
 description: |-
 
-  Mga scan ng isang user (nested resource). Sariling scans lang.
+  Feedback ng user sa resulta ng AI (sariling scan lang).
 endpoints:
   -
     custom: []
     httpMethods:
       - GET
-    uri: 'api/v1/users/{user_id}/scans'
+    uri: 'api/v1/scans/{scan_id}/feedback'
     metadata:
       custom: []
-      groupName: 'User Scans'
+      groupName: 'Scan Feedback'
       groupDescription: |-
 
-        Mga scan ng isang user (nested resource). Sariling scans lang.
+        Feedback ng user sa resulta ng AI (sariling scan lang).
       subgroup: ''
       subgroupDescription: ''
-      title: 'List scans of a user'
+      title: 'List feedback of a scan'
       description: ''
       authenticated: true
       deprecated: false
@@ -24,11 +24,12 @@ endpoints:
       Authorization: 'Bearer {YOUR_JWT_TOKEN}'
       Content-Type: application/json
       Accept: application/json
+      Accept-Language: fil
     urlParameters:
-      user_id:
+      scan_id:
         custom: []
-        name: user_id
-        description: 'The ID of the user.'
+        name: scan_id
+        description: 'The ID of the scan.'
         required: true
         example: 1
         type: integer
@@ -37,175 +38,109 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      user_id: 1
-    queryParameters:
-      sort:
+      scan_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
         custom: []
-        name: sort
-        description: 'scanned_at, damage_percent, severity o created_at.'
+        status: 401
+        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/scans/{scan_id}/feedback'
+    metadata:
+      custom: []
+      groupName: 'Scan Feedback'
+      groupDescription: |-
+
+        Feedback ng user sa resulta ng AI (sariling scan lang).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Send feedback'
+      description: 'Kailangan ang feedback:create.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: fil
+    urlParameters:
+      scan_id:
+        custom: []
+        name: scan_id
+        description: 'The ID of the scan.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      scan_id: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      type:
+        custom: []
+        name: type
+        description: 'Uri ng feedback: wrong_pest, wrong_severity o other.'
+        required: true
+        example: wrong_pest
+        type: string
+        enumValues:
+          - wrong_pest
+          - wrong_severity
+          - other
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      suggested_pest_id:
+        custom: []
+        name: suggested_pest_id
+        description: 'Id ng tamang peste, kung alam. Must match an existing stored value.'
         required: false
-        example: '-scanned_at'
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      comment:
+        custom: []
+        name: comment
+        description: 'Dagdag na paliwanag. Must not be greater than 1000 characters.'
+        required: false
+        example: 'Mukhang leaf spot ito, hindi aphids.'
         type: string
         enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      page:
-        custom: []
-        name: page
-        description: 'Page number.'
-        required: false
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-    cleanQueryParameters:
-      sort: '-scanned_at'
-      page: 1
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 401
-        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/users/{user_id}/scans/{scan_id}'
-    metadata:
-      custom: []
-      groupName: 'User Scans'
-      groupDescription: |-
-
-        Mga scan ng isang user (nested resource). Sariling scans lang.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Show a scan of a user'
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      user_id:
-        custom: []
-        name: user_id
-        description: 'The ID of the user.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         deprecated: false
-      scan_id:
-        custom: []
-        name: scan_id
-        description: 'The ID of the scan.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      user_id: 1
-      scan_id: 1
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 401
-        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/users/{user_id}/scans/{scan_id}'
-    metadata:
-      custom: []
-      groupName: 'User Scans'
-      groupDescription: |-
-
-        Mga scan ng isang user (nested resource). Sariling scans lang.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Delete a scan of a user'
-      description: 'Kailangan ang scans:delete.'
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      user_id:
-        custom: []
-        name: user_id
-        description: 'The ID of the user.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      scan_id:
-        custom: []
-        name: scan_id
-        description: 'The ID of the scan.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      user_id: 1
-      scan_id: 1
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
+    cleanBodyParameters:
+      type: wrong_pest
+      suggested_pest_id: 2
+      comment: 'Mukhang leaf spot ito, hindi aphids.'
     fileParameters: []
     responses:
       -
