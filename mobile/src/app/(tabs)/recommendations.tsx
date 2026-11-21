@@ -126,40 +126,23 @@ export default function RecommendationsScreen() {
     </View>
   );
 
-  const included = [
-    rec?.cultural_control ? t('rec.cultural') : null,
-    rec?.physical_control ? t('rec.physical') : null,
-    rec?.biological_control ? t('rec.biological') : null,
-    rec?.chemical_option ? t('rec.chemical') : null,
-    rec?.safety_notes ? t('rec.safety') : null,
-  ].filter(Boolean) as string[];
-
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader title={t('rec.title')} onBack={goBack} />
       <ScrollView contentContainerStyle={[styles.container, centered]}>
+        {/* Naka-save na: maliit na banner lang; laging makikita pa rin ang buong IPM sa ilalim
+            (hal. kapag binuksan ulit mula sa History) */}
         {saved ? (
-          <>
-            <View style={styles.savedCard}>
-              <Ionicons name="checkmark-circle" size={64} color={colors.primary} />
+          <View style={styles.savedBanner} accessibilityRole="summary">
+            <Ionicons name="checkmark-circle" size={26} color={colors.primary} />
+            <View style={styles.savedBannerBody}>
               <Text style={styles.savedTitle}>{t('rec.savedTitle')}</Text>
               <Text style={styles.savedText}>{t('rec.savedBody')}</Text>
             </View>
+          </View>
+        ) : null}
 
-            {summary}
-
-            <View style={styles.checklist}>
-              <Text style={styles.checkTitle}>{t('rec.included')}</Text>
-              {included.map((item) => (
-                <View key={item} style={styles.checkRow}>
-                  <Ionicons name="checkmark" size={18} color={colors.primary} />
-                  <Text style={styles.sectionText}>{item}</Text>
-                </View>
-              ))}
-            </View>
-          </>
-        ) : (
-          <>
+        <>
             {summary}
 
             {rec ? (
@@ -183,8 +166,7 @@ export default function RecommendationsScreen() {
             ) : (
               <Callout tone="warning" icon="information-circle-outline" text={t('rec.none')} />
             )}
-          </>
-        )}
+        </>
 
         <Text style={styles.consult}>{t('rec.consult')}</Text>
 
@@ -213,18 +195,16 @@ const useStyles = makeStyles(() => StyleSheet.create({
   summaryNote: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   sectionText: { ...text.body, flexShrink: 1 },
   consult: { fontSize: 13, fontWeight: '700', color: colors.primary },
-  // Status card (tagumpay): may kulay pero pareho ang hugis ng ibang card
-  savedCard: {
+  // Maliit na banner kapag naka-save na (hindi tinatakpan ang IPM)
+  savedBanner: {
     ...card,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
     backgroundColor: colors.primaryTint,
     borderColor: colors.primaryTint,
-    padding: 24,
-    alignItems: 'center',
-    gap: 6,
   },
-  savedTitle: { ...text.heading, color: colors.primary, textAlign: 'center' },
-  savedText: { ...text.body, color: colors.textMuted, textAlign: 'center' },
-  checklist: { ...card, gap: 8 },
-  checkTitle: { ...text.section, marginBottom: 4 },
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  savedBannerBody: { flex: 1 },
+  savedTitle: { ...text.section, color: colors.primary },
+  savedText: { fontSize: 13, lineHeight: 19, color: colors.textMuted, marginTop: 2 },
 }));
