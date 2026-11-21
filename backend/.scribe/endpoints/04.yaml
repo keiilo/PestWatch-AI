@@ -729,7 +729,7 @@ endpoints:
         name: severity
         description: ''
         required: true
-        example: none
+        example: moderate
         type: string
         enumValues:
           - none
@@ -740,7 +740,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      severity: none
+      severity: moderate
     fileParameters: []
     responses:
       -

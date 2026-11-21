@@ -26,7 +26,7 @@
             </style>
 
     <script>
-        var tryItOutBaseUrl = "http://192.168.0.175:8000";
+        var tryItOutBaseUrl = "http://192.168.1.204:8000";
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
@@ -255,7 +255,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: November 19, 2026</li>
+        <li>Last updated: November 21, 2026</li>
     </ul>
 </div>
 
@@ -265,7 +265,7 @@
         <h1 id="introduction">Introduction</h1>
 <p>REST API ng PestWatch AI: pag-scan ng peste at sakit ng halaman, IPM recommendations, scan history, at pag-manage ng mga user.</p>
 <aside>
-    <strong>Base URL</strong>: <code>http://192.168.0.175:8000</code>
+    <strong>Base URL</strong>: <code>http://192.168.1.204:8000</code>
 </aside>
 <pre><code>REST API ng PestWatch AI: pag-scan ng talong gamit ang AI, scan history, gabay sa peste at IPM recommendations.
 
@@ -313,7 +313,7 @@ Para sa `POST` at `PATCH`: kapag inulit ang request gamit ang parehong key (hal.
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/audit-logs?filter%5Baction%5D=auth.&amp;filter%5Buser_id%5D=1&amp;filter%5Bfrom%5D=2026-11-01&amp;filter%5Bto%5D=2026-11-30&amp;page=1" \
+    --get "http://192.168.1.204:8000/api/v1/audit-logs?filter%5Baction%5D=auth.&amp;filter%5Buser_id%5D=1&amp;filter%5Bfrom%5D=2026-11-01&amp;filter%5Bto%5D=2026-11-30&amp;page=1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -322,7 +322,7 @@ Para sa `POST` at `PATCH`: kapag inulit ang request gamit ang parehong key (hal.
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/audit-logs"
+    "http://192.168.1.204:8000/api/v1/audit-logs"
 );
 
 const params = {
@@ -551,23 +551,24 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/register" \
+    "http://192.168.1.204:8000/api/v1/register" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "Accept-Language: fil" \
     --data "{
-    \"name\": \"b\",
-    \"email\": \"zbailey@example.net\",
-    \"password\": \"|]|{+-\",
-    \"barangay\": \"v\",
-    \"phone\": \"dljnikhwaykcmyuw\"
+    \"name\": \"Juan Dela Cruz\",
+    \"email\": \"farmera@test.com\",
+    \"password\": \"Farmer@1234\",
+    \"barangay\": \"Bongabong, Oriental Mindoro\",
+    \"phone\": \"09171234567\",
+    \"password_confirmation\": \"Farmer@1234\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/register"
+    "http://192.168.1.204:8000/api/v1/register"
 );
 
 const headers = {
@@ -577,11 +578,12 @@ const headers = {
 };
 
 let body = {
-    "name": "b",
-    "email": "zbailey@example.net",
-    "password": "|]|{+-",
-    "barangay": "v",
-    "phone": "dljnikhwaykcmyuw"
+    "name": "Juan Dela Cruz",
+    "email": "farmera@test.com",
+    "password": "Farmer@1234",
+    "barangay": "Bongabong, Oriental Mindoro",
+    "phone": "09171234567",
+    "password_confirmation": "Farmer@1234"
 };
 
 fetch(url, {
@@ -594,7 +596,7 @@ fetch(url, {
 
 <span id="example-responses-POSTapi-v1-register">
             <blockquote>
-            <p>Example response (422):</p>
+            <p>Example response (201):</p>
         </blockquote>
                 <details class="annotation">
             <summary style="cursor: pointer;">
@@ -605,33 +607,36 @@ content-type: application/json
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 4
 access-control-allow-origin: *
+set-cookie: pestwatch_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL3JlZ2lzdGVyIiwiaWF0IjoxNzk1MjM1Mzk0LCJleHAiOjE3OTc4MjczOTQsIm5iZiI6MTc5NTIzNTM5NCwianRpIjoiQmNZM21zWHNjQXpFVVVQWiIsInN1YiI6IjI0IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.b_tNoQMvXUtMQgVE1aI3_VJmKPVp_Vi8zHQ0bX2Urrs; expires=Mon, 21 Dec 2026 04:29:54 GMT; Max-Age=2592000; path=/; httponly; samesite=strict
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;The password field confirmation does not match.&quot;,
-    &quot;status&quot;: 422,
-    &quot;errors&quot;: [
-        {
-            &quot;status&quot;: 422,
-            &quot;message&quot;: &quot;The password field confirmation does not match.&quot;,
-            &quot;source&quot;: &quot;password&quot;
+    &quot;message&quot;: &quot;Registered successfully.&quot;,
+    &quot;status&quot;: 201,
+    &quot;data&quot;: {
+        &quot;user&quot;: {
+            &quot;name&quot;: &quot;Juan Dela Cruz&quot;,
+            &quot;email&quot;: &quot;farmera@test.com&quot;,
+            &quot;barangay&quot;: &quot;Bongabong, Oriental Mindoro&quot;,
+            &quot;phone&quot;: &quot;09171234567&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-21T04:29:54.000000Z&quot;,
+            &quot;created_at&quot;: &quot;2026-11-21T04:29:54.000000Z&quot;,
+            &quot;id&quot;: 24,
+            &quot;avatar_url&quot;: null
         },
-        {
-            &quot;status&quot;: 422,
-            &quot;message&quot;: &quot;The password field must be at least 8 characters.&quot;,
-            &quot;source&quot;: &quot;password&quot;
-        },
-        {
-            &quot;status&quot;: 422,
-            &quot;message&quot;: &quot;The password field must contain at least one uppercase and one lowercase letter.&quot;,
-            &quot;source&quot;: &quot;password&quot;
-        },
-        {
-            &quot;status&quot;: 422,
-            &quot;message&quot;: &quot;The password field must contain at least one number.&quot;,
-            &quot;source&quot;: &quot;password&quot;
-        }
-    ]
+        &quot;token&quot;: &quot;eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL3JlZ2lzdGVyIiwiaWF0IjoxNzk1MjM1Mzk0LCJleHAiOjE3OTc4MjczOTQsIm5iZiI6MTc5NTIzNTM5NCwianRpIjoiQmNZM21zWHNjQXpFVVVQWiIsInN1YiI6IjI0IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.b_tNoQMvXUtMQgVE1aI3_VJmKPVp_Vi8zHQ0bX2Urrs&quot;,
+        &quot;token_type&quot;: &quot;bearer&quot;,
+        &quot;expires_in&quot;: 2592000,
+        &quot;abilities&quot;: [
+            &quot;scans:read&quot;,
+            &quot;scans:create&quot;,
+            &quot;scans:update&quot;,
+            &quot;scans:delete&quot;,
+            &quot;feedback:create&quot;,
+            &quot;profile:read&quot;,
+            &quot;profile:update&quot;
+        ]
+    }
 }</code>
  </pre>
     </span>
@@ -726,10 +731,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="name"                data-endpoint="POSTapi-v1-register"
-               value="b"
+               value="Juan Dela Cruz"
                data-component="body">
     <br>
-<p>Must not be greater than 255 characters. Example: <code>b</code></p>
+<p>Buong pangalan. Example: <code>Juan Dela Cruz</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -738,10 +743,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-register"
-               value="zbailey@example.net"
+               value="farmera@test.com"
                data-component="body">
     <br>
-<p>Must be a valid email address. Example: <code>zbailey@example.net</code></p>
+<p>Email (dapat bago). Example: <code>farmera@test.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -750,10 +755,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="password"                data-endpoint="POSTapi-v1-register"
-               value="|]|{+-"
+               value="Farmer@1234"
                data-component="body">
     <br>
-<p>Example: <code>|]|{+-</code></p>
+<p>Hindi bababa sa 8, may malaki at maliit na letra, numero at simbolo. Example: <code>Farmer@1234</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>barangay</code></b>&nbsp;&nbsp;
@@ -762,10 +767,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="barangay"                data-endpoint="POSTapi-v1-register"
-               value="v"
+               value="Bongabong, Oriental Mindoro"
                data-component="body">
     <br>
-<p>Must not be greater than 255 characters. Example: <code>v</code></p>
+<p>Address. Example: <code>Bongabong, Oriental Mindoro</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>phone</code></b>&nbsp;&nbsp;
@@ -774,10 +779,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phone"                data-endpoint="POSTapi-v1-register"
-               value="dljnikhwaykcmyuw"
+               value="09171234567"
                data-component="body">
     <br>
-<p>Must not be greater than 20 characters. Example: <code>dljnikhwaykcmyuw</code></p>
+<p>Numero ng telepono. Example: <code>09171234567</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>password_confirmation</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="password_confirmation"                data-endpoint="POSTapi-v1-register"
+               value="Farmer@1234"
+               data-component="body">
+    <br>
+<p>Parehong password. Example: <code>Farmer@1234</code></p>
         </div>
         </form>
 
@@ -795,21 +812,21 @@ Ang managers ay may dagdag na users:* abilities. Ang read_only=true ay pagbasa l
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/login" \
+    "http://192.168.1.204:8000/api/v1/login" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "Accept-Language: fil" \
     --data "{
-    \"email\": \"gbailey@example.net\",
-    \"password\": \"|]|{+-\",
-    \"read_only\": true
+    \"email\": \"farmera@test.com\",
+    \"password\": \"Farmer@1234\",
+    \"read_only\": false
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/login"
+    "http://192.168.1.204:8000/api/v1/login"
 );
 
 const headers = {
@@ -819,9 +836,9 @@ const headers = {
 };
 
 let body = {
-    "email": "gbailey@example.net",
-    "password": "|]|{+-",
-    "read_only": true
+    "email": "farmera@test.com",
+    "password": "Farmer@1234",
+    "read_only": false
 };
 
 fetch(url, {
@@ -951,10 +968,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-login"
-               value="gbailey@example.net"
+               value="farmera@test.com"
                data-component="body">
     <br>
-<p>Must be a valid email address. Example: <code>gbailey@example.net</code></p>
+<p>Email ng account. Example: <code>farmera@test.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -963,10 +980,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="password"                data-endpoint="POSTapi-v1-login"
-               value="|]|{+-"
+               value="Farmer@1234"
                data-component="body">
     <br>
-<p>Example: <code>|]|{+-</code></p>
+<p>Password. Example: <code>Farmer@1234</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>read_only</code></b>&nbsp;&nbsp;
@@ -988,7 +1005,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>true para sa token na pagbasa lang (walang create/update/delete). Example: <code>false</code></p>
         </div>
         </form>
 
@@ -1006,7 +1023,7 @@ para hindi malaman ng iba kung sino ang may account.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/forgot-password" \
+    "http://192.168.1.204:8000/api/v1/forgot-password" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "Accept-Language: fil" \
@@ -1018,7 +1035,7 @@ para hindi malaman ng iba kung sino ang may account.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/forgot-password"
+    "http://192.168.1.204:8000/api/v1/forgot-password"
 );
 
 const headers = {
@@ -1172,7 +1189,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/reset-password" \
+    "http://192.168.1.204:8000/api/v1/reset-password" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "Accept-Language: fil" \
@@ -1186,7 +1203,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/reset-password"
+    "http://192.168.1.204:8000/api/v1/reset-password"
 );
 
 const headers = {
@@ -1388,7 +1405,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/refresh" \
+    "http://192.168.1.204:8000/api/v1/refresh" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1397,7 +1414,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/refresh"
+    "http://192.168.1.204:8000/api/v1/refresh"
 );
 
 const headers = {
@@ -1552,7 +1569,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/logout" \
+    "http://192.168.1.204:8000/api/v1/logout" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1561,7 +1578,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/logout"
+    "http://192.168.1.204:8000/api/v1/logout"
 );
 
 const headers = {
@@ -1716,7 +1733,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/me" \
+    --get "http://192.168.1.204:8000/api/v1/me" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1725,7 +1742,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/me"
+    "http://192.168.1.204:8000/api/v1/me"
 );
 
 const headers = {
@@ -1884,7 +1901,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/notifications?page=1" \
+    --get "http://192.168.1.204:8000/api/v1/notifications?page=1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1893,7 +1910,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/notifications"
+    "http://192.168.1.204:8000/api/v1/notifications"
 );
 
 const params = {
@@ -2067,7 +2084,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://192.168.0.175:8000/api/v1/notifications/architecto/read" \
+    "http://192.168.1.204:8000/api/v1/notifications/architecto/read" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2076,7 +2093,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/notifications/architecto/read"
+    "http://192.168.1.204:8000/api/v1/notifications/architecto/read"
 );
 
 const headers = {
@@ -2244,7 +2261,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/notifications/read-all" \
+    "http://192.168.1.204:8000/api/v1/notifications/read-all" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2253,7 +2270,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/notifications/read-all"
+    "http://192.168.1.204:8000/api/v1/notifications/read-all"
 );
 
 const headers = {
@@ -2408,7 +2425,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://192.168.0.175:8000/api/v1/notifications/architecto" \
+    "http://192.168.1.204:8000/api/v1/notifications/architecto" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2417,7 +2434,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/notifications/architecto"
+    "http://192.168.1.204:8000/api/v1/notifications/architecto"
 );
 
 const headers = {
@@ -2585,7 +2602,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://192.168.0.175:8000/api/v1/notifications" \
+    "http://192.168.1.204:8000/api/v1/notifications" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2594,7 +2611,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/notifications"
+    "http://192.168.1.204:8000/api/v1/notifications"
 );
 
 const headers = {
@@ -2752,7 +2769,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/pests?filter%5Btype%5D=pest%2Cdisease&amp;filter%5Bname%5D=aph&amp;sort=name" \
+    --get "http://192.168.1.204:8000/api/v1/pests?filter%5Btype%5D=pest%2Cdisease&amp;filter%5Bname%5D=aph&amp;sort=name" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "Accept-Language: fil"</code></pre></div>
@@ -2760,7 +2777,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/pests"
+    "http://192.168.1.204:8000/api/v1/pests"
 );
 
 const params = {
@@ -3102,7 +3119,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/pests/1" \
+    --get "http://192.168.1.204:8000/api/v1/pests/1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "Accept-Language: fil"</code></pre></div>
@@ -3110,7 +3127,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/pests/1"
+    "http://192.168.1.204:8000/api/v1/pests/1"
 );
 
 const headers = {
@@ -3266,7 +3283,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/pests/1/recommendations?filter%5Bseverity%5D=moderate%2Chigh&amp;sort=-severity" \
+    --get "http://192.168.1.204:8000/api/v1/pests/1/recommendations?filter%5Bseverity%5D=moderate%2Chigh&amp;sort=-severity" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "Accept-Language: fil"</code></pre></div>
@@ -3274,7 +3291,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/pests/1/recommendations"
+    "http://192.168.1.204:8000/api/v1/pests/1/recommendations"
 );
 
 const params = {
@@ -3461,7 +3478,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/me" \
+    "http://192.168.1.204:8000/api/v1/me" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
@@ -3469,12 +3486,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=b"\
     --form "barangay=n"\
     --form "phone=gzmiyvdljnikhway"\
-    --form "avatar=@C:\Users\Administrator\AppData\Local\Temp\php3049.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\Administrator\AppData\Local\Temp\phpACE7.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/me"
+    "http://192.168.1.204:8000/api/v1/me"
 );
 
 const headers = {
@@ -3670,7 +3687,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\php3049.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\phpACE7.tmp</code></p>
         </div>
         </form>
 
@@ -3692,7 +3709,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/scans/1/feedback" \
+    --get "http://192.168.1.204:8000/api/v1/scans/1/feedback" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -3701,7 +3718,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1/feedback"
+    "http://192.168.1.204:8000/api/v1/scans/1/feedback"
 );
 
 const headers = {
@@ -3869,7 +3886,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/scans/1/feedback" \
+    "http://192.168.1.204:8000/api/v1/scans/1/feedback" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -3884,7 +3901,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1/feedback"
+    "http://192.168.1.204:8000/api/v1/scans/1/feedback"
 );
 
 const headers = {
@@ -4101,7 +4118,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/scans?filter%5Bseverity%5D=moderate%2Chigh&amp;filter%5Bplant_part%5D=leaf&amp;filter%5Bvariety%5D=mistisa&amp;filter%5Bpest%5D=aphids&amp;filter%5Btype%5D=pest&amp;filter%5Bsearch%5D=aphid&amp;filter%5Bmin_damage%5D=20&amp;filter%5Bdate_from%5D=2026-10-01&amp;filter%5Bdate_to%5D=2026-10-31&amp;sort=-scanned_at&amp;filter%5Barchived%5D=true&amp;include=detections&amp;page=1" \
+    --get "http://192.168.1.204:8000/api/v1/scans?filter%5Bseverity%5D=moderate%2Chigh&amp;filter%5Bplant_part%5D=leaf&amp;filter%5Bvariety%5D=mistisa&amp;filter%5Bpest%5D=aphids&amp;filter%5Btype%5D=pest&amp;filter%5Bsearch%5D=aphid&amp;filter%5Bmin_damage%5D=20&amp;filter%5Bdate_from%5D=2026-10-01&amp;filter%5Bdate_to%5D=2026-10-31&amp;sort=-scanned_at&amp;filter%5Barchived%5D=true&amp;include=detections&amp;page=1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -4110,7 +4127,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans"
+    "http://192.168.1.204:8000/api/v1/scans"
 );
 
 const params = {
@@ -4440,7 +4457,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/scans/1?include=detections" \
+    --get "http://192.168.1.204:8000/api/v1/scans/1?include=detections" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -4449,7 +4466,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1"
+    "http://192.168.1.204:8000/api/v1/scans/1"
 );
 
 const params = {
@@ -4636,7 +4653,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/scans/1/detections?filter%5Bpest%5D=aphids&amp;filter%5Btype%5D=pest&amp;filter%5Bmin_confidence%5D=0.6&amp;sort=-confidence" \
+    --get "http://192.168.1.204:8000/api/v1/scans/1/detections?filter%5Bpest%5D=aphids&amp;filter%5Btype%5D=pest&amp;filter%5Bmin_confidence%5D=0.6&amp;sort=-confidence" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -4645,7 +4662,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1/detections"
+    "http://192.168.1.204:8000/api/v1/scans/1/detections"
 );
 
 const params = {
@@ -4874,7 +4891,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/scans" \
+    "http://192.168.1.204:8000/api/v1/scans" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Idempotency-Key: scan-1731900000-ab12cd34" \
     --header "Content-Type: multipart/form-data" \
@@ -4883,12 +4900,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "plant_part=leaf"\
     --form "variety=mistisa"\
     --form "location=Poblacion, Naujan"\
-    --form "image=@C:\Users\Administrator\AppData\Local\Temp\php3115.tmp" </code></pre></div>
+    --form "image=@C:\Users\Administrator\AppData\Local\Temp\phpADD2.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans"
+    "http://192.168.1.204:8000/api/v1/scans"
 );
 
 const headers = {
@@ -5057,7 +5074,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Larawan ng halaman (jpg o png, hanggang 5 MB). Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\php3115.tmp</code></p>
+<p>Larawan ng halaman (jpg o png, hanggang 5 MB). Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\phpADD2.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>plant_part</code></b>&nbsp;&nbsp;
@@ -5113,7 +5130,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://192.168.0.175:8000/api/v1/scans/1" \
+    "http://192.168.1.204:8000/api/v1/scans/1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -5128,7 +5145,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1"
+    "http://192.168.1.204:8000/api/v1/scans/1"
 );
 
 const headers = {
@@ -5341,7 +5358,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://192.168.0.175:8000/api/v1/scans/1" \
+    "http://192.168.1.204:8000/api/v1/scans/1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -5356,7 +5373,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1"
+    "http://192.168.1.204:8000/api/v1/scans/1"
 );
 
 const headers = {
@@ -5569,20 +5586,20 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://192.168.0.175:8000/api/v1/scans/1/severity" \
+    "http://192.168.1.204:8000/api/v1/scans/1/severity" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "Accept-Language: fil" \
     --data "{
-    \"severity\": \"none\"
+    \"severity\": \"moderate\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1/severity"
+    "http://192.168.1.204:8000/api/v1/scans/1/severity"
 );
 
 const headers = {
@@ -5593,7 +5610,7 @@ const headers = {
 };
 
 let body = {
-    "severity": "none"
+    "severity": "moderate"
 };
 
 fetch(url, {
@@ -5746,10 +5763,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="severity"                data-endpoint="PATCHapi-v1-scans--scan_id--severity"
-               value="none"
+               value="moderate"
                data-component="body">
     <br>
-<p>Example: <code>none</code></p>
+<p>Example: <code>moderate</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>none</code></li> <li><code>low</code></li> <li><code>moderate</code></li> <li><code>high</code></li></ul>
         </div>
@@ -5769,7 +5786,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/scans/1/save-recommendations" \
+    "http://192.168.1.204:8000/api/v1/scans/1/save-recommendations" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -5778,7 +5795,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1/save-recommendations"
+    "http://192.168.1.204:8000/api/v1/scans/1/save-recommendations"
 );
 
 const headers = {
@@ -5946,7 +5963,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://192.168.0.175:8000/api/v1/scans/1/archive" \
+    "http://192.168.1.204:8000/api/v1/scans/1/archive" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -5955,7 +5972,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1/archive"
+    "http://192.168.1.204:8000/api/v1/scans/1/archive"
 );
 
 const headers = {
@@ -6123,7 +6140,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://192.168.0.175:8000/api/v1/scans/1/unarchive" \
+    "http://192.168.1.204:8000/api/v1/scans/1/unarchive" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6132,7 +6149,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1/unarchive"
+    "http://192.168.1.204:8000/api/v1/scans/1/unarchive"
 );
 
 const headers = {
@@ -6300,7 +6317,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://192.168.0.175:8000/api/v1/scans/1" \
+    "http://192.168.1.204:8000/api/v1/scans/1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6309,7 +6326,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/scans/1"
+    "http://192.168.1.204:8000/api/v1/scans/1"
 );
 
 const headers = {
@@ -6481,7 +6498,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/users/1/scans?sort=-scanned_at&amp;page=1" \
+    --get "http://192.168.1.204:8000/api/v1/users/1/scans?sort=-scanned_at&amp;page=1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6490,7 +6507,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users/1/scans"
+    "http://192.168.1.204:8000/api/v1/users/1/scans"
 );
 
 const params = {
@@ -6690,7 +6707,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/users/1/scans/1" \
+    --get "http://192.168.1.204:8000/api/v1/users/1/scans/1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6699,7 +6716,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users/1/scans/1"
+    "http://192.168.1.204:8000/api/v1/users/1/scans/1"
 );
 
 const headers = {
@@ -6879,7 +6896,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://192.168.0.175:8000/api/v1/users/1/scans/1" \
+    "http://192.168.1.204:8000/api/v1/users/1/scans/1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6888,7 +6905,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users/1/scans/1"
+    "http://192.168.1.204:8000/api/v1/users/1/scans/1"
 );
 
 const headers = {
@@ -7072,7 +7089,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/users?filter%5Bsearch%5D=juan&amp;filter%5Bis_manager%5D=&amp;filter%5Bbarangay%5D=Poblacion&amp;sort=name&amp;page=1" \
+    --get "http://192.168.1.204:8000/api/v1/users?filter%5Bsearch%5D=juan&amp;filter%5Bis_manager%5D=&amp;filter%5Bbarangay%5D=Poblacion&amp;sort=name&amp;page=1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7081,7 +7098,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users"
+    "http://192.168.1.204:8000/api/v1/users"
 );
 
 const params = {
@@ -7317,7 +7334,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://192.168.0.175:8000/api/v1/users/1?include=scans" \
+    --get "http://192.168.1.204:8000/api/v1/users/1?include=scans" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7326,7 +7343,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users/1"
+    "http://192.168.1.204:8000/api/v1/users/1"
 );
 
 const params = {
@@ -7513,7 +7530,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://192.168.0.175:8000/api/v1/users" \
+    "http://192.168.1.204:8000/api/v1/users" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7531,7 +7548,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users"
+    "http://192.168.1.204:8000/api/v1/users"
 );
 
 const headers = {
@@ -7778,7 +7795,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://192.168.0.175:8000/api/v1/users/1" \
+    "http://192.168.1.204:8000/api/v1/users/1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7796,7 +7813,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users/1"
+    "http://192.168.1.204:8000/api/v1/users/1"
 );
 
 const headers = {
@@ -8056,7 +8073,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://192.168.0.175:8000/api/v1/users/1" \
+    "http://192.168.1.204:8000/api/v1/users/1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -8074,7 +8091,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users/1"
+    "http://192.168.1.204:8000/api/v1/users/1"
 );
 
 const headers = {
@@ -8335,7 +8352,7 @@ Kusang nabubura ang scans at feedback (cascadeOnDelete), kaya ang mga file lang 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://192.168.0.175:8000/api/v1/users/1" \
+    "http://192.168.1.204:8000/api/v1/users/1" \
     --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -8344,7 +8361,7 @@ Kusang nabubura ang scans at feedback (cascadeOnDelete), kaya ang mga file lang 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://192.168.0.175:8000/api/v1/users/1"
+    "http://192.168.1.204:8000/api/v1/users/1"
 );
 
 const headers = {

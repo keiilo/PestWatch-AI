@@ -25,6 +25,13 @@ class AuthController extends Controller
      * Gumagawa ng farmer account at agad na naglo-login.
      *
      * @unauthenticated
+     *
+     * @bodyParam name string required Buong pangalan. Example: Juan Dela Cruz
+     * @bodyParam email string required Email (dapat bago). Example: farmera@test.com
+     * @bodyParam password string required Hindi bababa sa 8, may malaki at maliit na letra, numero at simbolo. Example: Farmer@1234
+     * @bodyParam password_confirmation string required Parehong password. Example: Farmer@1234
+     * @bodyParam barangay string Address. Example: Bongabong, Oriental Mindoro
+     * @bodyParam phone string Numero ng telepono. Example: 09171234567
      */
     public function register(Request $request)
     {
@@ -60,6 +67,10 @@ class AuthController extends Controller
      * Ang managers ay may dagdag na users:* abilities. Ang read_only=true ay pagbasa lang.
      *
      * @unauthenticated
+     *
+     * @bodyParam email string required Email ng account. Example: farmera@test.com
+     * @bodyParam password string required Password. Example: Farmer@1234
+     * @bodyParam read_only boolean true para sa token na pagbasa lang (walang create/update/delete). Example: false
      */
     public function login(Request $request)
     {

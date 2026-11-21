@@ -5,7 +5,7 @@ info:
   version: 1.0.0
 servers:
   -
-    url: 'http://192.168.0.175:8000'
+    url: 'http://192.168.1.204:8000'
 tags:
   -
     name: 'Audit trail'
@@ -164,70 +164,95 @@ paths:
           schema:
             type: string
       responses:
-        422:
+        201:
           description: ''
           content:
             application/json:
               schema:
                 type: object
                 example:
-                  message: 'The password field confirmation does not match.'
-                  status: 422
-                  errors:
-                    -
-                      status: 422
-                      message: 'The password field confirmation does not match.'
-                      source: password
-                    -
-                      status: 422
-                      message: 'The password field must be at least 8 characters.'
-                      source: password
-                    -
-                      status: 422
-                      message: 'The password field must contain at least one uppercase and one lowercase letter.'
-                      source: password
-                    -
-                      status: 422
-                      message: 'The password field must contain at least one number.'
-                      source: password
+                  message: 'Registered successfully.'
+                  status: 201
+                  data:
+                    user:
+                      name: 'Juan Dela Cruz'
+                      email: farmera@test.com
+                      barangay: 'Bongabong, Oriental Mindoro'
+                      phone: '09171234567'
+                      updated_at: '2026-11-21T04:29:54.000000Z'
+                      created_at: '2026-11-21T04:29:54.000000Z'
+                      id: 24
+                      avatar_url: null
+                    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL3JlZ2lzdGVyIiwiaWF0IjoxNzk1MjM1Mzk0LCJleHAiOjE3OTc4MjczOTQsIm5iZiI6MTc5NTIzNTM5NCwianRpIjoiQmNZM21zWHNjQXpFVVVQWiIsInN1YiI6IjI0IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.b_tNoQMvXUtMQgVE1aI3_VJmKPVp_Vi8zHQ0bX2Urrs
+                    token_type: bearer
+                    expires_in: 2592000
+                    abilities:
+                      - 'scans:read'
+                      - 'scans:create'
+                      - 'scans:update'
+                      - 'scans:delete'
+                      - 'feedback:create'
+                      - 'profile:read'
+                      - 'profile:update'
                 properties:
                   message:
                     type: string
-                    example: 'The password field confirmation does not match.'
+                    example: 'Registered successfully.'
                   status:
                     type: integer
-                    example: 422
-                  errors:
-                    type: array
-                    example:
-                      -
-                        status: 422
-                        message: 'The password field confirmation does not match.'
-                        source: password
-                      -
-                        status: 422
-                        message: 'The password field must be at least 8 characters.'
-                        source: password
-                      -
-                        status: 422
-                        message: 'The password field must contain at least one uppercase and one lowercase letter.'
-                        source: password
-                      -
-                        status: 422
-                        message: 'The password field must contain at least one number.'
-                        source: password
-                    items:
-                      type: object
-                      properties:
-                        status:
-                          type: integer
-                          example: 422
-                        message:
+                    example: 201
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            example: 'Juan Dela Cruz'
+                          email:
+                            type: string
+                            example: farmera@test.com
+                          barangay:
+                            type: string
+                            example: 'Bongabong, Oriental Mindoro'
+                          phone:
+                            type: string
+                            example: '09171234567'
+                          updated_at:
+                            type: string
+                            example: '2026-11-21T04:29:54.000000Z'
+                          created_at:
+                            type: string
+                            example: '2026-11-21T04:29:54.000000Z'
+                          id:
+                            type: integer
+                            example: 24
+                          avatar_url:
+                            type: string
+                            example: null
+                            nullable: true
+                      token:
+                        type: string
+                        example: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL3JlZ2lzdGVyIiwiaWF0IjoxNzk1MjM1Mzk0LCJleHAiOjE3OTc4MjczOTQsIm5iZiI6MTc5NTIzNTM5NCwianRpIjoiQmNZM21zWHNjQXpFVVVQWiIsInN1YiI6IjI0IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.b_tNoQMvXUtMQgVE1aI3_VJmKPVp_Vi8zHQ0bX2Urrs
+                      token_type:
+                        type: string
+                        example: bearer
+                      expires_in:
+                        type: integer
+                        example: 2592000
+                      abilities:
+                        type: array
+                        example:
+                          - 'scans:read'
+                          - 'scans:create'
+                          - 'scans:update'
+                          - 'scans:delete'
+                          - 'feedback:create'
+                          - 'profile:read'
+                          - 'profile:update'
+                        items:
                           type: string
-                          example: 'The password field confirmation does not match.'
-                        source:
-                          type: string
-                          example: password
       tags:
         - Authentication
       requestBody:
@@ -239,30 +264,35 @@ paths:
               properties:
                 name:
                   type: string
-                  description: 'Must not be greater than 255 characters.'
-                  example: b
+                  description: 'Buong pangalan.'
+                  example: 'Juan Dela Cruz'
                 email:
                   type: string
-                  description: 'Must be a valid email address.'
-                  example: zbailey@example.net
+                  description: 'Email (dapat bago).'
+                  example: farmera@test.com
                 password:
                   type: string
-                  description: ''
-                  example: '|]|{+-'
+                  description: 'Hindi bababa sa 8, may malaki at maliit na letra, numero at simbolo.'
+                  example: Farmer@1234
                 barangay:
                   type: string
-                  description: 'Must not be greater than 255 characters.'
-                  example: v
+                  description: Address.
+                  example: 'Bongabong, Oriental Mindoro'
                   nullable: true
                 phone:
                   type: string
-                  description: 'Must not be greater than 20 characters.'
-                  example: dljnikhwaykcmyuw
+                  description: 'Numero ng telepono.'
+                  example: '09171234567'
                   nullable: true
+                password_confirmation:
+                  type: string
+                  description: 'Parehong password.'
+                  example: Farmer@1234
               required:
                 - name
                 - email
                 - password
+                - password_confirmation
       security: []
   /api/v1/login:
     post:
@@ -329,16 +359,16 @@ paths:
               properties:
                 email:
                   type: string
-                  description: 'Must be a valid email address.'
-                  example: gbailey@example.net
+                  description: 'Email ng account.'
+                  example: farmera@test.com
                 password:
                   type: string
-                  description: ''
-                  example: '|]|{+-'
+                  description: Password.
+                  example: Farmer@1234
                 read_only:
                   type: boolean
-                  description: ''
-                  example: true
+                  description: 'true para sa token na pagbasa lang (walang create/update/delete).'
+                  example: false
               required:
                 - email
                 - password
@@ -2444,7 +2474,7 @@ paths:
                 severity:
                   type: string
                   description: ''
-                  example: none
+                  example: moderate
                   enum:
                     - none
                     - low

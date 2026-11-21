@@ -54,8 +54,7 @@ class Handler extends ExceptionHandler
         }
 
         return $errors;
-    }
-
+    }       
     // 404: walang ganitong model sa database
     private function handleModelNotFound(ModelNotFoundException $exception): array
     {

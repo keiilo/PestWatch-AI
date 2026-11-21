@@ -169,6 +169,25 @@ return [
         'overrides' => [
             // Totoong URL sa Postman (hindi ang dynamic na URL ng docs page). Palitan ang baseUrl variable kung iba ang IP.
             'variable.0.value' => env('SCRIBE_BASE_URL', env('APP_URL', 'http://localhost:8000')),
+            // {{token}}: kusang napupunan pagka-login/register/refresh (tingnan ang 'event' sa ibaba)
+            'variable.1' => ['id' => 'token', 'key' => 'token', 'type' => 'string', 'value' => ''],
+            'auth' => ['type' => 'bearer', 'bearer' => [['key' => 'token', 'value' => '{{token}}', 'type' => 'string']]],
+            // Pagkatapos ng bawat request: kapag may data.token sa sagot, i-save sa {{token}}
+            'event' => [[
+                'listen' => 'test',
+                'script' => [
+                    'type' => 'text/javascript',
+                    'exec' => [
+                        'try {',
+                        '  const body = pm.response.json();',
+                        '  if (body && body.data && body.data.token) {',
+                        "    pm.collectionVariables.set('token', body.data.token);",
+                        "    console.log('PestWatch: na-save ang token');",
+                        '  }',
+                        '} catch (e) {}',
+                    ],
+                ],
+            ]],
         ],
     ],
 
