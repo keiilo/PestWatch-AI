@@ -16,6 +16,7 @@ import {
 import { PasswordChecklist } from '@/components/PasswordChecklist';
 import { TextField } from '@/components/TextField';
 import { errorMessage, useAuth } from '@/context/AuthContext';
+import { useSocialLogin } from '@/hooks/useSocialLogin';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors, makeStyles } from '@/theme';
@@ -74,11 +75,8 @@ export default function RegisterScreen() {
     }
   }
 
-  // Google at Facebook: hindi pa naka-set up (kailangan ng OAuth client ID).
-  function socialLogin(provider: 'google' | 'facebook') {
-    const name = provider === 'google' ? 'Google' : 'Facebook';
-    appAlert(name, t('auth.socialSoon', { provider: name }));
-  }
+  // Continue with Google (Android app) at Facebook (hindi pa available)
+  const social = useSocialLogin();
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -141,7 +139,7 @@ export default function RegisterScreen() {
           <AppButton title={t('register.button')} onPress={onSubmit} loading={busy} />
 
           <OrDivider />
-          <SocialButtons onPress={socialLogin} />
+          <SocialButtons onPress={social.onPress} />
 
           <SafeNote />
 

@@ -53,6 +53,8 @@ export const hil: Dict = {
   'auth.safeTitle': 'Luwas ang imo datos',
   'auth.safeBody': 'Naka-encrypt ang imo password kag luwas nga natipigan ang imo login sa sini nga telepono.',
   'auth.socialSoon': 'Indi pa magamit ang pag-log in paagi sa {provider}. Gamita anay ang imo email.',
+  'auth.googleAppOnly': 'Nagaobra ang Google sign-in sa na-install nga PestWatch AI app para sa Android. Gamita anay ang imo email.',
+  'auth.googleFailed': 'Wala nakapag-sign in paagi sa Google',
   'forgot.subtitle': 'Ibutang ang imo email kag padalhan ka namon sang 6-digit nga code para mabag-o ang password.',
   'forgot.send': 'Ipadala ang Code',
   'forgot.codeSent': 'Nagpadala kami sang 6-digit nga code sa {email}. Ma-expire ini sa 15 ka minuto.',

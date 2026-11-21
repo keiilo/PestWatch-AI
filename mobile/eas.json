@@ -12,6 +12,9 @@
       },
       "ios": {
         "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1065586056559-a2c78c09jksfhf566ge98h0qa8pcqa39.apps.googleusercontent.com"
       }
     },
     "demo": {
@@ -23,8 +26,9 @@
         "simulator": false
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://10.173.8.167:8000/api/v1",
-        "EXPO_PUBLIC_AI_URL": "http://10.173.8.167:8001"
+        "EXPO_PUBLIC_API_URL": "http://192.168.1.204:8000/api/v1",
+        "EXPO_PUBLIC_AI_URL": "http://192.168.1.204:8001",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1065586056559-a2c78c09jksfhf566ge98h0qa8pcqa39.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -34,7 +38,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://CHANGE-ME.example.com/api/v1",
-        "EXPO_PUBLIC_AI_URL": "https://CHANGE-ME.example.com/ai"
+        "EXPO_PUBLIC_AI_URL": "https://CHANGE-ME.example.com/ai",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1065586056559-a2c78c09jksfhf566ge98h0qa8pcqa39.apps.googleusercontent.com"
       }
     },
     "production-apk": {

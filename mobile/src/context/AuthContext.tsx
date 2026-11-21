@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 import { api, setAuthToken, setUnauthorizedHandler } from '@/api';
 import { translate } from '@/i18n/LanguageContext';
+import { getGoogleIdToken, signOutGoogle } from '@/googleAuth';
 import { unregisterPush } from '@/pushNotifications';
 import { loadServerHost } from '@/server';
 import { clearRememberedEmail, clearToken, getToken, saveRememberedEmail } from '@/storage';
@@ -30,6 +31,8 @@ type AuthContextValue = {
   loading: boolean;
   login: (email: string, password: string, remember?: boolean) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
+  // Continue with Google (Android APK). false kapag kinansela ang pagpili ng account.
+  loginWithGoogle: () => Promise<boolean>;
   logout: () => Promise<void>;
   updateUser: (user: User) => void;
   // true pagkatapos mag-register: ipapakita muna ang onboarding bago ang Home
@@ -130,9 +133,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await applySession(res.data.data.token, res.data.data.user);
   }
 
+  async function loginWithGoogle(): Promise<boolean> {
+    const idToken = await getGoogleIdToken();
+    if (!idToken) {
+      return false;
+    }
+    const res = await api.post('/auth/google', { id_token: idToken });
+    // Bagong account mula sa Google: onboarding at app tour, gaya ng Register
+    if (res.data.data.is_new) {
+      setOnboarding(true);
+      setTourPending(true);
+    }
+    await applySession(res.data.data.token, res.data.data.user);
+    return true;
+  }
+
   async function logout() {
     // Bago ang logout (kailangan pa ang token): huwag nang padalhan ng push ang phone na ito
     await unregisterPush();
+    await signOutGoogle();
     try {
       await api.post('/logout');
     } catch {
@@ -160,7 +179,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, login, register, logout, updateUser, onboarding, finishOnboarding, tourPending, finishTour }}
+      value={{
+        user,
+        token,
+        loading,
+        login,
+        register,
+        loginWithGoogle,
+        logout,
+        updateUser,
+        onboarding,
+        finishOnboarding,
+        tourPending,
+        finishTour,
+      }}
     >
       {children}
     </AuthContext.Provider>

@@ -53,6 +53,8 @@ export const bcl: Dict = {
   'auth.safeTitle': 'Ligtas an saimong datos',
   'auth.safeBody': 'Naka-encrypt an saimong password asin ligtas na naitago an saimong login sa teleponong ini.',
   'auth.socialSoon': 'Dai pa magagamit an pag-log in paagi sa {provider}. Gamiton muna an saimong email.',
+  'auth.googleAppOnly': 'Nagagamit an Google sign-in sa naka-install na PestWatch AI app para sa Android. Gamiton muna an saimong email.',
+  'auth.googleFailed': 'Dai nakapag-sign in gamit an Google',
   'forgot.subtitle': 'Ilaag an saimong email asin padarahan ka mi nin 6-digit na code tanganing mabago an password.',
   'forgot.send': 'Ipadara an Code',
   'forgot.codeSent': 'Nagpadara kami nin 6-digit na code sa {email}. Ma-expire ini sa laog nin 15 minutos.',

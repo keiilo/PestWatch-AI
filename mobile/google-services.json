@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1065586056559",
+    "project_id": "pestwatch-ai-2026",
+    "storage_bucket": "pestwatch-ai-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1065586056559:android:0ab930aa4223ee90321c9a",
+        "android_client_info": {
+          "package_name": "ph.edu.minsu.pestwatch"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1065586056559-3pejtupi61tl8g88p5jn89tph1o6nu7g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "ph.edu.minsu.pestwatch",
+            "certificate_hash": "366fa1231ef1aa8be88359fcc7fcf6743b269b8b"
+          }
+        },
+        {
+          "client_id": "1065586056559-a2c78c09jksfhf566ge98h0qa8pcqa39.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC8RoimNAXNVNkn1TAzzUH7S1zoZPRJD8s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1065586056559-a2c78c09jksfhf566ge98h0qa8pcqa39.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

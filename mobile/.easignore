@@ -1,0 +1,36 @@
+# Ano ang HINDI ia-upload sa EAS Build (APK). Kapag may .easignore, hindi na ginagamit ang .gitignore,
+# kaya nandito rin ang mga dependency folder. Ang app lang (mobile/) ang kailangan ng build.
+
+# Ibang bahagi ng project (hindi kailangan ng app)
+backend/
+ai-service/
+ai-training/
+deploy/
+
+# Dependencies at cache (ini-install ulit ng EAS)
+node_modules/
+.venv/
+vendor/
+.expo/
+dist/
+web-build/
+
+# Secrets: huwag kailanman i-upload
+*firebase-adminsdk*.json
+*service-account*.json
+.env
+.env.*
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# Iba pa
+.git/
+.claude/
+.vscode/
+.freebuff/
+*.log
+.DS_Store

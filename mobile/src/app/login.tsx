@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { appAlert } from '@/components/AppDialog';
 import { AppButton } from '@/components/AppButton';
 import {
   AuthBackdrop,
@@ -16,6 +15,7 @@ import {
 } from '@/components/AuthParts';
 import { TextField } from '@/components/TextField';
 import { errorMessage, useAuth } from '@/context/AuthContext';
+import { useSocialLogin } from '@/hooks/useSocialLogin';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors, makeStyles, TOUCH_TARGET, useColors } from '@/theme';
@@ -85,11 +85,8 @@ export default function LoginScreen() {
     }
   }
 
-  // Google at Facebook: hindi pa naka-set up (kailangan ng OAuth client ID).
-  function socialLogin(provider: 'google' | 'facebook') {
-    const name = provider === 'google' ? 'Google' : 'Facebook';
-    appAlert(name, t('auth.socialSoon', { provider: name }));
-  }
+  // Continue with Google (Android app) at Facebook (hindi pa available)
+  const social = useSocialLogin();
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -152,7 +149,7 @@ export default function LoginScreen() {
           <AppButton title={t('login.button')} onPress={onSubmit} loading={busy} />
 
           <OrDivider />
-          <SocialButtons onPress={socialLogin} />
+          <SocialButtons onPress={social.onPress} />
 
           <SafeNote />
 

@@ -53,6 +53,8 @@ export const war: Dict = {
   'auth.safeTitle': 'Luwas an imo datos',
   'auth.safeBody': 'Naka-encrypt an imo password ngan luwas nga natipig an imo login hini nga telepono.',
   'auth.socialSoon': 'Diri pa magamit an pag-log in pinaagi han {provider}. Gamita anay an imo email.',
+  'auth.googleAppOnly': 'Nagana an Google sign-in ha naka-install nga PestWatch AI app para ha Android. Gamita anay an imo email.',
+  'auth.googleFailed': 'Waray nakapag-sign in gamit an Google',
   'forgot.subtitle': 'Ibutang an imo email ngan papadad-an ka namon hin 6-digit nga code basi mabalyuan an password.',
   'forgot.send': 'Ipadara an Code',
   'forgot.codeSent': 'Nagpadara kami hin 6-digit nga code ha {email}. Ma-expire ini ha 15 ka minuto.',

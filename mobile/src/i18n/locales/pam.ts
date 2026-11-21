@@ -53,6 +53,8 @@ export const pam: Dict = {
   'auth.safeTitle': 'Ligtas ing kekang datos',
   'auth.safeBody': 'Naka-encrypt ing password mu at ligtas yang me-save ing login mu king telepono a iti.',
   'auth.socialSoon': 'Ali pa malyaring mag-log in gamit ing {provider}. Gamitan me pamu ing email mu.',
+  'auth.googleAppOnly': 'Gagana ya ing Google sign-in king naka-install a PestWatch AI app para king Android. Gamitan me pa ing email mu.',
+  'auth.googleFailed': 'E meka sign in kapamilatan ning Google',
   'forgot.subtitle': 'Ibie me ing email mu at padalan da kang 6-digit a code ban asalian ing password.',
   'forgot.send': 'Ipadala ing Code',
   'forgot.codeSent': 'Mipadala kami 6-digit a code king {email}. Mag-expire ya king 15 minutu.',

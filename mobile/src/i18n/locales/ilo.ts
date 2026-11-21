@@ -53,6 +53,8 @@ export const ilo: Dict = {
   'auth.safeTitle': 'Natalged ti datosmo',
   'auth.safeBody': 'Naka-encrypt ti passwordmo ken natalged a naidulin ti loginmo iti daytoy a telepono.',
   'auth.socialSoon': 'Saan pay a magun-od ti panagserrek babaen ti {provider}. Usarem pay ti emailmo.',
+  'auth.googleAppOnly': 'Agandar ti Google sign-in iti naka-install a PestWatch AI app para iti Android. Usarem pay laeng ti emailmo.',
+  'auth.googleFailed': 'Saan a nakapag-sign in babaen ti Google',
   'forgot.subtitle': 'Ikabil ti emailmo ket mangipatulodkami iti 6-digit a code tapno mabaliwan ti password.',
   'forgot.send': 'Ipatulod ti Code',
   'forgot.codeSent': 'Nangipatulodkami iti 6-digit a code iti {email}. Ag-expire daytoy iti 15 a minuto.',

@@ -40,6 +40,12 @@ return [
         'mock' => env('AI_MOCK', false),
     ],
 
+    // Continue with Google: Web client ID(s) ng Google OAuth (comma-separated). Kapag blangko: naka-off.
+    'google' => [
+        'client_ids' => env('GOOGLE_CLIENT_IDS', ''),
+        'tokeninfo_url' => env('GOOGLE_TOKENINFO_URL', 'https://oauth2.googleapis.com/tokeninfo'),
+    ],
+
     // Push notifications sa pamamagitan ng Expo (kailangan ng internet ang server)
     'expo' => [
         'push_enabled' => env('EXPO_PUSH_ENABLED', true),

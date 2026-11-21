@@ -16,11 +16,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { appAlert } from '@/components/AppDialog';
 import { AppButton } from '@/components/AppButton';
 import { AuthBackdrop, AuthTopBar } from '@/components/AuthParts';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { MASCOT, MASCOT_RATIO } from '@/components/Logo';
+import { useSocialLogin } from '@/hooks/useSocialLogin';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { centered } from '@/layout';
 import { colors, makeStyles, radius, useColors } from '@/theme';
@@ -83,10 +83,8 @@ export default function WelcomeScreen() {
     transform: [{ translateY: float.value }],
   }));
 
-  // Google at Facebook: hindi pa naka-set up (kailangan ng OAuth client ID), gaya sa Login.
-  function socialLogin(name: string) {
-    appAlert(name, t('auth.socialSoon', { provider: name }));
-  }
+  // Continue with Google (Android app) at Facebook (hindi pa available), gaya sa Login
+  const social = useSocialLogin();
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -139,7 +137,7 @@ export default function WelcomeScreen() {
               <Animated.View key={p.id} entering={enter(5 + i)}>
                 <Pressable
                   style={({ pressed }) => [styles.social, pressed && styles.pressed]}
-                  onPress={() => socialLogin(p.name)}
+                  onPress={() => social.onPress(p.id)}
                   accessibilityRole="button"
                 >
                   {p.id === 'google' ? (

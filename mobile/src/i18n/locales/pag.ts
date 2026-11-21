@@ -53,6 +53,8 @@ export const pag: Dict = {
   'auth.safeTitle': 'Maligen so datos mo',
   'auth.safeBody': 'Naka-encrypt so password mo tan maligen ya asave so login mo ed telepono ya ia.',
   'auth.socialSoon': 'Ag-ni nausar so pan-log in ya usar so {provider}. Usaren pa so email mo.',
+  'auth.googleAppOnly': 'Ontrabaho so Google sign-in ed naka-install ya PestWatch AI app para ed Android. Usaren mo nin so email mo.',
+  'auth.googleFailed': 'Ag nakapag-sign in ed Google',
   'forgot.subtitle': 'Iyan so email mo tan mangipaabot kami na 6-digit ya code pian nasalatan so password.',
   'forgot.send': 'Ipaabot so Code',
   'forgot.codeSent': 'Nangipaabot kami na 6-digit ya code ed {email}. Ag-expire ya ed 15 minuto.',
