@@ -1,12 +1,25 @@
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { DialogHost } from '@/components/AppDialog';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { ThemeProvider, useColors, useTheme } from '@/theme';
+
+// Manatili ang native splash hanggang handa na ang animated na intro (AnimatedSplash)
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+// Startup animation isang beses bawat pagbukas ng app, bago ang Get Started / Login
+function StartupIntro() {
+  const { loading } = useAuth();
+  const [done, setDone] = useState(false);
+  const finish = useCallback(() => setDone(true), []);
+  return done ? null : <AnimatedSplash ready={!loading} onDone={finish} />;
+}
 
 function RootNavigator() {
   const { token, loading, onboarding } = useAuth();
@@ -54,6 +67,8 @@ export default function RootLayout() {
             <RootNavigator />
             {/* Lahat ng pop-up (hal. Log out?) ay dito ipinapakita, sa loob ng app */}
             <DialogHost />
+            {/* Nasa ibabaw ng lahat hanggang matapos ang intro */}
+            <StartupIntro />
           </AuthProvider>
         </LanguageProvider>
       </ThemeProvider>
