@@ -23,9 +23,10 @@ class AppNotification extends Notification
     {
     }
 
+    // database: para sa 🔔 sa app; ExpoPushChannel: push sa phone kahit nakasara ang app
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', ExpoPushChannel::class];
     }
 
     public function toArray(object $notifiable): array

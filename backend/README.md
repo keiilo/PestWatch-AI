@@ -3,7 +3,7 @@
 REST API for the PestWatch AI app: authentication, scans (with the AI service), pests and IPM recommendations, notifications, user management and the audit trail.
 
 - **Stack:** PHP 8.3+, Laravel 13, MySQL (or SQLite), JWT (`php-open-source-saver/jwt-auth`), Scribe
-- **Base path:** `/api/v1` (39 endpoints)
+- **Base path:** `/api/v1` (41 endpoints)
 - **API docs:** `/docs` (Scribe), `/docs.postman` (Postman collection), `/docs.openapi` (OpenAPI)
 
 Setup is in the [main README](../README.md#2-backend); server deployment is in [DEPLOY.md](../DEPLOY.md).
@@ -81,6 +81,7 @@ php artisan test
 | `ApiSecurityTest` | bcrypt, HTTP-only JWT cookie, cookie auth, logout, rate limits (429), audit logging, manager-only audit logs |
 | `AuditTrailTest` | session logs, archive/unarchive, cascaded deletes, notification actions |
 | `IdempotencyTest` | one scan per key, no key, different body (422), invalid key (400) |
+| `PushNotificationTest` | register/remove push token, push in the phone's language, no push without a phone, uninstalled phone removed, push failure does not break requests |
 | `PestLanguageTest` | default Filipino, English content, fallback, completeness of every language file |
 
 ## API docs

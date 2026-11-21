@@ -274,3 +274,147 @@ endpoints:
     controller: null
     method: null
     route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/push-tokens
+    metadata:
+      custom: []
+      groupName: Notifications
+      groupDescription: |-
+
+        Pag-register ng phone para sa push notifications (kahit nakasara ang app).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Register a push token'
+      description: |-
+        Ise-save ang Expo push token ng phone at ang wika ng app. Kapag naka-register na ang token
+        (hal. ibang user ang huling gumamit ng phone), ililipat ito sa kasalukuyang user.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: fil
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      token:
+        custom: []
+        name: token
+        description: 'Expo push token ng phone.'
+        required: true
+        example: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      locale:
+        custom: []
+        name: locale
+        description: 'Wika ng app (en, fil, ceb, ilo, hil, bcl, war, pam, pag).'
+        required: false
+        example: fil
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      platform:
+        custom: []
+        name: platform
+        description: 'ios o android.'
+        required: false
+        example: ios
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      token: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]'
+      locale: fil
+      platform: ios
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: api/v1/push-tokens
+    metadata:
+      custom: []
+      groupName: Notifications
+      groupDescription: |-
+
+        Pag-register ng phone para sa push notifications (kahit nakasara ang app).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Remove a push token'
+      description: 'Tinatawag sa logout, para hindi na makatanggap ng push ang phone na ito.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_JWT_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: fil
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      token:
+        custom: []
+        name: token
+        description: 'Expo push token ng phone.'
+        required: true
+        example: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      token: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated","status":401,"errors":[{"status":401,"message":"Unauthenticated","source":""}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

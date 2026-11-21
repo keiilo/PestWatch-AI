@@ -40,6 +40,12 @@ return [
         'mock' => env('AI_MOCK', false),
     ],
 
+    // Push notifications sa pamamagitan ng Expo (kailangan ng internet ang server)
+    'expo' => [
+        'push_enabled' => env('EXPO_PUSH_ENABLED', true),
+        'push_url' => env('EXPO_PUSH_URL', 'https://exp.host/--/api/v2/push/send'),
+    ],
+
     // Unang manager account na gagawin ng ManagerSeeder (sa server: itakda sa .env, matibay na password)
     'manager' => [
         'email' => env('MANAGER_EMAIL', 'manager@manager.com'),

@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 import { api, setAuthToken, setUnauthorizedHandler } from '@/api';
 import { translate } from '@/i18n/LanguageContext';
+import { unregisterPush } from '@/pushNotifications';
 import { loadServerHost } from '@/server';
 import { clearRememberedEmail, clearToken, getToken, saveRememberedEmail } from '@/storage';
 
@@ -130,6 +131,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function logout() {
+    // Bago ang logout (kailangan pa ang token): huwag nang padalhan ng push ang phone na ito
+    await unregisterPush();
     try {
       await api.post('/logout');
     } catch {

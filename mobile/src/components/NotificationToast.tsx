@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@/api';
 import { AppNotification, LOOK, useNotificationMessage } from '@/components/NotificationSheet';
 import { ensureNotificationPermission, showPhoneNotification } from '@/phoneNotifications';
+import { isPushActive } from '@/pushNotifications';
 import { colors, makeStyles, radius, useColors } from '@/theme';
 
 // Gaano kadalas titingnan ang bagong notification, at gaano katagal ipapakita ang pop-up
@@ -62,6 +63,10 @@ export function NotificationToast() {
       }
       if (newest && newest.id !== lastSeenId.current && !newest.read) {
         lastSeenId.current = newest.id;
+        // Naka-register sa push: ang push na mismo ang banner sa phone (iwas doble)
+        if (isPushActive()) {
+          return;
+        }
         // Notification ng mismong phone; kapag walang permission, ang pop-up sa loob ng app na lang
         const { title, body } = message(newest);
         const shown = await showPhoneNotification(title, body, {

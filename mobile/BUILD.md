@@ -47,9 +47,14 @@ npx eas-cli@latest build -p android --profile demo
 
 Before using it: laptop and phone on the same Wi-Fi, MySQL running, backend and AI service started, and the Windows Firewall allowing ports 8000 and 8001. If the laptop's IP changes, the app's gear icon (Welcome/Login screen) can point it to the new IP without rebuilding.
 
-## Push notifications (after deployment)
+## Push notifications
 
-Notifications now reach the phone while the app is in use. Notifications while the app is closed need remote push: an Expo push token saved on the backend, the Expo Push API, and Firebase (FCM) credentials for Android in EAS. Remote push does not work in Expo Go on Android, only in a built app.
+The app registers its Expo push token with the backend (`POST /push-tokens`), and the backend sends each new notification through the Expo Push API, so it arrives even when the app is closed.
+
+1. `npx eas-cli@latest init` adds `extra.eas.projectId` to `app.json` (needed for the push token).
+2. **iPhone:** works in Expo Go and in builds.
+3. **Android:** works only in a built APK (not Expo Go). Add Firebase credentials once: create a Firebase project, add an Android app with package `ph.edu.minsu.pestwatch`, download `google-services.json` into `mobile/`, set `"googleServicesFile": "./google-services.json"` under `android` in `app.json`, then upload the FCM V1 service account key with `npx eas-cli@latest credentials` (Android > Push Notifications).
+4. The backend needs internet access to reach `exp.host`.
 
 ## iPhone
 

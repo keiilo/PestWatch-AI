@@ -164,95 +164,46 @@ paths:
           schema:
             type: string
       responses:
-        201:
+        422:
           description: ''
           content:
             application/json:
               schema:
                 type: object
                 example:
-                  message: 'Registered successfully.'
-                  status: 201
-                  data:
-                    user:
-                      name: 'Juan Dela Cruz'
-                      email: farmera@test.com
-                      barangay: 'Bongabong, Oriental Mindoro'
-                      phone: '09171234567'
-                      updated_at: '2026-11-21T04:29:54.000000Z'
-                      created_at: '2026-11-21T04:29:54.000000Z'
-                      id: 24
-                      avatar_url: null
-                    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL3JlZ2lzdGVyIiwiaWF0IjoxNzk1MjM1Mzk0LCJleHAiOjE3OTc4MjczOTQsIm5iZiI6MTc5NTIzNTM5NCwianRpIjoiQmNZM21zWHNjQXpFVVVQWiIsInN1YiI6IjI0IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.b_tNoQMvXUtMQgVE1aI3_VJmKPVp_Vi8zHQ0bX2Urrs
-                    token_type: bearer
-                    expires_in: 2592000
-                    abilities:
-                      - 'scans:read'
-                      - 'scans:create'
-                      - 'scans:update'
-                      - 'scans:delete'
-                      - 'feedback:create'
-                      - 'profile:read'
-                      - 'profile:update'
+                  message: 'The email has already been taken.'
+                  status: 422
+                  errors:
+                    -
+                      status: 422
+                      message: 'The email has already been taken.'
+                      source: email
                 properties:
                   message:
                     type: string
-                    example: 'Registered successfully.'
+                    example: 'The email has already been taken.'
                   status:
                     type: integer
-                    example: 201
-                  data:
-                    type: object
-                    properties:
-                      user:
-                        type: object
-                        properties:
-                          name:
-                            type: string
-                            example: 'Juan Dela Cruz'
-                          email:
-                            type: string
-                            example: farmera@test.com
-                          barangay:
-                            type: string
-                            example: 'Bongabong, Oriental Mindoro'
-                          phone:
-                            type: string
-                            example: '09171234567'
-                          updated_at:
-                            type: string
-                            example: '2026-11-21T04:29:54.000000Z'
-                          created_at:
-                            type: string
-                            example: '2026-11-21T04:29:54.000000Z'
-                          id:
-                            type: integer
-                            example: 24
-                          avatar_url:
-                            type: string
-                            example: null
-                            nullable: true
-                      token:
-                        type: string
-                        example: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL3JlZ2lzdGVyIiwiaWF0IjoxNzk1MjM1Mzk0LCJleHAiOjE3OTc4MjczOTQsIm5iZiI6MTc5NTIzNTM5NCwianRpIjoiQmNZM21zWHNjQXpFVVVQWiIsInN1YiI6IjI0IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.b_tNoQMvXUtMQgVE1aI3_VJmKPVp_Vi8zHQ0bX2Urrs
-                      token_type:
-                        type: string
-                        example: bearer
-                      expires_in:
-                        type: integer
-                        example: 2592000
-                      abilities:
-                        type: array
-                        example:
-                          - 'scans:read'
-                          - 'scans:create'
-                          - 'scans:update'
-                          - 'scans:delete'
-                          - 'feedback:create'
-                          - 'profile:read'
-                          - 'profile:update'
-                        items:
+                    example: 422
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 422
+                        message: 'The email has already been taken.'
+                        source: email
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 422
+                        message:
                           type: string
+                          example: 'The email has already been taken.'
+                        source:
+                          type: string
+                          example: email
       tags:
         - Authentication
       requestBody:
@@ -308,46 +259,104 @@ paths:
           schema:
             type: string
       responses:
-        401:
+        200:
           description: ''
           content:
             application/json:
               schema:
                 type: object
                 example:
-                  message: 'Mali ang email o password.'
-                  status: 401
-                  errors:
-                    -
-                      status: 401
-                      message: 'Mali ang email o password.'
-                      source: ''
+                  message: 'Login successful.'
+                  status: 200
+                  data:
+                    user:
+                      id: 25
+                      name: 'Farmer A'
+                      email: farmera@test.com
+                      email_verified_at: null
+                      barangay: Bongabong
+                      phone: null
+                      is_manager: false
+                      created_at: '2026-11-21T04:34:43.000000Z'
+                      updated_at: '2026-11-21T04:42:56.000000Z'
+                      avatar_url: 'http://192.168.1.204:8000/storage/avatars/h7EGlvGmf34TqK1Zf0PIHOoJTSAJN3DBFVu1b4Xm.jpg'
+                    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1Mjc1MDEyLCJleHAiOjE3OTc4NjcwMTIsIm5iZiI6MTc5NTI3NTAxMiwianRpIjoiMkJ3T21WZ204SDNPc3gyayIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.bhE81ae6NvchbpyGdZCM4tCrwrbvFBBZaPIV1aW69CU
+                    token_type: bearer
+                    expires_in: 2592000
+                    abilities:
+                      - 'scans:read'
+                      - 'scans:create'
+                      - 'scans:update'
+                      - 'scans:delete'
+                      - 'feedback:create'
+                      - 'profile:read'
+                      - 'profile:update'
                 properties:
                   message:
                     type: string
-                    example: 'Mali ang email o password.'
+                    example: 'Login successful.'
                   status:
                     type: integer
-                    example: 401
-                  errors:
-                    type: array
-                    example:
-                      -
-                        status: 401
-                        message: 'Mali ang email o password.'
-                        source: ''
-                    items:
-                      type: object
-                      properties:
-                        status:
-                          type: integer
-                          example: 401
-                        message:
+                    example: 200
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            example: 25
+                          name:
+                            type: string
+                            example: 'Farmer A'
+                          email:
+                            type: string
+                            example: farmera@test.com
+                          email_verified_at:
+                            type: string
+                            example: null
+                            nullable: true
+                          barangay:
+                            type: string
+                            example: Bongabong
+                          phone:
+                            type: string
+                            example: null
+                            nullable: true
+                          is_manager:
+                            type: boolean
+                            example: false
+                          created_at:
+                            type: string
+                            example: '2026-11-21T04:34:43.000000Z'
+                          updated_at:
+                            type: string
+                            example: '2026-11-21T04:42:56.000000Z'
+                          avatar_url:
+                            type: string
+                            example: 'http://192.168.1.204:8000/storage/avatars/h7EGlvGmf34TqK1Zf0PIHOoJTSAJN3DBFVu1b4Xm.jpg'
+                      token:
+                        type: string
+                        example: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1Mjc1MDEyLCJleHAiOjE3OTc4NjcwMTIsIm5iZiI6MTc5NTI3NTAxMiwianRpIjoiMkJ3T21WZ204SDNPc3gyayIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.bhE81ae6NvchbpyGdZCM4tCrwrbvFBBZaPIV1aW69CU
+                      token_type:
+                        type: string
+                        example: bearer
+                      expires_in:
+                        type: integer
+                        example: 2592000
+                      abilities:
+                        type: array
+                        example:
+                          - 'scans:read'
+                          - 'scans:create'
+                          - 'scans:update'
+                          - 'scans:delete'
+                          - 'feedback:create'
+                          - 'profile:read'
+                          - 'profile:update'
+                        items:
                           type: string
-                          example: 'Mali ang email o password.'
-                        source:
-                          type: string
-                          example: ''
       tags:
         - Authentication
       requestBody:
@@ -1083,6 +1092,153 @@ paths:
         required: true
         schema:
           type: string
+  /api/v1/push-tokens:
+    post:
+      summary: 'Register a push token'
+      operationId: registerAPushToken
+      description: "Ise-save ang Expo push token ng phone at ang wika ng app. Kapag naka-register na ang token\n(hal. ibang user ang huling gumamit ng phone), ililipat ito sa kasalukuyang user."
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'Expo push token ng phone.'
+                  example: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]'
+                locale:
+                  type: string
+                  description: 'Wika ng app (en, fil, ceb, ilo, hil, bcl, war, pam, pag).'
+                  example: fil
+                  nullable: true
+                platform:
+                  type: string
+                  description: 'ios o android.'
+                  example: ios
+                  nullable: true
+              required:
+                - token
+    delete:
+      summary: 'Remove a push token'
+      operationId: removeAPushToken
+      description: 'Tinatawag sa logout, para hindi na makatanggap ng push ang phone na ito.'
+      parameters:
+        -
+          in: header
+          name: Accept-Language
+          description: ''
+          example: fil
+          schema:
+            type: string
+      responses:
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated
+                  status: 401
+                  errors:
+                    -
+                      status: 401
+                      message: Unauthenticated
+                      source: ''
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                  status:
+                    type: integer
+                    example: 401
+                  errors:
+                    type: array
+                    example:
+                      -
+                        status: 401
+                        message: Unauthenticated
+                        source: ''
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: integer
+                          example: 401
+                        message:
+                          type: string
+                          example: Unauthenticated
+                        source:
+                          type: string
+                          example: ''
+      tags:
+        - Notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'Expo push token ng phone.'
+                  example: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]'
+              required:
+                - token
   /api/v1/pests:
     get:
       summary: 'List pests'
@@ -2474,7 +2630,7 @@ paths:
                 severity:
                   type: string
                   description: ''
-                  example: moderate
+                  example: low
                   enum:
                     - none
                     - low

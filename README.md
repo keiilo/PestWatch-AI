@@ -32,7 +32,7 @@
 
 PestWatch AI is a mobile application that helps eggplant farmers in Roxas, Oriental Mindoro identify pests and diseases from a photo. The farmer takes a picture of a leaf, fruit or shoot. The AI identifies the problem, measures the crop damage, and the app gives Integrated Pest Management (IPM) recommendations in the farmer's own language.
 
-> **Project status:** feature-complete capstone system. All 39 API endpoints and 26 backend tests pass. The AI model (v3) is fine-tuned on the team's own field photos; see [AI Model](#ai-model) for its accuracy and limits.
+> **Project status:** feature-complete capstone system. All 41 API endpoints and 32 backend tests pass. The AI model (v3) is fine-tuned on the team's own field photos; see [AI Model](#ai-model) for its accuracy and limits.
 
 ## Documentation
 
@@ -67,7 +67,8 @@ PestWatch AI is a mobile application that helps eggplant farmers in Roxas, Orien
 ### History and notifications
 - Scan history with search, filters (date, severity, archived) and pagination
 - Swipe or long-press a scan to archive or delete it
-- Notifications (scan ready, high severity, recommendations saved, welcome, password changed) with a bell, a pop-up banner inside the app, and a phone notification while the app is in use
+- Notifications (scan ready, high severity, recommendations saved, welcome, password changed) with a bell and a pop-up banner inside the app
+- **Push notifications** through Expo Push, in the phone's app language, that arrive even when the app is closed; tapping one opens the scan result
 
 ### Assistant, account and onboarding
 - PestWatch Assistant: an FAQ chatbot opened from a draggable floating mascot
@@ -255,7 +256,7 @@ See [mobile/BUILD.md](mobile/BUILD.md) for the build profiles and the iOS requir
 
 ## API Endpoints
 
-All 39 endpoints are under `/api/v1`. See `/docs` for the full reference and [POSTMAN_TESTING.md](POSTMAN_TESTING.md) for testing them.
+All 41 endpoints are under `/api/v1`. See `/docs` for the full reference and [POSTMAN_TESTING.md](POSTMAN_TESTING.md) for testing them.
 
 | Area | Endpoints |
 |---|---|
@@ -264,7 +265,7 @@ All 39 endpoints are under `/api/v1`. See `/docs` for the full reference and [PO
 | Scans | `GET/POST /scans`, `GET/PUT/PATCH/DELETE /scans/{id}`, `GET /scans/{id}/detections`, `PATCH /scans/{id}/severity`, `PATCH /scans/{id}/archive`, `PATCH /scans/{id}/unarchive`, `POST /scans/{id}/save-recommendations` |
 | Scan feedback | `GET/POST /scans/{id}/feedback` |
 | Pests | `GET /pests`, `GET /pests/{id}`, `GET /pests/{id}/recommendations` |
-| Notifications | `GET /notifications`, `PATCH /notifications/{id}/read`, `POST /notifications/read-all`, `DELETE /notifications/{id}`, `DELETE /notifications` |
+| Notifications | `GET /notifications`, `PATCH /notifications/{id}/read`, `POST /notifications/read-all`, `DELETE /notifications/{id}`, `DELETE /notifications`, `POST/DELETE /push-tokens` |
 | User scans | `GET /users/{id}/scans`, `GET/DELETE /users/{id}/scans/{scanId}` |
 | Users (manager) | `GET/POST /users`, `GET/PUT/PATCH/DELETE /users/{id}` |
 | Audit trail (manager) | `GET /audit-logs` (e.g. `?filter[action]=auth.` for session logs) |
@@ -273,7 +274,7 @@ All 39 endpoints are under `/api/v1`. See `/docs` for the full reference and [PO
 
 - The model reaches about 60% on real field photos. Treat every result as preliminary and confirm it with the Municipal Agriculture Office. More field photos (especially `not_eggplant` and healthy fruit) will improve it.
 - Only the classes above are recognized. Other problems, such as mealybugs, show as "Not recognized"; some non-eggplant objects or plants can still be misread.
-- Notifications reach the phone while the app is open or recently used. Push notifications while the app is closed need Expo Push and Firebase after deployment.
+- Push notifications need an EAS project ID in `mobile/app.json` (`npx eas-cli init`) and internet on the server. On Android they work only in a built APK with Firebase (FCM) credentials, not in Expo Go. Without them the app falls back to local notifications while it is open.
 - In development the app works only on the same Wi-Fi as the computer running the servers. Use the deployed server ([DEPLOY.md](DEPLOY.md)) elsewhere.
 - Google and Facebook login buttons are placeholders. They need OAuth setup, an HTTPS domain and a development build.
 - Translations into the regional languages should be reviewed by native speakers.

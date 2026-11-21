@@ -7,6 +7,8 @@ import { TourProvider, useAppTour } from '@/components/AppTour';
 import { ChatBubble } from '@/components/ChatBubble';
 import { NotificationToast } from '@/components/NotificationToast';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { registerForPush } from '@/pushNotifications';
 import { useColors } from '@/theme';
 
 // Isang Stack ang lahat ng screen, at ang tab bar ay laging nasa ilalim nito.
@@ -27,8 +29,18 @@ export default function TabsLayout() {
         <NotificationToast />
       </View>
       <TourAutoStart />
+      <PushRegistrar />
     </TourProvider>
   );
+}
+
+// Naka-login: i-register ang phone para sa push (ulit kapag pinalitan ang wika, para tama ang wika ng push)
+function PushRegistrar() {
+  const { language } = useLanguage();
+  useEffect(() => {
+    registerForPush();
+  }, [language]);
+  return null;
 }
 
 // Bagong user (kakarehistro lang): simulan ang mini tutorial pagdating sa Home

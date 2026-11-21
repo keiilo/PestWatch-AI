@@ -124,6 +124,12 @@
                                                                                 <li class="tocify-item level-2" data-unique="notifications-DELETEapi-v1-notifications">
                                 <a href="#notifications-DELETEapi-v1-notifications">Delete all notifications</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="notifications-POSTapi-v1-push-tokens">
+                                <a href="#notifications-POSTapi-v1-push-tokens">Register a push token</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="notifications-DELETEapi-v1-push-tokens">
+                                <a href="#notifications-DELETEapi-v1-push-tokens">Remove a push token</a>
+                            </li>
                                                                         </ul>
                             </ul>
                     <ul id="tocify-header-pests" class="tocify-header">
@@ -596,7 +602,7 @@ fetch(url, {
 
 <span id="example-responses-POSTapi-v1-register">
             <blockquote>
-            <p>Example response (201):</p>
+            <p>Example response (422):</p>
         </blockquote>
                 <details class="annotation">
             <summary style="cursor: pointer;">
@@ -607,36 +613,18 @@ content-type: application/json
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 4
 access-control-allow-origin: *
-set-cookie: pestwatch_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL3JlZ2lzdGVyIiwiaWF0IjoxNzk1MjM1Mzk0LCJleHAiOjE3OTc4MjczOTQsIm5iZiI6MTc5NTIzNTM5NCwianRpIjoiQmNZM21zWHNjQXpFVVVQWiIsInN1YiI6IjI0IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.b_tNoQMvXUtMQgVE1aI3_VJmKPVp_Vi8zHQ0bX2Urrs; expires=Mon, 21 Dec 2026 04:29:54 GMT; Max-Age=2592000; path=/; httponly; samesite=strict
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Registered successfully.&quot;,
-    &quot;status&quot;: 201,
-    &quot;data&quot;: {
-        &quot;user&quot;: {
-            &quot;name&quot;: &quot;Juan Dela Cruz&quot;,
-            &quot;email&quot;: &quot;farmera@test.com&quot;,
-            &quot;barangay&quot;: &quot;Bongabong, Oriental Mindoro&quot;,
-            &quot;phone&quot;: &quot;09171234567&quot;,
-            &quot;updated_at&quot;: &quot;2026-11-21T04:29:54.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-11-21T04:29:54.000000Z&quot;,
-            &quot;id&quot;: 24,
-            &quot;avatar_url&quot;: null
-        },
-        &quot;token&quot;: &quot;eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL3JlZ2lzdGVyIiwiaWF0IjoxNzk1MjM1Mzk0LCJleHAiOjE3OTc4MjczOTQsIm5iZiI6MTc5NTIzNTM5NCwianRpIjoiQmNZM21zWHNjQXpFVVVQWiIsInN1YiI6IjI0IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.b_tNoQMvXUtMQgVE1aI3_VJmKPVp_Vi8zHQ0bX2Urrs&quot;,
-        &quot;token_type&quot;: &quot;bearer&quot;,
-        &quot;expires_in&quot;: 2592000,
-        &quot;abilities&quot;: [
-            &quot;scans:read&quot;,
-            &quot;scans:create&quot;,
-            &quot;scans:update&quot;,
-            &quot;scans:delete&quot;,
-            &quot;feedback:create&quot;,
-            &quot;profile:read&quot;,
-            &quot;profile:update&quot;
-        ]
-    }
+    &quot;message&quot;: &quot;The email has already been taken.&quot;,
+    &quot;status&quot;: 422,
+    &quot;errors&quot;: [
+        {
+            &quot;status&quot;: 422,
+            &quot;message&quot;: &quot;The email has already been taken.&quot;,
+            &quot;source&quot;: &quot;email&quot;
+        }
+    ]
 }</code>
  </pre>
     </span>
@@ -851,7 +839,7 @@ fetch(url, {
 
 <span id="example-responses-POSTapi-v1-login">
             <blockquote>
-            <p>Example response (401):</p>
+            <p>Example response (200):</p>
         </blockquote>
                 <details class="annotation">
             <summary style="cursor: pointer;">
@@ -862,18 +850,38 @@ content-type: application/json
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 4
 access-control-allow-origin: *
+set-cookie: pestwatch_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1Mjc1MDEyLCJleHAiOjE3OTc4NjcwMTIsIm5iZiI6MTc5NTI3NTAxMiwianRpIjoiMkJ3T21WZ204SDNPc3gyayIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.bhE81ae6NvchbpyGdZCM4tCrwrbvFBBZaPIV1aW69CU; expires=Mon, 21 Dec 2026 15:30:12 GMT; Max-Age=2592000; path=/; httponly; samesite=strict
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Mali ang email o password.&quot;,
-    &quot;status&quot;: 401,
-    &quot;errors&quot;: [
-        {
-            &quot;status&quot;: 401,
-            &quot;message&quot;: &quot;Mali ang email o password.&quot;,
-            &quot;source&quot;: &quot;&quot;
-        }
-    ]
+    &quot;message&quot;: &quot;Login successful.&quot;,
+    &quot;status&quot;: 200,
+    &quot;data&quot;: {
+        &quot;user&quot;: {
+            &quot;id&quot;: 25,
+            &quot;name&quot;: &quot;Farmer A&quot;,
+            &quot;email&quot;: &quot;farmera@test.com&quot;,
+            &quot;email_verified_at&quot;: null,
+            &quot;barangay&quot;: &quot;Bongabong&quot;,
+            &quot;phone&quot;: null,
+            &quot;is_manager&quot;: false,
+            &quot;created_at&quot;: &quot;2026-11-21T04:34:43.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-21T04:42:56.000000Z&quot;,
+            &quot;avatar_url&quot;: &quot;http://192.168.1.204:8000/storage/avatars/h7EGlvGmf34TqK1Zf0PIHOoJTSAJN3DBFVu1b4Xm.jpg&quot;
+        },
+        &quot;token&quot;: &quot;eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1Mjc1MDEyLCJleHAiOjE3OTc4NjcwMTIsIm5iZiI6MTc5NTI3NTAxMiwianRpIjoiMkJ3T21WZ204SDNPc3gyayIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.bhE81ae6NvchbpyGdZCM4tCrwrbvFBBZaPIV1aW69CU&quot;,
+        &quot;token_type&quot;: &quot;bearer&quot;,
+        &quot;expires_in&quot;: 2592000,
+        &quot;abilities&quot;: [
+            &quot;scans:read&quot;,
+            &quot;scans:create&quot;,
+            &quot;scans:update&quot;,
+            &quot;scans:delete&quot;,
+            &quot;feedback:create&quot;,
+            &quot;profile:read&quot;,
+            &quot;profile:update&quot;
+        ]
+    }
 }</code>
  </pre>
     </span>
@@ -2752,6 +2760,405 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         </form>
 
+                    <h2 id="notifications-POSTapi-v1-push-tokens">Register a push token</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Ise-save ang Expo push token ng phone at ang wika ng app. Kapag naka-register na ang token
+(hal. ibang user ang huling gumamit ng phone), ililipat ito sa kasalukuyang user.</p>
+
+<span id="example-requests-POSTapi-v1-push-tokens">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://192.168.1.204:8000/api/v1/push-tokens" \
+    --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "Accept-Language: fil" \
+    --data "{
+    \"token\": \"ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\",
+    \"locale\": \"fil\",
+    \"platform\": \"ios\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://192.168.1.204:8000/api/v1/push-tokens"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_JWT_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "Accept-Language": "fil",
+};
+
+let body = {
+    "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+    "locale": "fil",
+    "platform": "ios"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-push-tokens">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Unauthenticated&quot;,
+    &quot;status&quot;: 401,
+    &quot;errors&quot;: [
+        {
+            &quot;status&quot;: 401,
+            &quot;message&quot;: &quot;Unauthenticated&quot;,
+            &quot;source&quot;: &quot;&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-push-tokens" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-push-tokens"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-push-tokens"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-push-tokens" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-push-tokens">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-push-tokens" data-method="POST"
+      data-path="api/v1/push-tokens"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-push-tokens', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-push-tokens"
+                    onclick="tryItOut('POSTapi-v1-push-tokens');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-push-tokens"
+                    onclick="cancelTryOut('POSTapi-v1-push-tokens');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-push-tokens"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/push-tokens</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-push-tokens"
+               value="Bearer {YOUR_JWT_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_JWT_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-push-tokens"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-push-tokens"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept-Language</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept-Language"                data-endpoint="POSTapi-v1-push-tokens"
+               value="fil"
+               data-component="header">
+    <br>
+<p>Example: <code>fil</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="token"                data-endpoint="POSTapi-v1-push-tokens"
+               value="ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
+               data-component="body">
+    <br>
+<p>Expo push token ng phone. Example: <code>ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="POSTapi-v1-push-tokens"
+               value="fil"
+               data-component="body">
+    <br>
+<p>Wika ng app (en, fil, ceb, ilo, hil, bcl, war, pam, pag). Example: <code>fil</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>platform</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="platform"                data-endpoint="POSTapi-v1-push-tokens"
+               value="ios"
+               data-component="body">
+    <br>
+<p>ios o android. Example: <code>ios</code></p>
+        </div>
+        </form>
+
+                    <h2 id="notifications-DELETEapi-v1-push-tokens">Remove a push token</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Tinatawag sa logout, para hindi na makatanggap ng push ang phone na ito.</p>
+
+<span id="example-requests-DELETEapi-v1-push-tokens">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://192.168.1.204:8000/api/v1/push-tokens" \
+    --header "Authorization: Bearer {YOUR_JWT_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "Accept-Language: fil" \
+    --data "{
+    \"token\": \"ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://192.168.1.204:8000/api/v1/push-tokens"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_JWT_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "Accept-Language": "fil",
+};
+
+let body = {
+    "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-push-tokens">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Unauthenticated&quot;,
+    &quot;status&quot;: 401,
+    &quot;errors&quot;: [
+        {
+            &quot;status&quot;: 401,
+            &quot;message&quot;: &quot;Unauthenticated&quot;,
+            &quot;source&quot;: &quot;&quot;
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-v1-push-tokens" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-push-tokens"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-push-tokens"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-push-tokens" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-push-tokens">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-push-tokens" data-method="DELETE"
+      data-path="api/v1/push-tokens"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-push-tokens', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-push-tokens"
+                    onclick="tryItOut('DELETEapi-v1-push-tokens');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-push-tokens"
+                    onclick="cancelTryOut('DELETEapi-v1-push-tokens');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-push-tokens"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/push-tokens</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="DELETEapi-v1-push-tokens"
+               value="Bearer {YOUR_JWT_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_JWT_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-push-tokens"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-push-tokens"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept-Language</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept-Language"                data-endpoint="DELETEapi-v1-push-tokens"
+               value="fil"
+               data-component="header">
+    <br>
+<p>Example: <code>fil</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="token"                data-endpoint="DELETEapi-v1-push-tokens"
+               value="ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
+               data-component="body">
+    <br>
+<p>Expo push token ng phone. Example: <code>ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]</code></p>
+        </div>
+        </form>
+
                 <h1 id="pests">Pests</h1>
 
     <p>Listahan ng mga peste, sakit at depekto na kayang makita ng AI.</p>
@@ -3486,7 +3893,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=b"\
     --form "barangay=n"\
     --form "phone=gzmiyvdljnikhway"\
-    --form "avatar=@C:\Users\Administrator\AppData\Local\Temp\phpACE7.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\Administrator\AppData\Local\Temp\php36FC.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -3687,7 +4094,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\phpACE7.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\php36FC.tmp</code></p>
         </div>
         </form>
 
@@ -4900,7 +5307,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "plant_part=leaf"\
     --form "variety=mistisa"\
     --form "location=Poblacion, Naujan"\
-    --form "image=@C:\Users\Administrator\AppData\Local\Temp\phpADD2.tmp" </code></pre></div>
+    --form "image=@C:\Users\Administrator\AppData\Local\Temp\php3920.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -5074,7 +5481,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Larawan ng halaman (jpg o png, hanggang 5 MB). Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\phpADD2.tmp</code></p>
+<p>Larawan ng halaman (jpg o png, hanggang 5 MB). Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\php3920.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>plant_part</code></b>&nbsp;&nbsp;
@@ -5592,7 +5999,7 @@ Must be one of:
     --header "Accept: application/json" \
     --header "Accept-Language: fil" \
     --data "{
-    \"severity\": \"moderate\"
+    \"severity\": \"low\"
 }"
 </code></pre></div>
 
@@ -5610,7 +6017,7 @@ const headers = {
 };
 
 let body = {
-    "severity": "moderate"
+    "severity": "low"
 };
 
 fetch(url, {
@@ -5763,10 +6170,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="severity"                data-endpoint="PATCHapi-v1-scans--scan_id--severity"
-               value="moderate"
+               value="low"
                data-component="body">
     <br>
-<p>Example: <code>moderate</code></p>
+<p>Example: <code>low</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>none</code></li> <li><code>low</code></li> <li><code>moderate</code></li> <li><code>high</code></li></ul>
         </div>

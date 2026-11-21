@@ -7,6 +7,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PestController;
 use App\Http\Controllers\PestRecommendationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PushTokenController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScanDetectionController;
 use App\Http\Controllers\ScanFeedbackController;
@@ -41,6 +42,12 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
         Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
         Route::delete('/notifications', [NotificationController::class, 'destroyAll']);
+    });
+
+    // Push notifications: i-register o tanggalin ang phone
+    Route::middleware('ability:profile:update')->group(function () {
+        Route::post('/push-tokens', [PushTokenController::class, 'store']);
+        Route::delete('/push-tokens', [PushTokenController::class, 'destroy']);
     });
 
     // Profile

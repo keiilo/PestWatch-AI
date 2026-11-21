@@ -55,7 +55,7 @@ Lahat ng request ay nasa Postman collection na galing sa Scribe (`/docs.postman`
 | **23** | Managing users | Login bilang **Manager** → `GET /users`, `POST /users`, `PATCH /users/{id}`, `DELETE /users/{id}` | **200 / 201**; farmer: **403** |
 | **24** | Least privilege | Ihambing ang `GET /users` ng Farmer (**403**) at Manager (**200**); read-only token (Step 20) | Walang ability hangga't hindi ibinibigay (deny by default) |
 | **25** | Handling errors | `GET /pests/99999` · `POST /register` na walang laman · `GET /me` na walang token | **404**, **422** (bawat field may `source`), **401**, iisang format |
-| **26** | API docs (Scribe) | Buksan sa browser ang `http://<IP>:8000/docs` | Lahat ng 39 endpoint, may Try it out |
+| **26** | API docs (Scribe) | Buksan sa browser ang `http://<IP>:8000/docs` | Lahat ng 41 endpoint, may Try it out |
 
 Ang Step 1 hanggang 4 ay setup ng project (Laravel, database, models), kaya walang hiwalay na endpoint.
 
