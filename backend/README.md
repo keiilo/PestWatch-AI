@@ -1,58 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PestWatch AI: Backend (Laravel API)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API for the PestWatch AI app: authentication, scans (with the AI service), pests and IPM recommendations, notifications, user management and the audit trail.
 
-## About Laravel
+- **Stack:** PHP 8.3+, Laravel 13, MySQL (or SQLite), JWT (`php-open-source-saver/jwt-auth`), Scribe
+- **Base path:** `/api/v1` (39 endpoints)
+- **API docs:** `/docs` (Scribe), `/docs.postman` (Postman collection), `/docs.openapi` (OpenAPI)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Setup is in the [main README](../README.md#2-backend); server deployment is in [DEPLOY.md](../DEPLOY.md).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Structure
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+app/
+├── Http/
+│   ├── Controllers/    # Auth, PasswordReset, Profile, Scan, ScanDetection, ScanFeedback, Pest,
+│   │                   # PestRecommendation, Notification, User, UserScan, AuditLog
+│   ├── Middleware/     # JwtFromCookie, CheckAbility, Idempotency, AuditRequests, SetLocaleFromHeader
+│   ├── Filters/        # Query filters and sorting (?filter[...]=, ?sort=)
+│   ├── Requests/       # Validation (with Scribe body parameter docs)
+│   └── Resources/      # JSON shapes (ScanResource, PestResource, RecommendationResource, ...)
+├── Models/             # User, Scan, Detection, Pest, Recommendation, ScanFeedback, AuditLog
+├── Policies/           # ScanPolicy, UserPolicy (owner checks)
+├── Services/           # ScanAnalyzer (calls the AI service)
+├── Support/            # Abilities, Audit, ImageShrinker, PestText, TokenCookie
+└── Exceptions/Handler  # One JSON error format for every error
+lang/{locale}/pest_content.php   # Pest descriptions and IPM in 8 languages (Filipino is in the database)
+database/seeders/                 # PestSeeder (19 classes + IPM), ManagerSeeder
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Response format
 
-## Contributing
+```json
+{ "message": "Scan details.", "status": 200, "data": { } }
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Errors always look the same:
 
-## Code of Conduct
+```json
+{ "message": "The name field is required.", "status": 422,
+  "errors": [{ "status": 422, "message": "The name field is required.", "source": "name" }] }
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Lists are paginated (20 per page) with `data.items` and `data.pagination` (`current_page`, `last_page`, `total`).
 
-## Security Vulnerabilities
+## Security
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Layer | How |
+|---|---|
+| Authentication | JWT in `Authorization: Bearer` or an HTTP-only, SameSite=Strict cookie (`JwtFromCookie`). Passwords use bcrypt. |
+| Token abilities | Written into the token at login (`Support/Abilities`). Farmer: `scans:*`, `feedback:create`, `profile:*`. Manager: also `users:*`. `read_only=true` at login gives read abilities only. Missing ability: **403**. |
+| Policies | `ScanPolicy` and `UserPolicy`: a user can read and change only their own scans and history (**403** otherwise). |
+| Rate limiting | `api_v1`: 60 requests/minute per IP. Login and register: 5/minute. Over the limit: **429**. |
+| Idempotency | `Idempotency-Key` header on POST/PATCH: a repeated request returns the first response (`Idempotent-Replayed: true`) and creates nothing new. Same key with a different body: **422**. Still running: **409**. |
+| Audit trail | `AuditRequests` logs every request; the `Auditable` trait logs every create, update and delete with old and new values (passwords masked), including cascaded deletes. Login, logout and failed logins are session logs. `GET /audit-logs` (managers). |
+| Errors | `APP_DEBUG=false` in production: no stack traces or SQL in responses. |
+| Seeding | No default manager password in production (`MANAGER_EMAIL`, `MANAGER_PASSWORD`). |
 
-## License
+## Languages
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The app sends `Accept-Language` (`en`, `fil`, `ceb`, `ilo`, `hil`, `bcl`, `war`, `pam`, `pag`). `SetLocaleFromHeader` sets the locale and `Support/PestText` returns pest descriptions and IPM recommendations from `lang/{locale}/pest_content.php`, falling back to Filipino.
+
+## Scans and the AI service
+
+`POST /scans` (form-data `image`, jpg/png up to 5 MB):
+
+1. `ScanAnalyzer` sends the photo to the AI service (`AI_SERVICE_URL`). Dark or blurry photos return **422** with `source: quality`.
+2. The photo is saved and shrunk to 1280 px (`ImageShrinker`) so thumbnails load fast; the marked damage image is saved in `scans/marked/`.
+3. The detection, severity and damage percentage are stored, and a notification is sent.
+
+Set `AI_MOCK=true` to return sample results without the AI service.
+
+## Tests
+
+```bash
+php artisan test
+```
+
+| Test | Covers |
+|---|---|
+| `ApiSecurityTest` | bcrypt, HTTP-only JWT cookie, cookie auth, logout, rate limits (429), audit logging, manager-only audit logs |
+| `AuditTrailTest` | session logs, archive/unarchive, cascaded deletes, notification actions |
+| `IdempotencyTest` | one scan per key, no key, different body (422), invalid key (400) |
+| `PestLanguageTest` | default Filipino, English content, fallback, completeness of every language file |
+
+## API docs
+
+```bash
+SCRIBE_BASE_URL=http://<IP or domain> php artisan scribe:generate
+```
+
+`SCRIBE_BASE_URL` (or `APP_URL`) becomes the base URL in the docs, the Postman collection and the OpenAPI file. The Postman collection saves the token automatically after Login, Register or Refresh. See [POSTMAN_TESTING.md](../POSTMAN_TESTING.md).

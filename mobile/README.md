@@ -1,56 +1,61 @@
-# Welcome to your Expo app 👋
+# PestWatch AI: Mobile App (Expo)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The farmer's app: scan an eggplant, see the pest or disease, the crop damage and the IPM recommendations, in one of nine languages.
 
-## Get started
+- **Stack:** Expo SDK 58, React Native 0.88, React 19, TypeScript, Expo Router, Axios, Reanimated
+- **Expo modules:** camera, image picker, location, notifications, speech (read aloud), secure store, splash screen (all included in Expo Go)
 
-1. Install dependencies
+Setup is in the [main README](../README.md#4-mobile-app). Building the APK is in [BUILD.md](BUILD.md).
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run
 
 ```bash
-npm run reset-project
+npm install
+npx expo start --go
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Open the QR code in Expo Go. The phone and the computer must be on the same Wi-Fi, with the backend (port 8000) and the AI service (port 8001) running. If the app cannot connect, tap the gear icon on the Welcome or Login screen and enter the computer's IP address.
 
-### Other setup steps
+## Screens
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Flow | Screens |
+|---|---|
+| Start | Startup animation → Welcome (Get Started) → Login / Register / Forgot password |
+| New user | Onboarding slides → Permissions step → Home with a guided app tour |
+| Main tabs | Home, Scan, History, Profile |
+| Scan | Scan → Result (Marked/Original photo, Listen, damage assessment) → Adjust damage → IPM recommendations |
+| Other | Pest guide and pest details, PestWatch Assistant (chat), Help Center, Edit account |
 
-## Learn more
+## Structure
 
-To learn more about developing your project with Expo, look at the following resources:
+```text
+src/
+├── app/                  # Routes (Expo Router)
+│   ├── _layout.tsx       # Providers, auth guards, startup animation
+│   ├── welcome.tsx, login.tsx, register.tsx, forgot-password.tsx, onboarding.tsx
+│   └── (tabs)/           # index (Home), scan, result, damage, recommendations, history,
+│                         # guide, pest, chat, profile, profile-account, profile-help
+├── components/           # AppTour, AnimatedSplash, PermissionsStep, ReadAloudButton, LogoutDialog,
+│                         # TextField, ScanPhoto, ChatBubble, NotificationToast, ...
+├── context/AuthContext   # Session (token kept in memory), login, register, logout
+├── i18n/                 # translations.ts (en, fil, ceb) and locales/ (bcl, hil, ilo, pag, pam, war)
+├── api.ts, aiApi.ts      # Axios clients (sends Accept-Language with the app language)
+├── config.ts, server.ts  # Where the app connects (eas.json, Expo dev server IP, or the gear setting)
+├── theme.ts              # Light (default) and dark palettes
+└── phoneNotifications.ts # Phone notifications (local)
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## How it behaves
 
-## Join the community
+- **Always starts logged out** on the Get Started screen, so the next person cannot use the last user's account. "Remember me" saves only the email.
+- **Language:** every request sends `Accept-Language`, so pest descriptions and IPM recommendations come back in the app language. Changing the language reloads them.
+- **Scans** send an `Idempotency-Key`, so a retried upload is not saved twice.
+- **Notifications** are checked every 15 seconds while the app is open, shown as a banner in the app and as a phone notification.
+- **Accessibility:** large touch targets, screen reader labels, read aloud, Reduce Motion support, and a help button on most screens.
 
-Join our community of developers creating universal apps.
+## Checks
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx tsc --noEmit
+npx expo lint
+```

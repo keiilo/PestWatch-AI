@@ -22,6 +22,7 @@
 <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
 <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
 <img src="https://img.shields.io/badge/ONNX_Runtime-005CED?style=for-the-badge&logo=onnx&logoColor=white" alt="ONNX Runtime">
+<img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV">
 <img src="https://img.shields.io/badge/YOLOv8-111F68?style=for-the-badge&logo=ultralytics&logoColor=white" alt="YOLOv8">
 <img src="https://img.shields.io/badge/Google_Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white" alt="Google Colab">
 
@@ -29,9 +30,23 @@
 
 </div>
 
-PestWatch AI is a mobile application that helps eggplant farmers in Roxas, Oriental Mindoro identify pests and diseases from a photo. The farmer takes a picture of a leaf, fruit, or shoot. The AI identifies the problem, the farmer rates the damage, and the app gives Integrated Pest Management (IPM) recommendations.
+PestWatch AI is a mobile application that helps eggplant farmers in Roxas, Oriental Mindoro identify pests and diseases from a photo. The farmer takes a picture of a leaf, fruit or shoot. The AI identifies the problem, measures the crop damage, and the app gives Integrated Pest Management (IPM) recommendations in the farmer's own language.
 
-> **Project status:** System project in active development. The AI model is still being trained, so its results are not totally accurate.
+> **Project status:** feature-complete capstone system. All 39 API endpoints and 26 backend tests pass. The AI model (v3) is fine-tuned on the team's own field photos; see [AI Model](#ai-model) for its accuracy and limits.
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [README.md](README.md) | Overview, local setup and configuration (this file) |
+| [DEPLOY.md](DEPLOY.md) | Step-by-step deployment to a Hostinger VPS (Ubuntu, Nginx, HTTPS, systemd) |
+| [POSTMAN_TESTING.md](POSTMAN_TESTING.md) | Testing every API endpoint in Postman, mapped to each course step |
+| [backend/README.md](backend/README.md) | Laravel API: architecture, security, tests and API docs |
+| [mobile/README.md](mobile/README.md) | Expo app: screens, structure and configuration |
+| [mobile/BUILD.md](mobile/BUILD.md) | Building the APK with EAS |
+| [ai-service/README.md](ai-service/README.md) | FastAPI AI service: endpoints and crop damage assessment |
+| [ai-training/README.md](ai-training/README.md) | Training and fine-tuning the model on Google Colab |
+| `/docs` on the running backend | Scribe API reference, Postman collection (`/docs.postman`) and OpenAPI (`/docs.openapi`) |
 
 ## Features
 
@@ -39,28 +54,37 @@ PestWatch AI is a mobile application that helps eggplant farmers in Roxas, Orien
 - Scan with the camera or upload from the gallery
 - AI classification into 18 eggplant pests and diseases, plus `healthy` and `not_eggplant`
 - Results under 60% confidence are shown as "Not recognized" instead of a guess
-- Photos that are not eggplant (screens, people, objects) are rejected
-- Photos that are too dark or blurry are flagged before they are saved
+- Photos that are not eggplant (screens, people, objects) are rejected, and dark or blurry photos are flagged
+- **Read aloud:** a "Listen" button reads the result in the app language
 
-### Damage and recommendations
-- Damage assessment: low, moderate, or high severity
-- IPM recommendations for each severity: cultural, physical, biological, and chemical controls, plus safety notes
-- Pest guide with signs and control steps for every pest and disease
+### Crop damage and recommendations
+- **Automatic crop damage assessment:** the leaf is found with OpenCV, damaged areas are measured (leaf veins are ignored), and the result is a damage percentage and a severity (none, low, moderate, high)
+- **Marked image:** the leaf outline and damaged spots are drawn on the photo (Marked / Original toggle)
+- The farmer can adjust the severity if the estimate is wrong
+- IPM recommendations for each severity: cultural, physical, biological and chemical controls, plus safety notes. They stay readable after they are saved
+- Pest guide with the signs and control steps for every pest and disease
 
 ### History and notifications
-- Scan history with search and filters
+- Scan history with search, filters (date, severity, archived) and pagination
 - Swipe or long-press a scan to archive or delete it
-- In-app notifications with a pop-up banner when a scan is ready or severity is high
-- Mark notifications as read, or delete one or all of them
+- Notifications (scan ready, high severity, recommendations saved, welcome, password changed) with a bell, a pop-up banner inside the app, and a phone notification while the app is in use
 
-### Assistant and account
-- PestWatch Assistant: an FAQ chatbot, opened from a draggable floating bubble, that answers questions about pests, symptoms, safe spraying, and scanning
-- Accounts: register, log in with "Remember me", reset a forgotten password with an emailed 6-digit code, and edit the profile and photo
+### Assistant, account and onboarding
+- PestWatch Assistant: an FAQ chatbot opened from a draggable floating mascot
+- Register, log in with "Remember me" (email only), reset a forgotten password with an emailed 6-digit code, edit the profile, address and photo
+- New users get onboarding slides, a **permissions step** (camera, photos, location, notifications) and a **guided app tour** that highlights each part of the Home screen
 
 ### App experience
-- Nine languages: English, Filipino, Cebuano, Ilocano, Hiligaynon, Bikol, Waray, Kapampangan, and Pangasinan
-- Light, dark, or system appearance
-- In-app dialogs and help center
+- Startup animation, calm welcome screen animations, and a light theme by default (dark or system in Profile)
+- Nine languages: English, Filipino, Cebuano, Ilocano, Hiligaynon, Bikol, Waray, Kapampangan and Pangasinan. **Pest descriptions and IPM recommendations are translated too** (the app sends its language in `Accept-Language`)
+- Weather and location on the Home screen, help center, in-app dialogs, and an in-app server address setting
+
+### Security and API quality
+- JWT authentication (Bearer header or HTTP-only cookie) with **token abilities** (least privilege) and **policies** (users see only their own data)
+- **Rate limiting:** 60 requests per minute per IP; 5 per minute on login and register
+- **Idempotency-Key** for POST and PATCH, so a retried scan is not saved twice
+- **Audit trail and session logs:** every request and every data change, including cascaded deletes (managers only)
+- Consistent JSON responses and errors, URL versioning (`/api/v1`), pagination, filtering, sorting and optional includes
 
 ### Pests and diseases covered
 
@@ -74,44 +98,48 @@ PestWatch AI is a mobile application that helps eggplant farmers in Roxas, Orien
 
 ```text
 PestWatch-AI/
-├── backend/        # Laravel REST API (auth, scans, pests, IPM, notifications)
-├── mobile/         # Expo React Native app
-├── ai-service/     # FastAPI + ONNX image classifier
-├── ai-training/    # Google Colab notebook for training the model
-└── start-dev.bat   # Starts backend, AI service, and mobile together (Windows)
+├── backend/            # Laravel REST API (auth, scans, pests, IPM, notifications, audit)
+├── mobile/             # Expo React Native app
+├── ai-service/         # FastAPI + ONNX classifier and OpenCV crop damage assessment
+├── ai-training/        # Google Colab notebook for training and field fine-tuning
+├── deploy/             # Nginx and systemd configuration for the VPS
+├── DEPLOY.md           # Deployment guide
+├── POSTMAN_TESTING.md  # API testing guide
+└── start-dev.bat       # Starts backend, AI service and mobile together (Windows)
 ```
 
 ## How It Works
 
 ```text
-Mobile app ──photo──▶ Laravel API ──photo──▶ AI service (ONNX model)
+Mobile app ──photo──▶ Laravel API ──photo──▶ AI service (ONNX model + OpenCV)
     ▲                     │                        │
-    └──── result + IPM ◀──┴──── label + confidence ◀┘
+    └─ result + damage + ─┴── label, confidence, ──┘
+       IPM (in app language)   damage %, marked image
 ```
 
-1. The app uploads the photo to the Laravel API.
-2. The API sends it to the AI service, which returns the most likely class and its confidence.
-3. The API saves the scan, links it to the pest, and sends a notification.
-4. The app shows the result, the damage assessment, and the IPM recommendations stored in the database.
+1. The app uploads the photo to the Laravel API (with an `Idempotency-Key`).
+2. The API sends it to the AI service, which returns the class, its confidence, the damage percentage and a marked image.
+3. The API saves the scan and the marked image, links it to the pest, and sends a notification.
+4. The app shows the result, the damage assessment and the IPM recommendations in its selected language.
 
 ## Technology Stack
 
 | Part | Technologies |
 |---|---|
-| Backend | PHP 8.3+, Laravel 13, JWT authentication (`php-open-source-saver/jwt-auth`), Scribe API docs, MySQL (Laragon) or SQLite |
-| Mobile | Expo SDK 58, React Native 0.88, React 19, TypeScript, Expo Router, Axios, Reanimated, Gesture Handler |
-| AI service | Python 3, FastAPI, ONNX Runtime, Pillow, NumPy |
+| Backend | PHP 8.3+, Laravel 13, JWT (`php-open-source-saver/jwt-auth`), Scribe API docs, MySQL (Laragon) or SQLite |
+| Mobile | Expo SDK 58, React Native 0.88, React 19, TypeScript, Expo Router, Axios, Reanimated, Gesture Handler, expo-speech, expo-notifications, expo-location |
+| AI service | Python 3.12+, FastAPI, ONNX Runtime, OpenCV (headless), Pillow, NumPy |
 | AI training | Ultralytics YOLOv8s-cls (image classification), Google Colab GPU |
 
 ## Prerequisites
 
-- PHP 8.3 or later and Composer
+- PHP 8.3 or later (with the `gd` and `exif` extensions) and Composer
 - MySQL (for example through Laragon) or SQLite
 - Node.js and npm
-- Python 3
+- Python 3.12 or later
 - The Expo Go app on your phone (Android or iPhone)
 
-## Installation
+## Installation (local development)
 
 ### 1. Clone the repository
 
@@ -128,40 +156,52 @@ composer install
 cp .env.example .env          # PowerShell: Copy-Item .env.example .env
 php artisan key:generate
 php artisan jwt:secret
-php artisan migrate --seed    # creates the tables and loads the pests and IPM recommendations
+php artisan migrate --seed    # tables, pests and IPM recommendations, and a local test manager
+php artisan storage:link      # serves scan photos
 php artisan serve --host 0.0.0.0 --port 8000
 ```
 
-API documentation (Scribe) is available at `http://localhost:8000/docs`.
+API documentation (Scribe) is at `http://localhost:8000/docs`.
+
+> If another project already uses `127.0.0.1:8000`, bind to the laptop's IP instead: `php artisan serve --host <your-IP> --port 8000`.
 
 ### 3. AI service
 
 ```bash
 cd ai-service
 python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
-.venv/Scripts/uvicorn main:app --host 0.0.0.0 --port 8001
+.venv/Scripts/pip install -r requirements.txt                       # macOS/Linux: .venv/bin/pip
+.venv/Scripts/python -m uvicorn main:app --host 0.0.0.0 --port 8001  # macOS/Linux: .venv/bin/python
 ```
 
-Check `GET http://localhost:8001/classes` to confirm the model is loaded. The class names are read from the model file (`best.onnx`), so a retrained model works without code changes.
+Check `GET http://localhost:8001/classes` to confirm the model is loaded. Class names are read from the model file (`best.onnx`), so a retrained model works without code changes.
 
 ### 4. Mobile app
 
 ```bash
 cd mobile
 npm install
-npx expo start
+npx expo start --go
 ```
 
-Scan the QR code with Expo Go. The phone and the computer must be on the same Wi-Fi network.
+Scan the QR code with Expo Go. The phone and the computer must be on the same Wi-Fi network. If the app cannot reach the server, tap the gear icon on the Welcome or Login screen and enter the computer's IP address.
 
 ### Run everything at once (Windows)
 
-After the steps above, double-click `start-dev.bat`, or run it from the project root. It opens one Windows Terminal tab each for the backend, the AI service, and Expo. Run it only once: a second copy will fight over ports 8000 and 8001.
+After the steps above, run `start-dev.bat` from the project root. It opens one tab each for the backend, the AI service and Expo. Run it only once: a second copy fights over ports 8000 and 8001.
+
+### Test accounts (local only)
+
+| Account | Email | Password |
+|---|---|---|
+| Manager (created by `--seed` outside production) | `manager@manager.com` | `password` |
+| Farmer | register in the app or with `POST /api/v1/register` | |
+
+On a production server the manager comes from `MANAGER_EMAIL` and `MANAGER_PASSWORD` in `.env` (see [DEPLOY.md](DEPLOY.md)).
 
 ## Configuration
 
-`backend/.env` (copy from `.env.example`):
+`backend/.env` (copy from `.env.example`; for a server use `.env.production.example`):
 
 | Setting | Purpose |
 |---|---|
@@ -170,18 +210,27 @@ After the steps above, double-click `start-dev.bat`, or run it from the project 
 | `JWT_TTL` | Login lifetime in minutes (default `43200` = 30 days) |
 | `AI_SERVICE_URL` | Address of the AI service (default `http://127.0.0.1:8001`) |
 | `AI_MOCK` | `true` returns sample results without running the model |
-| `MAIL_*` | SMTP settings for password reset emails (`log` writes them to the log instead) |
+| `MAIL_*` | SMTP for password reset codes (`log` writes them to `storage/logs/laravel.log`) |
+| `MANAGER_EMAIL`, `MANAGER_PASSWORD` | First manager account on a server (no default password in production) |
+| `SCRIBE_BASE_URL` | Base URL used when generating the API docs, e.g. `SCRIBE_BASE_URL=http://192.168.1.10:8000 php artisan scribe:generate` |
 
-**Mobile:** the app finds the backend from the Expo dev server address. If that fails, it falls back to `FALLBACK_HOST` in `mobile/src/config.ts`. For built apps, set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_AI_URL` in `mobile/eas.json`.
+**Mobile:** in Expo Go the app uses the IP of the Expo dev server, or the address saved with the gear icon. Built apps use `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_AI_URL` from `mobile/eas.json`.
 
-Never commit `backend/.env`, passwords, API keys, or the Roboflow key used for training.
+Never commit `backend/.env`, passwords, API keys or the Roboflow key used for training.
 
 ## AI Model
 
-- **Model:** YOLOv8s-cls, 224×224 input, exported to ONNX (`ai-service/best.onnx`).
-- **Data:** the team's own eggplant photos, public eggplant datasets (Mendeley, Roboflow), and non-eggplant images (Imagenette and Caltech-101) for the `not_eggplant` class. The split is grouped by source photo, so augmented copies of one photo never land in both training and test.
-- **Training:** `ai-training/PestWatch_Training.ipynb` runs on Google Colab with a GPU. It resumes automatically from Google Drive if the session disconnects. See [ai-training/README.md](ai-training/README.md).
-- **Updating the model:** copy the new `best.onnx` into `ai-service/` and restart the AI service.
+- **Model:** YOLOv8s-cls, 20 classes, 224×224 input, exported to ONNX (`ai-service/best.onnx`).
+- **Data:** the team's own eggplant photos, public eggplant datasets (Mendeley, Roboflow), non-eggplant images (Imagenette, Caltech-101), and **the team's field photos** for fine-tuning. The split is grouped by source photo, so copies of one photo never land in both training and test.
+
+| Model | Dataset test (1,328 photos) | Field test (204 unseen field photos) |
+|---|---|---|
+| v2 | 96.4% | 40.2% |
+| **v3 (installed, field fine-tuned)** | **95.3%** | **59.8%** |
+| v2 + v3 ensemble | tested | lower field accuracy, so not used |
+
+- **Training:** `ai-training/PestWatch_Training.ipynb` on Google Colab with a GPU. Set `FIELD_FINETUNE = True` to fine-tune on `MyDrive/PestWatch/field_photos/<class>/`. See [ai-training/README.md](ai-training/README.md).
+- **Updating the model:** copy the new `best.onnx` into `ai-service/` (keep the old one as a backup) and restart the AI service.
 
 ## Building the App (APK)
 
@@ -189,8 +238,8 @@ Builds run in the cloud with Expo Application Services (EAS). No Android Studio 
 
 ```bash
 cd mobile
-npx eas login
-npx eas build -p android --profile demo
+npx eas-cli@latest login
+npx eas-cli@latest build -p android --profile production-apk
 ```
 
 See [mobile/BUILD.md](mobile/BUILD.md) for the build profiles and the iOS requirements.
@@ -200,29 +249,34 @@ See [mobile/BUILD.md](mobile/BUILD.md) for the build profiles and the iOS requir
 | Part | Command |
 |---|---|
 | Backend tests | `cd backend && php artisan test` |
-| Mobile lint | `cd mobile && npm run lint` |
+| Mobile lint | `cd mobile && npx expo lint` |
 | Mobile type check | `cd mobile && npx tsc --noEmit` |
-| Regenerate API docs | `cd backend && php artisan scribe:generate` |
+| Regenerate API docs | `cd backend && SCRIBE_BASE_URL=http://<IP>:8000 php artisan scribe:generate` |
 
-## Main API Endpoints
+## API Endpoints
 
-All endpoints are under `/api/v1`. See `/docs` for the full reference.
+All 39 endpoints are under `/api/v1`. See `/docs` for the full reference and [POSTMAN_TESTING.md](POSTMAN_TESTING.md) for testing them.
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /register`, `POST /login`, `POST /logout`, `POST /refresh`, `POST /forgot-password`, `POST /reset-password` |
-| Profile | `GET /me`, `POST /me` |
-| Scans | `GET/POST /scans`, `GET/PATCH/DELETE /scans/{id}`, `PATCH /scans/{id}/severity`, `PATCH /scans/{id}/archive`, `PATCH /scans/{id}/unarchive`, `POST /scans/{id}/save-recommendations`, `GET/POST /scans/{id}/feedback` |
+| Auth | `POST /register`, `POST /login`, `POST /logout`, `POST /refresh`, `POST /forgot-password`, `POST /reset-password`, `GET /me` |
+| Profile | `POST /me` |
+| Scans | `GET/POST /scans`, `GET/PUT/PATCH/DELETE /scans/{id}`, `GET /scans/{id}/detections`, `PATCH /scans/{id}/severity`, `PATCH /scans/{id}/archive`, `PATCH /scans/{id}/unarchive`, `POST /scans/{id}/save-recommendations` |
+| Scan feedback | `GET/POST /scans/{id}/feedback` |
 | Pests | `GET /pests`, `GET /pests/{id}`, `GET /pests/{id}/recommendations` |
 | Notifications | `GET /notifications`, `PATCH /notifications/{id}/read`, `POST /notifications/read-all`, `DELETE /notifications/{id}`, `DELETE /notifications` |
-| Users (manager) | `GET/POST /users`, `GET/PATCH/DELETE /users/{id}`, `GET /users/{id}/scans` |
+| User scans | `GET /users/{id}/scans`, `GET/DELETE /users/{id}/scans/{scanId}` |
+| Users (manager) | `GET/POST /users`, `GET/PUT/PATCH/DELETE /users/{id}` |
+| Audit trail (manager) | `GET /audit-logs` (e.g. `?filter[action]=auth.` for session logs) |
 
 ## Limitations
 
-- The AI model is still being trained. Treat every result as preliminary, and confirm it with the Municipal Agriculture Office.
-- Only the classes listed above are recognized. Other problems, such as mealybugs, show as "Not recognized".
-- During development the app works only on the same Wi-Fi as the computer running the servers. Using it elsewhere needs an online server.
-- Google and Facebook login buttons are placeholders. They need OAuth setup and a development build.
+- The model reaches about 60% on real field photos. Treat every result as preliminary and confirm it with the Municipal Agriculture Office. More field photos (especially `not_eggplant` and healthy fruit) will improve it.
+- Only the classes above are recognized. Other problems, such as mealybugs, show as "Not recognized"; some non-eggplant objects or plants can still be misread.
+- Notifications reach the phone while the app is open or recently used. Push notifications while the app is closed need Expo Push and Firebase after deployment.
+- In development the app works only on the same Wi-Fi as the computer running the servers. Use the deployed server ([DEPLOY.md](DEPLOY.md)) elsewhere.
+- Google and Facebook login buttons are placeholders. They need OAuth setup, an HTTPS domain and a development build.
+- Translations into the regional languages should be reviewed by native speakers.
 
 ## License
 
