@@ -34,7 +34,7 @@ nginx -v
 ```
 
 - Missing PHP extensions: install only the matching `php8.5-*` packages (e.g. `php8.5-gd`, `php8.5-mysql`, `php8.5-curl`, `php8.5-xml`, `php8.5-mbstring`). `exif` and `sodium` are usually built in; confirm with `php -m`.
-- The AI service was tested on **Python 3.13**. If `python3` is 3.14, check that the pinned wheels install (step 6). If they do not, use Python 3.13 for the venv (for example `uv python install 3.13`).
+- The AI service was tested on **Python 3.13 and 3.14** (all pinned packages have manylinux wheels for both, so nothing is compiled). If `pip install` still fails, use Python 3.13 for the venv (for example `uv python install 3.13`).
 
 ## 1. DNS
 
