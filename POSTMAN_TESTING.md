@@ -1,9 +1,22 @@
 # PestWatch AI: Pag-test ng API sa Postman (para sa defense)
 
 Bawat **step ng course** ay may request sa Postman na nagpapatunay na naipatupad ito.
-Lahat ng request ay nasa Postman collection na galing sa Scribe (`/docs.postman`).
 
-## A. Paghahanda (gawin bago ang defense)
+## ⭐ Pinakamabilis: ang Defense collection (production)
+
+Nasa `postman/PestWatch-Defense.postman_collection.json` ang handa nang demo, nakaayos ayon sa Step at nakaturo sa
+**https://pestwatch.petcareplus.tech**. Hindi na kailangang patakbuhin ang server sa laptop.
+
+1. **Postman > Settings > General > Working directory:** ituro sa folder na `postman/` ng project (para mahanap ang `sample-eggplant-leaf.jpg` sa `POST /scans`).
+2. **Import** > piliin ang `postman/PestWatch-Defense.postman_collection.json`.
+3. **Variables tab ng collection:** ilagay ang `manager_email` at `manager_password` (para sa Step 23-24) at i-**Save**. Huwag itong i-commit o i-share.
+4. **Patakbuhin muna ang folder na `0. Setup`.** Gumagawa o naglo-login ito ng Farmer A at B at tinitiyak na may scan sila. Kusang nase-save ang mga token (`tokenA`, `tokenB`, `tokenManager`).
+5. Isa-isahin ang bawat Step folder at pindutin ang **Send**. Nasa **Test Results** tab ang ✓ ng bawat check (tamang status code at laman).
+6. Para patakbuhin lahat nang sabay: **Run collection** > lagyan ng **Delay 1000 ms**. Kapag walang delay, aabot ito sa sarili nating rate limit (60 requests bawat minuto) at magsisimulang mag-**429**. Patunay din iyon na gumagana ang rate limiting.
+
+> **Cookie:** naglalagay ang login ng HttpOnly cookie (para sa web), at sine-save ito ng Postman. Kaya kapag nag-test ka ng "walang token" sa sariling request, puwedeng **200** pa rin ang lumabas. Nililinis ng collection ang cookie bago ang mga ganitong request. Kung manual: **Cookies** (sa ilalim ng Send) > burahin ang `pestwatch_token`.
+
+## A. Paghahanda gamit ang Scribe collection (laptop / local)
 
 1. **Patakbuhin ang server** sa IP ng laptop (tingnan ang IP: `ipconfig`):
    ```
