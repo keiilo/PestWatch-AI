@@ -31,7 +31,7 @@ class UserScanController extends Controller
 
         $scans = $user->scans()
             ->filter($filters)
-            ->paginate(20);
+            ->paginate(10);
 
         return $this->ok($this->scanPage($scans), 'Scan history.');
     }

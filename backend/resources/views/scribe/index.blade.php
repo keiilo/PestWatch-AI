@@ -853,7 +853,7 @@ content-type: application/json
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 4
 access-control-allow-origin: *
-set-cookie: pestwatch_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzEzMDM5LCJleHAiOjE3OTc5MDUwMzksIm5iZiI6MTc5NTMxMzAzOSwianRpIjoiZ09wZTc5UE9BQkNnUlh4RCIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.7-gkvjBuzl9KDy9fr5WJDJZMHtqDKADG9RxMqocczsE; expires=Tue, 22 Dec 2026 02:03:59 GMT; Max-Age=2592000; path=/; httponly; samesite=strict
+set-cookie: pestwatch_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzE3NDAzLCJleHAiOjE3OTc5MDk0MDMsIm5iZiI6MTc5NTMxNzQwMywianRpIjoiSnAxWnJ2aTdqSUQyTnFhZiIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.He73teBSQuJS_aNlAxFxHjyCLL2zRCMuU8ET9h4IyYA; expires=Tue, 22 Dec 2026 03:16:43 GMT; Max-Age=2592000; path=/; httponly; samesite=strict
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -872,7 +872,7 @@ set-cookie: pestwatch_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHR
             &quot;updated_at&quot;: &quot;2026-11-21T04:42:56.000000Z&quot;,
             &quot;avatar_url&quot;: &quot;http://localhost:8000/storage/avatars/h7EGlvGmf34TqK1Zf0PIHOoJTSAJN3DBFVu1b4Xm.jpg&quot;
         },
-        &quot;token&quot;: &quot;eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzEzMDM5LCJleHAiOjE3OTc5MDUwMzksIm5iZiI6MTc5NTMxMzAzOSwianRpIjoiZ09wZTc5UE9BQkNnUlh4RCIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.7-gkvjBuzl9KDy9fr5WJDJZMHtqDKADG9RxMqocczsE&quot;,
+        &quot;token&quot;: &quot;eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzE3NDAzLCJleHAiOjE3OTc5MDk0MDMsIm5iZiI6MTc5NTMxNzQwMywianRpIjoiSnAxWnJ2aTdqSUQyTnFhZiIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.He73teBSQuJS_aNlAxFxHjyCLL2zRCMuU8ET9h4IyYA&quot;,
         &quot;token_type&quot;: &quot;bearer&quot;,
         &quot;expires_in&quot;: 2592000,
         &quot;abilities&quot;: [
@@ -4073,7 +4073,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "name=b"\
     --form "barangay=n"\
     --form "phone=gzmiyvdljnikhway"\
-    --form "avatar=@C:\Users\Administrator\AppData\Local\Temp\php65C4.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\Administrator\AppData\Local\Temp\phpF8EB.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -4274,7 +4274,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\php65C4.tmp</code></p>
+<p>Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\phpF8EB.tmp</code></p>
         </div>
         </form>
 
@@ -4697,7 +4697,7 @@ Must be one of:
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Paginated (20 bawat page) na scan history (kailangan ang scans:read).</p>
+<p>Paginated (10 bawat page) na scan history (kailangan ang scans:read).</p>
 
 <span id="example-requests-GETapi-v1-scans">
 <blockquote>Example request:</blockquote>
@@ -5487,7 +5487,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "plant_part=leaf"\
     --form "variety=mistisa"\
     --form "location=Poblacion, Naujan"\
-    --form "image=@C:\Users\Administrator\AppData\Local\Temp\php6681.tmp" </code></pre></div>
+    --form "image=@C:\Users\Administrator\AppData\Local\Temp\phpF959.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -5661,7 +5661,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Larawan ng halaman (jpg o png, hanggang 5 MB). Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\php6681.tmp</code></p>
+<p>Larawan ng halaman (jpg o png, hanggang 5 MB). Must be an image. Must not be greater than 5120 kilobytes. Example: <code>C:\Users\Administrator\AppData\Local\Temp\phpF959.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>plant_part</code></b>&nbsp;&nbsp;
@@ -6179,7 +6179,7 @@ Must be one of:
     --header "Accept: application/json" \
     --header "Accept-Language: fil" \
     --data "{
-    \"severity\": \"low\"
+    \"severity\": \"moderate\"
 }"
 </code></pre></div>
 
@@ -6197,7 +6197,7 @@ const headers = {
 };
 
 let body = {
-    "severity": "low"
+    "severity": "moderate"
 };
 
 fetch(url, {
@@ -6350,10 +6350,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="severity"                data-endpoint="PATCHapi-v1-scans--scan_id--severity"
-               value="low"
+               value="moderate"
                data-component="body">
     <br>
-<p>Example: <code>low</code></p>
+<p>Example: <code>moderate</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>none</code></li> <li><code>low</code></li> <li><code>moderate</code></li> <li><code>high</code></li></ul>
         </div>

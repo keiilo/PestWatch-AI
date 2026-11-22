@@ -19,7 +19,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: 'List my scans'
-      description: 'Paginated (20 bawat page) na scan history (kailangan ang scans:read).'
+      description: 'Paginated (10 bawat page) na scan history (kailangan ang scans:read).'
       authenticated: true
       deprecated: false
     headers:
@@ -731,7 +731,7 @@ endpoints:
         name: severity
         description: ''
         required: true
-        example: low
+        example: moderate
         type: string
         enumValues:
           - none
@@ -742,7 +742,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      severity: low
+      severity: moderate
     fileParameters: []
     responses:
       -

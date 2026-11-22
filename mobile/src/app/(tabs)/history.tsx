@@ -36,7 +36,7 @@ export default function HistoryScreen() {
   const [status, setStatus] = useState('active');
   const [items, setItems] = useState<Scan[]>([]);
   const [total, setTotal] = useState(0);
-  // Pagination: 20 bawat pahina (galing sa server)
+  // Pagination: 10 bawat pahina (galing sa server)
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);

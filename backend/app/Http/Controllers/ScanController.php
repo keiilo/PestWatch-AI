@@ -133,7 +133,7 @@ class ScanController extends Controller
     /**
      * List my scans
      *
-     * Paginated (20 bawat page) na scan history (kailangan ang scans:read).
+     * Paginated (10 bawat page) na scan history (kailangan ang scans:read).
      *
      * @queryParam filter[severity] string none, low, moderate o high. Example: moderate,high
      * @queryParam filter[plant_part] string leaf, stem, fruit o whole. Example: leaf
@@ -155,7 +155,7 @@ class ScanController extends Controller
 
         $scans = Scan::where('user_id', $request->user()->id)
             ->filter($filters)
-            ->paginate(20);
+            ->paginate(10);
 
         return $this->ok($this->scanPage($scans), 'Scan history.');
     }

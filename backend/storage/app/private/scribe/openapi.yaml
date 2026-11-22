@@ -280,7 +280,7 @@ paths:
                       created_at: '2026-11-21T04:34:43.000000Z'
                       updated_at: '2026-11-21T04:42:56.000000Z'
                       avatar_url: 'http://localhost:8000/storage/avatars/h7EGlvGmf34TqK1Zf0PIHOoJTSAJN3DBFVu1b4Xm.jpg'
-                    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzEzMDM5LCJleHAiOjE3OTc5MDUwMzksIm5iZiI6MTc5NTMxMzAzOSwianRpIjoiZ09wZTc5UE9BQkNnUlh4RCIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.7-gkvjBuzl9KDy9fr5WJDJZMHtqDKADG9RxMqocczsE
+                    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzE3NDAzLCJleHAiOjE3OTc5MDk0MDMsIm5iZiI6MTc5NTMxNzQwMywianRpIjoiSnAxWnJ2aTdqSUQyTnFhZiIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.He73teBSQuJS_aNlAxFxHjyCLL2zRCMuU8ET9h4IyYA
                     token_type: bearer
                     expires_in: 2592000
                     abilities:
@@ -338,7 +338,7 @@ paths:
                             example: 'http://localhost:8000/storage/avatars/h7EGlvGmf34TqK1Zf0PIHOoJTSAJN3DBFVu1b4Xm.jpg'
                       token:
                         type: string
-                        example: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzEzMDM5LCJleHAiOjE3OTc5MDUwMzksIm5iZiI6MTc5NTMxMzAzOSwianRpIjoiZ09wZTc5UE9BQkNnUlh4RCIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.7-gkvjBuzl9KDy9fr5WJDJZMHtqDKADG9RxMqocczsE
+                        example: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzE3NDAzLCJleHAiOjE3OTc5MDk0MDMsIm5iZiI6MTc5NTMxNzQwMywianRpIjoiSnAxWnJ2aTdqSUQyTnFhZiIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.He73teBSQuJS_aNlAxFxHjyCLL2zRCMuU8ET9h4IyYA
                       token_type:
                         type: string
                         example: bearer
@@ -1958,7 +1958,7 @@ paths:
     get:
       summary: 'List my scans'
       operationId: listMyScans
-      description: 'Paginated (20 bawat page) na scan history (kailangan ang scans:read).'
+      description: 'Paginated (10 bawat page) na scan history (kailangan ang scans:read).'
       parameters:
         -
           in: query
@@ -2700,7 +2700,7 @@ paths:
                 severity:
                   type: string
                   description: ''
-                  example: low
+                  example: moderate
                   enum:
                     - none
                     - low
