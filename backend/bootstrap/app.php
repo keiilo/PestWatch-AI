@@ -29,6 +29,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'ability' => CheckAbility::class,
         ]);
 
+        // Walang token sa /api/*: 401 JSON (hindi redirect sa "login" page na wala naman,
+        // na nagiging 500 kapag walang "Accept: application/json" ang request, hal. sa Postman)
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
+
         // JWT mula sa HTTP-only cookie kapag walang Authorization header (hal. web browser)
         $middleware->api(prepend: [JwtFromCookie::class]);
 

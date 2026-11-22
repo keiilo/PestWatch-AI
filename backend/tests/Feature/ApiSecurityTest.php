@@ -42,6 +42,14 @@ class ApiSecurityTest extends TestCase
         }
     }
 
+    public function test_missing_token_without_accept_header_returns_401_json(): void
+    {
+        // Walang "Accept: application/json" (gaya ng bagong request sa Postman)
+        $response = $this->get('/api/v1/scans');
+
+        $response->assertStatus(401)->assertJsonPath('message', 'Unauthenticated');
+    }
+
     public function test_password_is_stored_as_bcrypt_hash(): void
     {
         $user = $this->farmer();
