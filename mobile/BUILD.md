@@ -14,7 +14,7 @@ npx eas-cli@latest init      # links this project to your Expo account (answer "
 
 | Profile | Output | Server it connects to |
 |---|---|---|
-| `production-apk` | APK (install directly) | Online server: `https://DOMAIN/api/v1` and `https://DOMAIN/ai` |
+| `production-apk` | APK (install directly) | Online server: `https://pestwatch.petcareplus.tech/api/v1` and `https://pestwatch.petcareplus.tech/ai` |
 | `production` | AAB for Google Play | Online server (same URLs) |
 | `demo` | APK | A laptop on the same Wi-Fi (`http://<laptop IP>:8000` and `:8001`) |
 | `development` | Development build | Your laptop's Expo dev server |
@@ -26,8 +26,8 @@ The server addresses are baked into the app at build time (`EXPO_PUBLIC_API_URL`
 1. Deploy the backend and AI service first ([DEPLOY.md](../DEPLOY.md)). With the Nginx config in `deploy/`, both live on one domain.
 2. In `eas.json` > `production`, replace `CHANGE-ME.example.com` with your domain:
    ```json
-   "EXPO_PUBLIC_API_URL": "https://DOMAIN/api/v1",
-   "EXPO_PUBLIC_AI_URL": "https://DOMAIN/ai"
+   "EXPO_PUBLIC_API_URL": "https://pestwatch.petcareplus.tech/api/v1",
+   "EXPO_PUBLIC_AI_URL": "https://pestwatch.petcareplus.tech/ai"
    ```
 3. Build:
    ```bash

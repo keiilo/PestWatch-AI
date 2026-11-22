@@ -1,184 +1,238 @@
-# PestWatch AI: Deployment sa Hostinger VPS
+# PestWatch AI: Deployment to the Hostinger VPS
 
-Gabay mula sa bagong Ubuntu VPS hanggang sa APK na nakaturo sa server.
-Palitan ang `DOMAIN` ng inyong domain (hal. `pestwatch.online`) sa lahat ng command at file.
+Target: **https://pestwatch.petcareplus.tech** on a VPS that already hosts other apps
+(PetCare, HealthSync, RSVP Events). Every step below touches **PestWatch only**.
+
+| Item | Value |
+|---|---|
+| OS / PHP | Ubuntu 26.04 LTS, PHP 8.5 (already installed), PHP-FPM socket `/run/php/php8.5-fpm.sock` |
+| Project | `/var/www/pestwatch-ai` |
+| Laravel backend | `/var/www/pestwatch-ai/backend` (web root: `backend/public`) |
+| AI service | `/var/www/pestwatch-ai/ai-service`, systemd `pestwatch-ai`, **127.0.0.1:8001 only** |
+| Database | **MySQL or MariaDB** (required: the severity sort uses `FIELD()`, which SQLite lacks) |
 
 ```
-https://DOMAIN/api/v1/...   Laravel API (PHP 8.3 + MySQL)
-https://DOMAIN/docs         Scribe API docs (at /docs.postman, /docs.openapi)
-https://DOMAIN/storage/...  Mga larawan ng scan
-https://DOMAIN/ai/...       AI service (FastAPI + ONNX), 127.0.0.1:8001 sa loob
+https://pestwatch.petcareplus.tech/api/v1/...    Laravel API
+https://pestwatch.petcareplus.tech/docs          Scribe docs (also /docs.postman and /docs.openapi)
+https://pestwatch.petcareplus.tech/storage/...   scan photos
+https://pestwatch.petcareplus.tech/ai/...        AI service (proxied by Nginx; the app calls /ai/predict)
 ```
 
-## 0. Bago magsimula
+> **Safety rules for this shared VPS.** Do **not** remove `/etc/nginx/sites-enabled/default` or any
+> other site. Do **not** enable or reset UFW. Do **not** add the Ondrej PPA or install another PHP
+> version. Do **not** edit the global `php.ini`. Do **not** open port 8001. Do **not** commit `.env`.
 
-- Hostinger VPS na may **Ubuntu 22.04 o 24.04** (hPanel > VPS > OS & Panel).
-- **Domain** na nakaturo sa IP ng VPS: sa DNS ng domain, gumawa ng `A` record (`@` -> IP ng VPS). Hintaying kumalat (minsan ilang minuto, minsan ilang oras).
-- Naka-push na ang `main` sa GitHub.
-
-Mag-login sa VPS (makikita ang IP at root password sa hPanel):
+## 0. Pre-checks (read-only)
 
 ```bash
-ssh root@IP_NG_VPS
+php -v                                   # 8.5.x
+php -m | grep -Ei 'gd|exif|mbstring|xml|dom|curl|pdo_mysql|openssl|sodium|fileinfo|tokenizer|ctype|iconv'
+python3 --version
+ss -ltnp | grep ':8001 '                 # must print nothing (port free)
+systemctl status php8.5-fpm --no-pager   # running
+nginx -v
 ```
 
-## 1. Mga kailangang i-install
+- Missing PHP extensions: install only the matching `php8.5-*` packages (e.g. `php8.5-gd`, `php8.5-mysql`, `php8.5-curl`, `php8.5-xml`, `php8.5-mbstring`). `exif` and `sodium` are usually built in; confirm with `php -m`.
+- The AI service was tested on **Python 3.13**. If `python3` is 3.14, check that the pinned wheels install (step 6). If they do not, use Python 3.13 for the venv (for example `uv python install 3.13`).
 
-```bash
-apt update && apt upgrade -y
-apt install -y software-properties-common curl git unzip nginx mysql-server certbot python3-certbot-nginx
+## 1. DNS
 
-# PHP 8.3 at mga extension (gd/exif: pagpapaliit ng larawan; mysql; mbstring; xml; zip; bcmath; curl)
-add-apt-repository -y ppa:ondrej/php
-apt update
-apt install -y php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml php8.3-curl \
-  php8.3-zip php8.3-gd php8.3-bcmath php8.3-intl php8.3-exif
+In the DNS zone of `petcareplus.tech`, add:
 
-# Composer
-curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+| Type | Name | Value |
+|---|---|---|
+| A | `pestwatch` | the VPS public IPv4 |
 
-# Python para sa AI service (Ubuntu 24.04 = Python 3.12)
-apt install -y python3 python3-venv python3-pip
-```
+Wait until `dig +short pestwatch.petcareplus.tech` (or `nslookup`) returns the VPS IP. TLS (step 8) needs this.
 
-## 2. Database
+## 2. Database (MySQL / MariaDB)
 
-```bash
-mysql_secure_installation          # sundin ang tanong; maglagay ng matibay na password
-mysql -u root -p
-```
-
-Sa loob ng MySQL (palitan ang password):
+Create a database and a user for PestWatch only (choose your own strong password; never commit it):
 
 ```sql
 CREATE DATABASE pestwatch CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'pestwatch'@'localhost' IDENTIFIED BY 'MATIBAY_NA_PASSWORD';
+CREATE USER 'pestwatch'@'localhost' IDENTIFIED BY '<strong-password>';
 GRANT ALL PRIVILEGES ON pestwatch.* TO 'pestwatch'@'localhost';
 FLUSH PRIVILEGES;
-EXIT;
 ```
 
-## 3. Kunin ang code
+Do not run `mysql_secure_installation` or change other databases.
+
+## 3. Get the code
 
 ```bash
-mkdir -p /var/www && cd /var/www
-git clone -b main https://github.com/keiilo/PestWatch-AI.git pestwatch
-cd /var/www/pestwatch
+sudo mkdir -p /var/www/pestwatch-ai
+sudo chown "$USER":"$USER" /var/www/pestwatch-ai
+git clone -b main https://github.com/keiilo/PestWatch-AI.git /var/www/pestwatch-ai
 ```
 
-## 4. Backend (Laravel)
+## 4. Laravel backend
 
 ```bash
-cd /var/www/pestwatch/backend
-composer install --no-dev --optimize-autoloader
-
+cd /var/www/pestwatch-ai/backend
+composer install --no-dev --optimize-autoloader     # Scribe is a production dependency, so /docs works
 cp .env.production.example .env
 nano .env
 ```
 
-Punan sa `.env`:
+Fill in `.env` (names only here; values stay on the server):
 
-| Setting | Ilagay |
+| Variable | Value / purpose |
 |---|---|
-| `APP_URL` | `https://DOMAIN` |
-| `DB_USERNAME` / `DB_PASSWORD` | `pestwatch` / ang password sa hakbang 2 |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM_ADDRESS` | Gmail at App Password (para sa Forgot Password) |
-| `APP_DEBUG` | `false` (huwag gawing true) |
-| `AI_MOCK` | `false` |
-| `MANAGER_EMAIL` / `MANAGER_PASSWORD` | Email at **matibay na password** ng unang manager. Kapag blangko, walang manager na gagawin. |
+| `APP_ENV` / `APP_DEBUG` | `production` / **`false`** |
+| `APP_URL` | `https://pestwatch.petcareplus.tech` (also used for the Scribe docs and Postman base URL) |
+| `LOG_CHANNEL`, `LOG_STACK`, `LOG_DAILY_DAYS`, `LOG_LEVEL` | `stack`, **`daily`**, `14`, `warning` |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `mysql`, and the database from step 2 |
+| `AI_SERVICE_URL`, `AI_MOCK` | **`http://127.0.0.1:8001`** (no `/ai`), **`false`** |
+| `SESSION_DRIVER`, `SESSION_SECURE_COOKIE` | `database`, **`true`** |
+| `CACHE_STORE`, `QUEUE_CONNECTION` | `database`, `database` |
+| `MAIL_MAILER`, `MAIL_SCHEME`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | SMTP for forgot-password codes (port 587 with `MAIL_SCHEME=null`, or 465 with `smtps`) |
+| `MANAGER_EMAIL`, `MANAGER_PASSWORD` | First manager account (strong password; see below) |
+| `GOOGLE_CLIENT_IDS` | Google Web client ID (public identifier, already in the template) |
+| `APP_KEY`, `JWT_SECRET` | Generated by the commands below |
 
-Tapos:
+Then:
 
 ```bash
 php artisan key:generate
 php artisan jwt:secret --force
-php artisan migrate --force --seed      # mga table + listahan ng peste at IPM
-php artisan storage:link                # para makita ang mga larawan ng scan
-php artisan config:cache && php artisan route:cache && php artisan view:cache
-
-# API docs na nakaturo sa domain (para sa Postman at sa defense)
-php artisan scribe:generate
-
-chown -R www-data:www-data storage bootstrap/cache
-chmod -R 775 storage bootstrap/cache
+php artisan migrate --force --seed        # tables, 19 pests + IPM, and the manager from MANAGER_EMAIL/PASSWORD
 ```
 
-> Ang `--seed` ay gagawa rin ng manager mula sa `MANAGER_EMAIL` at `MANAGER_PASSWORD`. Para gumawa o magpalit
-> mamaya: itakda ang dalawa sa `.env`, tapos `php artisan config:clear && php artisan db:seed --class=ManagerSeeder --force`.
-
-## 5. AI service (FastAPI)
+**Now remove `MANAGER_PASSWORD` from `.env`** (leave the line empty). In production, no manager is ever
+created without it, and there is no default password.
 
 ```bash
-cd /var/www/pestwatch/ai-service
+php artisan storage:link                  # public/storage -> storage/app/public (scan photos)
+php artisan scribe:generate               # API docs for APP_URL
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+
+sudo chown -R www-data:www-data storage bootstrap/cache
+sudo chmod -R ug+rwX storage bootstrap/cache
+```
+
+No queue worker or scheduler is needed: notifications, email and push are sent during the request.
+The server needs outbound internet to `exp.host` (push), `oauth2.googleapis.com` (Google sign-in) and the SMTP host.
+
+## 5. PHP limits for PestWatch only
+
+Phone photos are 2 to 4 MB, and PHP's default `upload_max_filesize` is 2M. The Nginx config in step 7
+raises the limits **for this site only** with `fastcgi_param PHP_VALUE` (8M upload, 12M post, 60 s).
+The global `php.ini` is not changed.
+
+Optional, for strict isolation (`PHP_VALUE` can stay set on workers of a shared FPM pool): use the
+dedicated pool template `deploy/php-fpm/pestwatch-ai.conf` and point Nginx to its socket. See the comments in that file.
+
+## 6. AI service (FastAPI + ONNX)
+
+```bash
+cd /var/www/pestwatch-ai/ai-service
 python3 -m venv .venv
 .venv/bin/pip install --upgrade pip
 .venv/bin/pip install -r requirements.txt
-chown -R www-data:www-data /var/www/pestwatch/ai-service
+sudo chown -R www-data:www-data /var/www/pestwatch-ai/ai-service
 
-cp /var/www/pestwatch/deploy/systemd/pestwatch-ai.service /etc/systemd/system/
-systemctl daemon-reload
-systemctl enable --now pestwatch-ai
-systemctl status pestwatch-ai           # dapat "active (running)"
-curl http://127.0.0.1:8001/             # dapat may sagot
+sudo cp /var/www/pestwatch-ai/deploy/systemd/pestwatch-ai.service /etc/systemd/system/pestwatch-ai.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now pestwatch-ai
+systemctl status pestwatch-ai --no-pager       # active (running)
+curl -s http://127.0.0.1:8001/ | head -c 200   # {"message":"PestWatch AI API is running!", ...}
 ```
 
-## 6. Nginx at HTTPS
+- One worker by default (about 200 to 250 MB RAM, about 2 s per photo). There is no `/health` route; use `GET /`.
+- API: `POST /predict` with multipart field **`file`**. It returns `prediction`, `confidence`, `confidence_percent`,
+  `quality_ok`, `quality`, `detections`, `damage_percent`, `severity` and `marked_image` (base64 JPEG).
+
+## 7. Nginx (new site only)
 
 ```bash
-cp /var/www/pestwatch/deploy/nginx/pestwatch.conf /etc/nginx/sites-available/pestwatch
-sed -i 's/DOMAIN/inyong-domain.com/g' /etc/nginx/sites-available/pestwatch   # palitan!
-ln -s /etc/nginx/sites-available/pestwatch /etc/nginx/sites-enabled/
-rm -f /etc/nginx/sites-enabled/default
-nginx -t && systemctl reload nginx
-
-# Libreng SSL (Let's Encrypt), awtomatikong nire-renew
-certbot --nginx -d inyong-domain.com
-
-# Firewall: SSH at web lang ang bukas (hindi ang 3306 at 8001)
-ufw allow OpenSSH && ufw allow 'Nginx Full' && ufw --force enable
+sudo cp /var/www/pestwatch-ai/deploy/nginx/pestwatch.conf /etc/nginx/sites-available/pestwatch-ai
+sudo ln -s /etc/nginx/sites-available/pestwatch-ai /etc/nginx/sites-enabled/pestwatch-ai
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
-## 7. Subukan
+The config serves `backend/public`, sends `/docs`, `/docs.postman` and `/docs.openapi` to Laravel,
+proxies `/ai/` to `127.0.0.1:8001` with a rate limit (20/min per IP, burst 10, then 429), and sets the PHP limits from step 5.
+
+## 8. HTTPS (after DNS resolves)
 
 ```bash
-curl -s https://DOMAIN/api/v1/pests | head -c 200        # listahan ng peste (JSON)
-curl -s https://DOMAIN/ai/ | head -c 200                 # AI service
+sudo certbot --nginx -d pestwatch.petcareplus.tech
 ```
 
-Sa browser: `https://DOMAIN/docs` (API docs). Sa Postman: i-import ang `https://DOMAIN/docs.postman`.
+Certbot adds the 443 server block and the HTTP-to-HTTPS redirect to the PestWatch site only.
 
-## 8. APK na nakaturo sa server
+## 9. Verify
 
-Sa laptop, sa `mobile/eas.json` > `production`, palitan ang `CHANGE-ME.example.com` ng domain:
+```bash
+curl -s  https://pestwatch.petcareplus.tech/api/v1/pests | head -c 200      # 200, JSON pest list
+curl -s  https://pestwatch.petcareplus.tech/ai/ | head -c 200               # 200, AI status
+curl -sI https://pestwatch.petcareplus.tech/docs | head -1                  # 200
+curl -sI https://pestwatch.petcareplus.tech/docs.postman | head -1          # 200
+curl -sI https://pestwatch.petcareplus.tech/docs.openapi | head -1          # 200
+```
+
+Then, from the app or Postman:
+- register or log in
+- scan a real 3 to 4 MB photo (201, marked image visible)
+- forgot password (email arrives)
+- Continue with Google (Android build)
+- a push notification arrives
+
+Logs: `backend/storage/logs/laravel-YYYY-MM-DD.log`, `journalctl -u pestwatch-ai`, `/var/log/nginx/pestwatch-ai.*.log`.
+
+## 10. Mobile app (production APK)
+
+On the development computer, in `mobile/eas.json` > `production`, set:
 
 ```json
-"EXPO_PUBLIC_API_URL": "https://DOMAIN/api/v1",
-"EXPO_PUBLIC_AI_URL": "https://DOMAIN/ai"
+"EXPO_PUBLIC_API_URL": "https://pestwatch.petcareplus.tech/api/v1",
+"EXPO_PUBLIC_AI_URL": "https://pestwatch.petcareplus.tech/ai"
 ```
 
-Tapos (tingnan din ang `mobile/BUILD.md`):
+Then `npx eas-cli@latest build -p android --profile production-apk` (see `mobile/BUILD.md`).
+
+## 11. Updating after a new commit on `main`
 
 ```bash
-cd mobile
-npx eas-cli@latest login
-npx eas-cli@latest build -p android --profile production-apk
-```
-
-## 9. Pag-update pagkatapos ng bagong commit sa `main`
-
-```bash
-cd /var/www/pestwatch && git pull origin main
-cd backend && composer install --no-dev --optimize-autoloader && php artisan migrate --force
+cd /var/www/pestwatch-ai && git pull origin main
+cd backend
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan scribe:generate
 php artisan config:cache && php artisan route:cache && php artisan view:cache
-systemctl restart pestwatch-ai php8.3-fpm
+sudo systemctl restart pestwatch-ai
+sudo systemctl reload php8.5-fpm          # reload (not restart) so the other apps keep running
 ```
 
-## Kapag may problema
+## 12. Rollback (PestWatch only)
 
-| Sintomas | Tingnan |
+```bash
+# Take the site offline (other sites are untouched)
+sudo rm /etc/nginx/sites-enabled/pestwatch-ai
+sudo nginx -t && sudo systemctl reload nginx
+
+# Stop the AI service
+sudo systemctl disable --now pestwatch-ai
+
+# Return to the previous release (if a deploy broke it)
+cd /var/www/pestwatch-ai && git log --oneline -5
+git checkout <previous-commit>            # then repeat the commands in step 11
+```
+
+Removing PestWatch completely (only if you are sure): drop the `pestwatch` database and user, delete
+`/etc/systemd/system/pestwatch-ai.service`, `/etc/nginx/sites-available/pestwatch-ai` and
+`/var/www/pestwatch-ai`, and run `sudo certbot delete --cert-name pestwatch.petcareplus.tech`.
+
+## Troubleshooting
+
+| Symptom | Check |
 |---|---|
-| 500 sa API | `tail -n 50 /var/www/pestwatch/backend/storage/logs/laravel.log` |
-| 502 sa `/ai/` | `journalctl -u pestwatch-ai -n 50` |
-| Hindi lumalabas ang larawan | `php artisan storage:link`, at may-ari ng `storage` ay `www-data` |
-| "413 Request Entity Too Large" | `client_max_body_size` sa Nginx config |
-| Forgot Password walang email | `MAIL_*` sa `.env`, tapos `php artisan config:cache` |
+| 500 on the API | `backend/storage/logs/laravel-*.log` |
+| 502 on `/ai/` or scans fail with 502 | `systemctl status pestwatch-ai`, `journalctl -u pestwatch-ai -n 50` |
+| 413 or "image failed to upload" | Nginx `client_max_body_size`, and the `PHP_VALUE` limits (step 5) |
+| 429 on `/ai/` | Rate limit (20/min per IP, burst 10); normal use is one call per scan |
+| Photos not visible | `php artisan storage:link`, and `storage/` owned by `www-data` |
+| `/docs` is 404 | `composer install` ran, `php artisan scribe:generate`, then `php artisan route:cache` |
+| No forgot-password email | `MAIL_*` in `.env`, then `php artisan config:cache` |

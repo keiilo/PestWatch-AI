@@ -1,8 +1,12 @@
-# PestWatch AI: AI service (FastAPI + ONNX) bilang laging tumatakbong serbisyo
+# PestWatch AI: AI service (FastAPI + ONNX) as a systemd service
 #
-# Kopyahin:  sudo cp deploy/systemd/pestwatch-ai.service /etc/systemd/system/
-# Simulan:   sudo systemctl daemon-reload && sudo systemctl enable --now pestwatch-ai
-# Tingnan:   sudo systemctl status pestwatch-ai    |   sudo journalctl -u pestwatch-ai -f
+# Template only. Install on the server (see DEPLOY.md, step 6):
+#   sudo cp deploy/systemd/pestwatch-ai.service /etc/systemd/system/pestwatch-ai.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now pestwatch-ai
+# Check:  sudo systemctl status pestwatch-ai   |   sudo journalctl -u pestwatch-ai -f
+#
+# Binds to 127.0.0.1:8001 only: Laravel (AI_SERVICE_URL) and Nginx (/ai/) reach it; the
+# internet does not. One worker by default (shared VPS; one worker uses about 200-250 MB RAM).
 
 [Unit]
 Description=PestWatch AI service (FastAPI)
@@ -11,9 +15,8 @@ After=network.target
 [Service]
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/pestwatch/ai-service
-# 127.0.0.1 lang: Nginx (/ai/) at Laravel lang ang makakaabot, hindi diretso mula sa internet
-ExecStart=/var/www/pestwatch/ai-service/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001 --workers 2
+WorkingDirectory=/var/www/pestwatch-ai/ai-service
+ExecStart=/var/www/pestwatch-ai/ai-service/.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001 --workers 1
 Restart=always
 RestartSec=5
 
