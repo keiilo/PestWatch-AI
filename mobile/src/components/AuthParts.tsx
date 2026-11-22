@@ -4,7 +4,6 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { LanguageSheet } from '@/components/LanguageSheet';
-import { ServerSheet } from '@/components/ServerSheet';
 import { Logo, MASCOT, MASCOT_RATIO } from '@/components/Logo';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
@@ -27,23 +26,12 @@ export function AuthTopBar() {
   const styles = useStyles();
   const { language, t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [serverOpen, setServerOpen] = useState(false);
   const current = LANGUAGES.find((l) => l.code === language)?.name ?? '';
 
   return (
     <View style={styles.topBar}>
       <Logo size={18} />
       <View style={styles.topActions}>
-        {/* Address ng server (IP ng laptop): mapapalitan nang hindi nagbi-build ulit ng APK */}
-        <Pressable
-          style={styles.iconButton}
-          onPress={() => setServerOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t('server.title')}
-          hitSlop={6}
-        >
-          <Ionicons name="settings-outline" size={18} color={colors.text} />
-        </Pressable>
         <Pressable
           style={styles.langPill}
           onPress={() => setOpen(true)}
@@ -58,7 +46,6 @@ export function AuthTopBar() {
         </Pressable>
       </View>
       <LanguageSheet visible={open} onClose={() => setOpen(false)} />
-      <ServerSheet visible={serverOpen} onClose={() => setServerOpen(false)} />
     </View>
   );
 }
