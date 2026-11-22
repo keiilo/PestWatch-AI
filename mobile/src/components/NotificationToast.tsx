@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import { usePathname, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, AppState, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/api';
@@ -63,8 +63,9 @@ export function NotificationToast() {
       }
       if (newest && newest.id !== lastSeenId.current && !newest.read) {
         lastSeenId.current = newest.id;
-        // Naka-register sa push: ang push na mismo ang banner sa phone (iwas doble)
-        if (isPushActive()) {
+        // Bukas ang app: ipakita agad dito (hindi na hihintayin ang push, na puwedeng
+        // matagalan). Hindi bukas at naka-register sa push: ang push na ang banner (iwas doble)
+        if (isPushActive() && AppState.currentState !== 'active') {
           return;
         }
         // Notification ng mismong phone; kapag walang permission, ang pop-up sa loob ng app na lang

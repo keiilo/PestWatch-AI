@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 // ---------------------------------------------------------------------------------------
 // Notification ng mismong phone (banner sa itaas, tunog, at nasa notification center).
@@ -12,14 +12,21 @@ import { Platform } from 'react-native';
 
 const CHANNEL_ID = 'pestwatch';
 
-// Ipakita ang banner kahit nakabukas ang app
+// Ipakita ang banner kahit nakabukas ang app.
+// Habang bukas ang app, ang local notification (galing sa pagtingin kada 15 segundo) ang
+// ipinapakita para agad lumabas; ang push na dumating habang bukas ang app ay hindi na
+// ipinapakita para walang doble. Kapag nakasara o nasa background ang app, push ang lalabas.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async (notification) => {
+    const isLocal = notification.request.content.data?.local === true;
+    const show = isLocal || AppState.currentState !== 'active';
+    return {
+      shouldShowBanner: show,
+      shouldShowList: show,
+      shouldPlaySound: show,
+      shouldSetBadge: false,
+    };
+  },
 });
 
 let permission: Promise<boolean> | null = null;
@@ -68,7 +75,7 @@ export async function showPhoneNotification(
   }
   try {
     await Notifications.scheduleNotificationAsync({
-      content: { title, body, data, sound: 'default', ...(Platform.OS === 'android' ? { color: '#1F4E3A' } : {}) },
+      content: { title, body, data: { ...data, local: true }, sound: 'default', ...(Platform.OS === 'android' ? { color: '#1F4E3A' } : {}) },
       trigger: Platform.OS === 'android' ? { channelId: CHANNEL_ID } : null,
     });
     return true;
