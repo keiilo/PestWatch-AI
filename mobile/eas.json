@@ -37,8 +37,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://CHANGE-ME.example.com/api/v1",
-        "EXPO_PUBLIC_AI_URL": "https://CHANGE-ME.example.com/ai",
+        "EXPO_PUBLIC_API_URL": "https://pestwatch.petcareplus.tech/api/v1",
+        "EXPO_PUBLIC_AI_URL": "https://pestwatch.petcareplus.tech/ai",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1065586056559-a2c78c09jksfhf566ge98h0qa8pcqa39.apps.googleusercontent.com"
       }
     },
