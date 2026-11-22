@@ -3,7 +3,7 @@
 REST API ng PestWatch AI: pag-scan ng peste at sakit ng halaman, IPM recommendations, scan history, at pag-manage ng mga user.
 
 <aside>
-    <strong>Base URL</strong>: <code>http://192.168.1.204:8000</code>
+    <strong>Base URL</strong>: <code>http://localhost:8000</code>
 </aside>
 
     REST API ng PestWatch AI: pag-scan ng talong gamit ang AI, scan history, gabay sa peste at IPM recommendations.

@@ -5,7 +5,7 @@
             "key": "baseUrl",
             "type": "string",
             "name": "string",
-            "value": "http:\/\/192.168.1.204:8000"
+            "value": "http:\/\/localhost:8000"
         },
         {
             "id": "token",
@@ -16,7 +16,7 @@
     ],
     "info": {
         "name": "PestWatch AI API Documentation",
-        "_postman_id": "71d3ae66-0763-45ad-887b-5ac0dda0101e",
+        "_postman_id": "f27d8197-7916-4a78-9ffd-12594fba4625",
         "description": "REST API ng PestWatch AI: pag-scan ng peste at sakit ng halaman, IPM recommendations, scan history, at pag-manage ng mga user.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -232,11 +232,74 @@
                                 },
                                 {
                                     "key": "set-cookie",
-                                    "value": "pestwatch_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1Mjc1MDEyLCJleHAiOjE3OTc4NjcwMTIsIm5iZiI6MTc5NTI3NTAxMiwianRpIjoiMkJ3T21WZ204SDNPc3gyayIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.bhE81ae6NvchbpyGdZCM4tCrwrbvFBBZaPIV1aW69CU; expires=Mon, 21 Dec 2026 15:30:12 GMT; Max-Age=2592000; path=\/; httponly; samesite=strict"
+                                    "value": "pestwatch_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzEzMDM5LCJleHAiOjE3OTc5MDUwMzksIm5iZiI6MTc5NTMxMzAzOSwianRpIjoiZ09wZTc5UE9BQkNnUlh4RCIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.7-gkvjBuzl9KDy9fr5WJDJZMHtqDKADG9RxMqocczsE; expires=Tue, 22 Dec 2026 02:03:59 GMT; Max-Age=2592000; path=\/; httponly; samesite=strict"
                                 }
                             ],
                             "code": 200,
-                            "body": "{\"message\":\"Login successful.\",\"status\":200,\"data\":{\"user\":{\"id\":25,\"name\":\"Farmer A\",\"email\":\"farmera@test.com\",\"email_verified_at\":null,\"barangay\":\"Bongabong\",\"phone\":null,\"is_manager\":false,\"created_at\":\"2026-11-21T04:34:43.000000Z\",\"updated_at\":\"2026-11-21T04:42:56.000000Z\",\"avatar_url\":\"http:\\\/\\\/192.168.1.204:8000\\\/storage\\\/avatars\\\/h7EGlvGmf34TqK1Zf0PIHOoJTSAJN3DBFVu1b4Xm.jpg\"},\"token\":\"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1Mjc1MDEyLCJleHAiOjE3OTc4NjcwMTIsIm5iZiI6MTc5NTI3NTAxMiwianRpIjoiMkJ3T21WZ204SDNPc3gyayIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.bhE81ae6NvchbpyGdZCM4tCrwrbvFBBZaPIV1aW69CU\",\"token_type\":\"bearer\",\"expires_in\":2592000,\"abilities\":[\"scans:read\",\"scans:create\",\"scans:update\",\"scans:delete\",\"feedback:create\",\"profile:read\",\"profile:update\"]}}",
+                            "body": "{\"message\":\"Login successful.\",\"status\":200,\"data\":{\"user\":{\"id\":25,\"name\":\"Farmer A\",\"email\":\"farmera@test.com\",\"email_verified_at\":null,\"barangay\":\"Bongabong\",\"phone\":null,\"is_manager\":false,\"created_at\":\"2026-11-21T04:34:43.000000Z\",\"updated_at\":\"2026-11-21T04:42:56.000000Z\",\"avatar_url\":\"http:\\\/\\\/localhost:8000\\\/storage\\\/avatars\\\/h7EGlvGmf34TqK1Zf0PIHOoJTSAJN3DBFVu1b4Xm.jpg\"},\"token\":\"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL3YxL2xvZ2luIiwiaWF0IjoxNzk1MzEzMDM5LCJleHAiOjE3OTc5MDUwMzksIm5iZiI6MTc5NTMxMzAzOSwianRpIjoiZ09wZTc5UE9BQkNnUlh4RCIsInN1YiI6IjI1IiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsImFiaWxpdGllcyI6WyJzY2FuczpyZWFkIiwic2NhbnM6Y3JlYXRlIiwic2NhbnM6dXBkYXRlIiwic2NhbnM6ZGVsZXRlIiwiZmVlZGJhY2s6Y3JlYXRlIiwicHJvZmlsZTpyZWFkIiwicHJvZmlsZTp1cGRhdGUiXX0.7-gkvjBuzl9KDy9fr5WJDJZMHtqDKADG9RxMqocczsE\",\"token_type\":\"bearer\",\"expires_in\":2592000,\"abilities\":[\"scans:read\",\"scans:create\",\"scans:update\",\"scans:delete\",\"feedback:create\",\"profile:read\",\"profile:update\"]}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Continue with Google",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/auth\/google",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/auth\/google"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "fil"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"id_token\":\"eyJhbGciOiJSUzI1NiIs...\"}"
+                        },
+                        "description": "Tinatanggap ang Google ID token mula sa app (Google Sign-In). Iche-check ito sa Google\n(pirma, expiry, at na para sa app natin ito), tapos:\n- may account na sa email na iyon: magla-login;\n- wala pa: gagawa ng bagong farmer account (201) at magla-login.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "5"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "4"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Google sign-in failed. Please try again.\",\"status\":401,\"errors\":[{\"status\":401,\"message\":\"Google sign-in failed. Please try again.\",\"source\":\"\"}]}",
                             "name": ""
                         }
                     ]
